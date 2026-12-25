@@ -19,6 +19,8 @@ export function useUpcomingEvents() {
   return useQuery({
     queryKey: ["upcoming-events"],
     queryFn: HomeService.upcomingEvents,
+    // The server already keeps the last list for when events can't be reached.
+    retry: 1,
     staleTime: 60_000,
   });
 }
