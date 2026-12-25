@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils";
 import type { AppHistory as History, HistorySeries } from "@/types/insights.types";
 import { formatMonthYear } from "./format";
 import { HistoryChart } from "./HistoryCharts";
-import { Bars, Nothing, Section } from "./parts";
+import { Bars, Facts, Nothing, Section } from "./parts";
+import { Tabs } from "./Tabs";
 
 const monthsBack = (from: Month, count: number): Month => {
   const [year, month] = from.split("-").map(Number);
@@ -181,9 +182,12 @@ export function AppHistory({ app }: { app: PortalApp }) {
         first={data.firstMonth.slice(0, 7)}
         from={data.months[0].slice(0, 7)}
         to={data.months[data.months.length - 1].slice(0, 7)}
-        onChange={(from, to) =>
-          router.replace(`${pathname}?from=${from}&to=${to}`, { scroll: false })
-        }
+        onChange={(from, to) => {
+          const next = new URLSearchParams(params);
+          next.set("from", from);
+          next.set("to", to);
+          router.replace(`${pathname}?${next}`, { scroll: false });
+        }}
       />
 
       <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
@@ -216,7 +220,7 @@ export function AppHistory({ app }: { app: PortalApp }) {
   );
 }
 
-/** One number split up, compared over the whole period and then month by month. */
+/** One number split up: a comparison first, then a tab for each part. */
 function Split({ name, rows, months }: { name: string; rows: HistorySeries[]; months: string[] }) {
   const totals = rows
     .map((row) => ({
@@ -224,21 +228,61 @@ function Split({ name, rows, months }: { name: string; rows: HistorySeries[]; mo
       total: row.values.reduce<number>((sum, value) => sum + (value ?? 0), 0),
     }))
     .sort((a, b) => b.total - a.total);
+  const everything = totals.reduce((sum, { total }) => sum + total, 0);
+
+  const part = (row: HistorySeries) => {
+    const total = totals.find((one) => one.row === row)?.total ?? 0;
+    if (total === 0) return <Nothing>Nothing for {row.name} in these months.</Nothing>;
+    const most = Math.max(...row.values.map((value) => value ?? 0));
+    return (
+      <div>
+        <HistoryChart series={row} months={months} large />
+        <Facts
+          items={[
+            { label: "of the total", value: `${Math.round((total / everything) * 100)}%` },
+            {
+              label: "place, most first",
+              value: `${totals.filter((one) => one.total > total).length + 1} of ${rows.length}`,
+            },
+            ...(months.length > 1
+              ? [
+                  {
+                    label: `busiest month, with ${most.toLocaleString("en")}`,
+                    value: formatMonthYear(months[row.values.lastIndexOf(most)]),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
+    );
+  };
+
   return (
-    <Section title={name} note="Over the whole period, most first.">
-      <Bars
-        data={totals.map(({ row, total }) => ({
-          key: row.key,
-          label: row.name,
-          value: total,
-          text: total.toLocaleString("en"),
-          note: row.previous === null ? undefined : `(${row.previous} before)`,
-        }))}
-      />
-      <div className="mt-10 grid gap-x-14 gap-y-12 md:grid-cols-2">
-        {rows.map((row) => (
-          <HistoryChart key={row.key} series={row} months={months} />
-        ))}
+    <Section title={name} note="Compare them all, or pick one to see it month by month.">
+      <div className="mt-4">
+        <Tabs
+          label={name}
+          param="show"
+          tabs={[
+            {
+              key: "all",
+              label: "Compare all",
+              content: (
+                <Bars
+                  data={totals.map(({ row, total }) => ({
+                    key: row.key,
+                    label: row.name,
+                    value: total,
+                    text: total.toLocaleString("en"),
+                    note: row.previous === null ? undefined : `(${row.previous} before)`,
+                  }))}
+                />
+              ),
+            },
+            ...rows.map((row) => ({ key: row.key, label: row.name, content: part(row) })),
+          ]}
+        />
       </div>
     </Section>
   );

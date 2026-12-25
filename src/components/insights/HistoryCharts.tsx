@@ -46,7 +46,14 @@ function summary({ kind, values, previous }: HistorySeries, months: string[]) {
   };
 }
 
-export function HistoryChart({ series, months }: { series: HistorySeries; months: string[] }) {
+interface ChartProps {
+  series: HistorySeries;
+  months: string[];
+  /** Bigger squares, for a chart that has the full width. */
+  large?: boolean;
+}
+
+export function HistoryChart({ series, months, large }: ChartProps) {
   const headline = summary(series, months);
   return (
     <figure className="flex min-w-0 flex-col border-t border-zinc-200 pt-5">
@@ -68,29 +75,38 @@ export function HistoryChart({ series, months }: { series: HistorySeries; months
           </p>
         )}
       </figcaption>
-      {headline && <Plot series={series} months={months} />}
+      {headline && <Plot series={series} months={months} large={large} />}
     </figure>
   );
 }
 
 const MOST_ROWS = 10;
+const FEWEST_ROWS = 4;
 const ACROSS = {
   1: "w-full max-w-2 grid-cols-1",
   2: "grid-cols-[repeat(2,8px)]",
   3: "grid-cols-[repeat(3,8px)]",
 };
+const ACROSS_LARGE = {
+  1: "sm:max-w-3.5",
+  2: "sm:grid-cols-[repeat(2,14px)]",
+  3: "sm:grid-cols-[repeat(3,14px)]",
+};
 
-function Plot({ series: { name, values }, months }: { series: HistorySeries; months: string[] }) {
+function Plot({ series: { name, values }, months, large }: ChartProps) {
   const max = Math.max(1, ...values.map((value) => value ?? 0));
   // Three squares across when there is room, as on the overview.
   const across = months.length <= 6 ? 3 : months.length <= 14 ? 2 : 1;
   const size = squareSize(max, across * MOST_ROWS);
+  // Only as tall as the squares need, so short charts leave no hole above them.
+  const rows = Math.max(FEWEST_ROWS, Math.ceil(max / size / across));
   const labelEvery = Math.ceil(months.length / 6);
 
   return (
     <>
       <ol
         className={cn("mt-auto flex items-end pt-6", months.length > 40 ? "gap-px" : "gap-1")}
+        style={{ "--rows": rows } as React.CSSProperties}
         aria-label={`${name}, month by month`}
       >
         {values.map((value, index) => {
@@ -100,7 +116,10 @@ function Plot({ series: { name, values }, months }: { series: HistorySeries; mon
             <li key={months[index]} className="min-w-0 flex-1">
               <Hint
                 text={`${month}: ${value === null ? "not counted yet" : value.toLocaleString("en")}`}
-                className="flex h-[176px] w-full flex-col items-center justify-end gap-2 hover:bg-zinc-100"
+                className={cn(
+                  "flex h-[calc(var(--rows)*12px+56px)] w-full flex-col items-center justify-end gap-2 hover:bg-zinc-100",
+                  large && "sm:h-[calc(var(--rows)*18px+56px)]"
+                )}
               >
                 {months.length <= 14 && (
                   <b className="font-mono text-xs font-semibold text-zinc-950">
@@ -108,10 +127,20 @@ function Plot({ series: { name, values }, months }: { series: HistorySeries; mon
                   </b>
                 )}
                 {/* Turned upside down, so a row that isn't full ends up on top. */}
-                <span className={cn("grid -scale-y-100 gap-1", ACROSS[across])}>
+                <span
+                  className={cn(
+                    "grid -scale-y-100 gap-1",
+                    ACROSS[across],
+                    large && ACROSS_LARGE[across]
+                  )}
+                >
                   <Squares
                     count={Math.ceil((value ?? 0) / size)}
-                    className={cn("h-2 w-full", isLast ? "bg-black" : "bg-zinc-300")}
+                    className={cn(
+                      "h-2 w-full",
+                      large && "sm:h-3.5",
+                      isLast ? "bg-black" : "bg-zinc-300"
+                    )}
                   />
                 </span>
                 <span className="flex h-4 w-full justify-center whitespace-nowrap font-mono text-xs text-zinc-500">
