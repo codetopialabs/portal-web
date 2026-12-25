@@ -24,7 +24,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         alt="Codetopia Community"
         width={180}
         height={48}
-        className="relative mt-8 h-8 w-auto object-contain lg:mt-10"
+        className="relative mt-8 h-8 w-auto self-start object-contain lg:ml-4 lg:mt-10"
         priority
       />
       <div className="relative flex w-full flex-1 items-start justify-center pt-20 lg:items-center lg:pt-12">
