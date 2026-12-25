@@ -521,29 +521,6 @@ html {
 }
 
 /* ── Badge Celebration Animations ── */
-@keyframes confetti-fall {
-  0% {
-    transform: translateY(-10px) translateX(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(var(--drift)) rotate(var(--rotation));
-    opacity: 0;
-  }
-}
-
-@keyframes glow-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.4;
-  }
-  50% {
-    transform: scale(1.2);
-    opacity: 0.7;
-  }
-}
-
 @keyframes sparkle-burst {
   0% {
     transform: rotate(var(--angle)) translateX(0) scale(0);
@@ -555,15 +532,6 @@ html {
   100% {
     transform: rotate(var(--angle)) translateX(80px) scale(1);
     opacity: 0;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
   }
 }
 
@@ -584,26 +552,31 @@ html {
     transform: translateX(200%) skewX(-15deg);
   }
 }
-/* The light that runs along the brackets on the sign-in pages. */
-.auth-beam {
-  stroke-dasharray: 0.3 1.4;
-  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.9));
-  stroke-dashoffset: 0.32;
-  animation: auth-beam 6s ease-in-out infinite;
+
+/* The light that crosses the logo brackets from left to right. Each line is
+   lit for half the loop; the right bracket starts as the left one finishes. */
+.bracket-beam {
+  stroke-dasharray: 0.35 2;
+  stroke-dashoffset: 0.36;
+  animation: bracket-beam 2.8s linear infinite;
 }
 
-@keyframes auth-beam {
+.bracket-beam-late {
+  animation-delay: 1.3s;
+}
+
+@keyframes bracket-beam {
   0% {
-    stroke-dashoffset: 0.32;
+    stroke-dashoffset: 0.36;
   }
-  45%,
+  50%,
   100% {
-    stroke-dashoffset: -1.03;
+    stroke-dashoffset: -1.01;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-beam {
+  .bracket-beam {
     display: none;
   }
 }

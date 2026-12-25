@@ -4,46 +4,11 @@ import { ArrowRight, Award } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LeftBracket, RightBracket } from "@/components/brand/Brackets";
+import { withCloudinaryTransform } from "@/lib/utils";
 import { BadgesService } from "@/services/badges.service";
 import { useAuthStore } from "@/store/auth.store";
 import type { BadgeAward } from "@/types/badges.types";
-
-function Confetti() {
-  const pieces = Array.from({ length: 50 }, (_, i) => {
-    const left = Math.random() * 100;
-    const delay = Math.random() * 0.5;
-    const duration = 2 + Math.random() * 1.5;
-    const rotation = Math.random() * 720 - 360;
-    const color = ["#FFFFFF", "#D4D4D8", "#71717A"][i % 3];
-    const size = 4 + Math.random() * 5;
-    const drift = (Math.random() - 0.5) * 60;
-    return { id: i, left, delay, duration, rotation, color, size, drift };
-  });
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {pieces.map((p) => (
-        <span
-          key={p.id}
-          className="absolute top-0 block animate-[confetti-fall_var(--dur)_ease-out_var(--delay)_forwards] opacity-0"
-          style={
-            {
-              left: `${p.left}%`,
-              "--delay": `${p.delay}s`,
-              "--dur": `${p.duration}s`,
-              "--rotation": `${p.rotation}deg`,
-              "--drift": `${p.drift}px`,
-              width: `${p.size}px`,
-              height: `${p.size * (Math.random() > 0.5 ? 2.5 : 1)}px`,
-              backgroundColor: p.color,
-              borderRadius: Math.random() > 0.5 ? "50%" : "1px",
-            } as React.CSSProperties
-          }
-        />
-      ))}
-    </div>
-  );
-}
 
 function holderLabel(count: number): string {
   if (count <= 1) return "You're the first to earn it.";
@@ -99,81 +64,89 @@ export function BadgeCelebration() {
     };
   }, [award?.id, award]);
 
-  const close = async () => {
+  const close = useCallback(async () => {
     if (!award) return;
     setQueue((items) => items.slice(1));
     await BadgesService.markSeen([award.id]);
-  };
+  }, [award]);
+
+  useEffect(() => {
+    if (!award) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [award, close]);
 
   if (!award) return null;
 
   const count = award.badge.awardCount ?? 0;
   const revealed = phase !== "enter";
 
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay closes dialog on click — keyboard users use the Escape key handler on the inner dialog
-    <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-black/85 backdrop-blur-sm animate-[fade-in_0.25s_ease-out] p-4"
-      onClick={close}
-      role="presentation"
-    >
-      <Confetti />
+  const rise = `transition-all duration-500 motion-reduce:transition-none ${
+    revealed ? "opacity-100" : "translate-y-3 opacity-0"
+  }`;
 
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto overflow-x-hidden bg-black px-6 py-10 text-center text-white animate-[fade-in_0.25s_ease-out]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Badge earned: ${award.badge.name}`}
+    >
       <div
-        className="relative w-full max-w-md"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Badge earned: ${award.badge.name}`}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.key === "Escape" && close()}
-      >
-        <div className="border border-zinc-700 bg-black p-8 text-white sm:p-10">
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_38%,#27272a,transparent)]"
+      />
+      <div className="relative my-auto flex flex-col items-center">
+        <div className="flex items-center gap-4 sm:gap-10">
+          <LeftBracket className="h-40 text-zinc-700 sm:h-72" />
           {/* Badge art is mostly black line drawings, so it sits on white. */}
           <div
-            className={`relative flex h-40 w-40 items-center justify-center bg-white transition-all duration-500 ${
-              revealed ? "scale-100 opacity-100" : "scale-75 opacity-0"
+            className={`relative flex h-32 w-32 shrink-0 items-center justify-center bg-white transition-all duration-700 ease-out motion-reduce:transition-none sm:h-56 sm:w-56 ${
+              revealed ? "scale-100 opacity-100" : "scale-50 opacity-0"
             }`}
           >
             {award.badge.imageUrl ? (
               <Image
-                src={award.badge.imageUrl}
+                src={withCloudinaryTransform(award.badge.imageUrl, "e_trim")}
                 alt=""
                 fill
-                sizes="160px"
-                className="object-contain p-3"
+                sizes="224px"
+                className="object-contain p-4"
               />
             ) : (
-              <Award className="h-16 w-16 text-zinc-400" />
+              <Award className="h-1/2 w-1/2 text-zinc-950" strokeWidth={1.25} />
             )}
           </div>
-          <div
-            className={`transition-all delay-100 duration-500 ${
-              revealed ? "opacity-100" : "translate-y-2 opacity-0"
-            }`}
+          <RightBracket className="h-40 text-zinc-700 sm:h-72" />
+        </div>
+
+        <div className={`mt-10 delay-200 sm:mt-14 ${rise}`}>
+          <p className="font-mono text-base text-zinc-400">You earned a badge</p>
+          <h2 className="mt-2 text-balance font-sans text-5xl font-bold tracking-tighter sm:text-6xl">
+            {award.badge.name}
+          </h2>
+          <p className="mx-auto mt-5 max-w-md font-mono text-base leading-7 text-zinc-300">
+            {award.reason || award.badge.description}
+          </p>
+          <p className="mt-2 font-mono text-sm text-zinc-500">{holderLabel(count)}</p>
+        </div>
+
+        <div className={`mt-10 flex flex-wrap justify-center gap-3 delay-300 ${rise}`}>
+          <Link
+            href="/badges"
+            onClick={close}
+            className="inline-flex h-11 items-center justify-center gap-2 bg-white px-6 font-mono text-sm font-semibold text-black transition-colors hover:bg-zinc-200"
           >
-            <p className="mt-8 font-mono text-sm text-zinc-400">You earned a badge</p>
-            <h2 className="mt-1 font-sans text-3xl font-bold tracking-tight">{award.badge.name}</h2>
-            <p className="mt-3 font-mono text-sm leading-6 text-zinc-300">
-              {award.reason || award.badge.description}
-            </p>
-            <p className="mt-3 font-mono text-sm text-zinc-500">{holderLabel(count)}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/badges"
-                onClick={close}
-                className="inline-flex h-11 items-center justify-center gap-2 bg-white px-5 font-mono text-sm font-medium text-black hover:bg-zinc-200"
-              >
-                See my badges <ArrowRight className="h-4 w-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={close}
-                className="h-11 border border-zinc-700 px-5 font-mono text-sm text-zinc-300 hover:border-white hover:text-white"
-              >
-                {queue.length > 1 ? `Next (${queue.length - 1} more)` : "Close"}
-              </button>
-            </div>
-          </div>
+            See my badges <ArrowRight className="h-4 w-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={close}
+            className="h-11 border border-zinc-700 bg-zinc-900 px-6 font-mono text-sm text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+          >
+            {queue.length > 1 ? `Next (${queue.length - 1} more)` : "Close"}
+          </button>
         </div>
       </div>
     </div>
