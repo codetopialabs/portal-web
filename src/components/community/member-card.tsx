@@ -2,7 +2,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PiGithubLogo, PiGlobeSimple, PiLinkedinLogo, PiXLogo } from "react-icons/pi";
-import { daysSince, formatMonthYear } from "@/components/insights/format";
+import { daysSince } from "@/components/insights/format";
 import { getAvatarUrl, sanitizeHandle } from "@/lib/utils";
 import type { CommunityMember } from "@/services/user.service";
 import { normalizeUrl } from "@/utils/url";
@@ -73,11 +73,7 @@ export function MemberCard({ member, isYou }: { member: CommunityMember; isYou: 
         </div>
       </div>
 
-      {member.bio?.trim() && (
-        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-zinc-700">{member.bio}</p>
-      )}
-
-      <dl className="mt-4 space-y-1.5 text-sm">
+      <dl className="mt-4 space-y-1.5 text-sm empty:hidden">
         {field && <Fact name="Specialty">{field}</Fact>}
         {member.experienceLevel && <Fact name="Level">{member.experienceLevel}</Fact>}
         {teams.length > 0 && (
@@ -88,7 +84,6 @@ export function MemberCard({ member, isYou }: { member: CommunityMember; isYou: 
         {roles.length > 0 && (
           <Fact name={roles.length > 1 ? "Roles" : "Role"}>{roles.join(", ")}</Fact>
         )}
-        <Fact name="Joined">{formatMonthYear(member.joinedAt)}</Fact>
       </dl>
 
       {skills.length > 0 && (
