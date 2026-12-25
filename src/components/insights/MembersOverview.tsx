@@ -225,7 +225,7 @@ function Activity({ people }: { people: People }) {
                 {
                   label: "8 to 30 days ago",
                   value: earlier,
-                  look: "stroke-zinc-500 bg-zinc-500",
+                  look: "stroke-chart-1 bg-chart-1",
                 },
                 {
                   label: "Longer ago, or they turned counting off",

@@ -118,8 +118,8 @@ function Reflections({ reflections }: { reflections: NonNullable<GrowthInsights[
         <Stacks
           names={[
             { label: "Approved", look: "bg-black" },
-            { label: "Waiting for review", look: "bg-zinc-500" },
-            { label: "Sent back for changes", look: "bg-zinc-400" },
+            { label: "Waiting for review", look: "bg-chart-1" },
+            { label: "Sent back for changes", look: "bg-chart-2" },
             { label: "Not sent", look: "bg-zinc-200" },
           ]}
           data={reflections.byMonth.map((month) => ({

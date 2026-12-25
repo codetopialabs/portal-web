@@ -28,6 +28,9 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-chart-violet: #6a4ce2;
+  --color-chart-on-black-1: #338ced;
+  --color-chart-on-black-2: #e76624;
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -229,12 +232,13 @@
   --icon-info: var(--info-600);
   --icon-error: var(--error-600);
 
-  /* Charts & Sidebar Defaults */
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  /* For telling groups apart in a chart: blue, orange, green, yellow, pink. Black
+     is for what the chart is about, and light grey for what is not there yet. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
   --sidebar: var(--grey-50);
   --sidebar-foreground: var(--grey-900);
   --sidebar-primary: var(--grey-900);
@@ -294,12 +298,13 @@
   --icon-info: var(--info-500);
   --icon-error: var(--error-500);
 
-  /* Charts & Sidebar Defaults */
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  /* For telling groups apart in a chart: blue, orange, green, yellow, pink. Black
+     is for what the chart is about, and light grey for what is not there yet. */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
   --sidebar: var(--grey-900);
   --sidebar-foreground: var(--grey-50);
   --sidebar-primary: var(--grey-50);

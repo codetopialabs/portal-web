@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { percent, plural } from "./format";
 import { Hint } from "./squares";
 
-/* Each chart answers one kind of question. All greys, darkest for what matters most. */
+/* Each chart answers one kind of question. Black is for what matters
+ * most. Groups that need telling apart get a colour each, always the same ones. */
 
 // ─── Is it going up or down? ─────────────────────────────────────────────────
 
@@ -47,7 +48,7 @@ export function LineChart({
             {names.value}
           </li>
           <li className="flex items-center gap-2.5">
-            <i className="w-6 border-t-2 border-dashed border-zinc-500" />
+            <i className="w-6 border-t-2 border-dashed border-chart-1" />
             {names.against}
           </li>
         </ul>
@@ -72,7 +73,7 @@ export function LineChart({
           {names && (
             <path
               d={`M${against}`}
-              className="fill-none stroke-zinc-500"
+              className="fill-none stroke-chart-1"
               strokeWidth="2"
               strokeDasharray="5 4"
               vectorEffect="non-scaling-stroke"
@@ -413,35 +414,32 @@ export function Ranking({
 // ─── How is a scale spread? ──────────────────────────────────────────────────
 
 const SCALE = [
-  "bg-zinc-200",
-  "bg-zinc-300",
-  "bg-zinc-400",
-  "bg-zinc-500",
-  "bg-zinc-700",
+  "bg-chart-violet",
+  "bg-chart-5",
+  "bg-chart-4",
+  "bg-chart-3",
+  "bg-chart-1",
   "bg-black",
 ];
 
-/** One bar for an ordered scale, light for the lowest. Up to six levels. */
+/** One bar for an ordered scale, black for the highest. Up to six levels. */
 export function ScaleBar({ levels }: { levels: Block[] }) {
   const total = Math.max(1, sum(levels));
-  // Spread over the levels in use, so neighbours are easy to tell apart.
-  const lightest = levels.length === 1 ? 5 : levels.length < SCALE.length ? 1 : 0;
-  const shade = (index: number) =>
-    SCALE[Math.round(lightest + (index / Math.max(1, levels.length - 1)) * (5 - lightest))];
+  const look = (index: number) => SCALE[SCALE.length - levels.length + index];
   return (
     <div className="mt-6">
       <div className="flex h-14 gap-0.5" aria-hidden="true">
         {levels.map(
           (level, index) =>
             level.value > 0 && (
-              <span key={level.key} className={shade(index)} style={{ flexGrow: level.value }} />
+              <span key={level.key} className={look(index)} style={{ flexGrow: level.value }} />
             )
         )}
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-10 gap-y-3">
         {levels.map((level, index) => (
           <li key={level.key} className="flex items-center gap-2.5 font-mono text-sm text-zinc-600">
-            <i className={cn("h-3 w-3", shade(index))} />
+            <i className={cn("h-3 w-3", look(index))} />
             {level.label}
             <b className="font-semibold text-zinc-950">{percent(level.value / total)}</b> (
             {level.value})
@@ -537,7 +535,7 @@ export function Goals({ items }: { items: Goal[] }) {
             />
             {needed > 0 && (
               <span
-                className="absolute -inset-y-1 w-[3px] -translate-x-full bg-zinc-500"
+                className="absolute -inset-y-1 w-[3px] -translate-x-full bg-chart-2"
                 style={{ left: `${(needed / max) * 100}%` }}
               />
             )}

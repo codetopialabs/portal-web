@@ -83,12 +83,12 @@ function Now({ apiKeys }: { apiKeys: ApiKeys }) {
               {
                 label: "Not used, or expires soon",
                 value: count("unused", "never_used", "expires_soon"),
-                look: "stroke-zinc-500 bg-zinc-500",
+                look: "stroke-chart-1 bg-chart-1",
               },
               {
                 label: "Expired",
                 value: count("expired"),
-                look: "stroke-zinc-300 bg-zinc-300",
+                look: "stroke-chart-2 bg-chart-2",
               },
             ]}
           />

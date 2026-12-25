@@ -152,8 +152,8 @@ export function SquareBar({ share, detail }: { share: number; detail: string }) 
 
 const PARTS = {
   full: "bg-white",
-  half: "bg-zinc-400",
-  low: "bg-zinc-600",
+  half: "bg-chart-on-black-1",
+  low: "bg-chart-on-black-2",
   empty: "border-[1.5px] border-zinc-500",
 };
 
