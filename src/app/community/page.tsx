@@ -1,54 +1,50 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
+import { JustJoined } from "@/components/community/JustJoined";
 import { MemberDirectory } from "@/components/community/member-directory";
+import { UpcomingEvents } from "@/components/community/UpcomingEvents";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { CardRow } from "@/components/home/Card";
+import { LoadError } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers } from "@/hooks/useCommunityMembers";
 
 function CommunityContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const {
-    data: members = [],
-    isLoading,
-    error,
-  } = useCommunityMembers(undefined, { onboardedOnly: true, excludeFlagged: true });
-
-  function handleRoleFilterChange(role: string) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (role === "all") {
-      params.delete("role");
-    } else {
-      params.set("role", role);
-    }
-
-    router.replace(`?${params.toString()}`, { scroll: false });
-  }
-
-  const memberLoadError = error ? ((error as Error)?.message ?? "Unable to load members.") : null;
+  const { data, isFetching, error, refetch } = useCommunityMembers(undefined, {
+    onboardedOnly: true,
+    excludeFlagged: true,
+  });
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-7xl space-y-8 pb-20">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-mono text-xs font-medium text-zinc-400">Discover</p>
-            <h1 className="mt-2 font-sans text-4xl font-bold tracking-tight text-zinc-950">
-              Community
-            </h1>
+      <div className="mx-auto w-full max-w-6xl space-y-4 pb-16">
+        <header className="pb-3">
+          <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-950">Community</h1>
+          <p className="mt-1.5 font-mono text-base text-zinc-500">
+            Meet the people here, and see what is coming up.
+          </p>
+        </header>
+        {data ? (
+          <>
+            <CardRow>
+              <UpcomingEvents />
+              {data.length > 0 && <JustJoined members={data} />}
+            </CardRow>
+            <MemberDirectory members={data} />
+          </>
+        ) : error ? (
+          <LoadError what="The members" onRetry={refetch} isRetrying={isFetching} />
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-3" aria-busy="true">
+            <Skeleton className="h-72 w-full lg:col-span-2" />
+            <Skeleton className="h-72 w-full" />
+            <Skeleton className="h-44 w-full" />
+            <Skeleton className="h-44 w-full" />
+            <Skeleton className="h-44 w-full" />
           </div>
-        </div>
-
-        <MemberDirectory
-          members={members}
-          isLoading={isLoading}
-          error={memberLoadError}
-          initialRoleFilter={searchParams.get("role") || "all"}
-          onRoleFilterChange={handleRoleFilterChange}
-        />
+        )}
       </div>
     </DashboardShell>
   );

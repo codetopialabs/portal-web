@@ -27,6 +27,27 @@ export interface NewsItem {
   count: number;
 }
 
+export interface CommunityEvent {
+  id: number;
+  title: string;
+  /** Such as "Workshop". */
+  kind: string;
+  description: string;
+  startsAt: string;
+  endsAt: string;
+  isOnline: boolean;
+  /** Empty when there is nothing to reserve. */
+  reserveUrl: string;
+  /** Only while it is on. */
+  joinUrl: string;
+}
+
+export interface UpcomingEvents {
+  events: CommunityEvent[];
+  /** Where all events are, past ones too. */
+  pageUrl: string;
+}
+
 export interface HomeData {
   /** null when the member turned off the record of their visits. */
   streak: Streak | null;

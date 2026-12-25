@@ -93,12 +93,12 @@ export interface CommunityMember {
   isOnboarded: boolean;
   joinedAt: string;
   careerProgressions: CareerProgression[];
-  // Detail endpoint only (/users/members/<username>/) — the member list
-  // deliberately omits these, so list results won't carry the field.
-  recognitions?: MemberRecognition[];
   // Teams the member is available to help, primary first. Empty while
   // teams v2 is off.
   teams?: { id: string; slug: string; name: string; description: string }[];
+  // Detail endpoint only (/users/members/<username>/) — the member list
+  // deliberately omits these, so list results won't carry the field.
+  recognitions?: MemberRecognition[];
   // Level on their team, what that level means and what they do there.
   // Blank while teams v2 is off.
   teamLevel?: string;

@@ -14,3 +14,11 @@ export function useHome() {
     staleTime: 60_000,
   });
 }
+
+export function useUpcomingEvents() {
+  return useQuery({
+    queryKey: ["upcoming-events"],
+    queryFn: HomeService.upcomingEvents,
+    staleTime: 60_000,
+  });
+}
