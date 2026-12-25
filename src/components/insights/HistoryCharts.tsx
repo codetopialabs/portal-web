@@ -33,7 +33,7 @@ function summary({ kind, values, previous }: HistorySeries, months: string[]) {
     };
   }
   const total = counted.reduce((sum, value) => sum + value, 0);
-  const span = plural(months.length, "month");
+  const span = months.length === 1 ? "month" : plural(months.length, "month");
   return {
     value: total,
     unit: "in total",

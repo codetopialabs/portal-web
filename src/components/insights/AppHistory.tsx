@@ -4,13 +4,7 @@ import { Download } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { type Month, MonthPicker } from "@/components/ui/month-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PortalApp } from "@/data/apps";
 import { useAppHistory } from "@/hooks/useInsights";
@@ -20,19 +14,10 @@ import { formatMonthYear } from "./format";
 import { HistoryChart } from "./HistoryCharts";
 import { Bars, Nothing, Section } from "./parts";
 
-/** Months are written like "2026-01". */
-type Month = string;
-
 const monthsBack = (from: Month, count: number): Month => {
   const [year, month] = from.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1 - count, 1)).toISOString().slice(0, 7);
 };
-
-function monthsBetween(first: Month, last: Month): Month[] {
-  const months = [last];
-  while (months[0] > first) months.unshift(monthsBack(months[0], 1));
-  return months;
-}
 
 function presets(first: Month, now: Month) {
   const clamp = (month: Month) => (month < first ? first : month);
@@ -72,32 +57,6 @@ function PeriodPicker({
   onChange: (from: Month, to: Month) => void;
 }) {
   const now = new Date().toISOString().slice(0, 7);
-  const months = monthsBetween(first, now).reverse();
-  const picker = (
-    label: string,
-    value: Month,
-    options: Month[],
-    choose: (month: Month) => void
-  ) => (
-    <div className="flex items-center gap-2 font-mono text-sm text-zinc-500">
-      {label}
-      <Select value={value} onValueChange={choose}>
-        <SelectTrigger
-          aria-label={`${label} month`}
-          className="h-10 w-44 rounded-none border-grey-300 bg-white font-mono text-sm text-zinc-950"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent className="max-h-72 rounded-none">
-          {options.map((month) => (
-            <SelectItem key={month} value={month} className="rounded-none font-mono text-sm">
-              {formatMonthYear(month)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
@@ -112,7 +71,7 @@ function PeriodPicker({
               aria-pressed={chosen}
               onClick={() => onChange(preset.from, preset.to)}
               className={cn(
-                "h-10 border px-3.5 font-mono text-sm font-medium transition-colors",
+                "h-11 border px-3.5 font-mono text-sm font-medium transition-colors",
                 chosen
                   ? "border-black bg-black text-white"
                   : "border-grey-300 bg-white text-zinc-700 hover:border-zinc-950"
@@ -123,19 +82,24 @@ function PeriodPicker({
           );
         })}
       </fieldset>
-      <div className="flex flex-wrap gap-3">
-        {picker(
-          "From",
-          from,
-          months.filter((month) => month <= to),
-          (month) => onChange(month, to)
-        )}
-        {picker(
-          "To",
-          to,
-          months.filter((month) => month >= from),
-          (month) => onChange(from, month)
-        )}
+      {/* Choosing a start after the end moves the end along, and the other way round. */}
+      <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:w-[25rem]">
+        <MonthPicker
+          label="From"
+          value={from}
+          first={first}
+          last={now}
+          within={[from, to]}
+          onChange={(month) => onChange(month, month > to ? month : to)}
+        />
+        <MonthPicker
+          label="To"
+          value={to}
+          first={first}
+          last={now}
+          within={[from, to]}
+          onChange={(month) => onChange(month < from ? month : from, month)}
+        />
       </div>
     </div>
   );
