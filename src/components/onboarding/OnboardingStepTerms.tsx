@@ -1,5 +1,7 @@
 import { ArrowRight, Database, FileText, LineChart, Link2, UserCog } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
+import { useAcceptTerms } from "@/hooks/usePrivacy";
 import { useOnboardingStore } from "@/store/onboarding.store";
 
 interface StepProps {
@@ -10,6 +12,7 @@ export function OnboardingStepTerms({ onNext }: StepProps) {
   const termsAccepted = useOnboardingStore((s) => s.termsAccepted);
   const merge = useOnboardingStore((s) => s.merge);
   const [accepted, setAccepted] = useState(termsAccepted);
+  const accept = useAcceptTerms();
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full max-w-3xl">
@@ -45,8 +48,8 @@ export function OnboardingStepTerms({ onNext }: StepProps) {
               Analytics & Monitoring
             </h3>
             <p className="text-sm font-mono text-zinc-500 leading-relaxed">
-              We use analytics tools to track platform usage and engagement metrics to understand
-              how members interact with the platform and make data-driven improvements.
+              We note which days you open the portal, and you can turn that off in Settings. We only
+              count page visits if you allow it.
             </p>
           </div>
         </div>
@@ -58,9 +61,8 @@ export function OnboardingStepTerms({ onNext }: StepProps) {
               Third-Party Integrations
             </h3>
             <p className="text-sm font-mono text-zinc-500 leading-relaxed">
-              Your data may be shared with services we use to operate the community, including
-              Discord and WhatsApp. We only share what's necessary for these integrations to
-              function.
+              Some companies handle data for us, such as the ones that host the portal and send our
+              emails. Discord is only involved if you connect it. We never sell your data.
             </p>
           </div>
         </div>
@@ -72,9 +74,8 @@ export function OnboardingStepTerms({ onNext }: StepProps) {
               Account Management
             </h3>
             <p className="text-sm font-mono text-zinc-500 leading-relaxed">
-              Codetopia reserves the right to suspend or terminate accounts that violate our terms
-              or engage in harmful behavior. You will be notified before any account action is
-              taken.
+              We can suspend or remove accounts that break our terms or harm others, and this can
+              take effect straight away. We tell you why, and you can ask us to look at it again.
             </p>
           </div>
         </div>
@@ -104,19 +105,27 @@ export function OnboardingStepTerms({ onNext }: StepProps) {
           className="mt-0.5 w-4 h-4 accent-zinc-900 shrink-0"
         />
         <span className="text-sm font-mono text-zinc-600 leading-relaxed">
-          I have read and agree to the Codetopia Terms of Service and Privacy Policy. I understand
-          how my data will be collected, stored, and used by the platform.
+          I am at least 13 years old, and I have read and agree to the{" "}
+          <Link href="/terms" target="_blank" className="text-zinc-900 underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" target="_blank" className="text-zinc-900 underline">
+            Privacy Policy
+          </Link>
+          .
         </span>
       </label>
 
       <div className="flex items-center gap-6">
         <button
           type="button"
-          onClick={onNext}
-          disabled={!accepted}
+          // Saved before moving on, so there is always a record of who agreed.
+          onClick={() => accept.mutate(undefined, { onSuccess: onNext })}
+          disabled={!accepted || accept.isPending}
           className="bg-zinc-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-zinc-700 transition-colors font-mono flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          Continue <ArrowRight className="w-3.5 h-3.5" />
+          {accept.isPending ? "Saving..." : "Continue"} <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

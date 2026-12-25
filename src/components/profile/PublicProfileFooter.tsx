@@ -11,6 +11,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { SiBluesky } from "react-icons/si";
+import { CookieSettingsButton } from "@/components/privacy/CookieSettingsButton";
 
 const COMMUNITY_SITE_URL = "https://community.codetopia.org";
 
@@ -46,7 +47,7 @@ const socialIcons = [
 const footerLinks = [
   { label: "Community site", href: COMMUNITY_SITE_URL },
   { label: "Code of conduct", href: `${COMMUNITY_SITE_URL}/code-of-conduct` },
-  { label: "Privacy", href: `${COMMUNITY_SITE_URL}/privacy` },
+  { label: "Privacy", href: "/privacy" },
   { label: "hello@codetopia.org", href: "mailto:hello@codetopia.org" },
 ];
 
@@ -93,6 +94,7 @@ export function PublicProfileFooter({ aboveBottomBar = false }: { aboveBottomBar
               {label}
             </a>
           ))}
+          <CookieSettingsButton className="text-left text-zinc-400 transition-colors hover:text-white" />
         </nav>
       </div>
 

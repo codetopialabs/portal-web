@@ -88,6 +88,15 @@ export const useOnboardingStore = create<OnboardingStore>()(
       merge: (data) => set(data),
       reset: () => set(INITIAL),
     }),
-    { name: "onboarding" }
+    {
+      name: "onboarding",
+      version: 1,
+      // Version 1 removed the intro video, which was step 4. Members who were
+      // past it move back one, so they carry on where they stopped.
+      migrate: (saved, version) => {
+        const data = saved as OnboardingData;
+        return version < 1 && data.step > 4 ? { ...data, step: data.step - 1 } : data;
+      },
+    }
   )
 );

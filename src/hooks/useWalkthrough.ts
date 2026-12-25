@@ -3,6 +3,7 @@
 import { type DriveStep, driver } from "driver.js";
 import { useEffect, useRef } from "react";
 import "driver.js/dist/driver.css";
+import { useTermsPrompt } from "@/hooks/useTermsPrompt";
 import { useUserStore } from "@/store/user.store";
 
 interface UseWalkthroughProps {
@@ -11,7 +12,10 @@ interface UseWalkthroughProps {
   enabled?: boolean;
 }
 
-export function useWalkthrough({ tourId, steps, enabled = true }: UseWalkthroughProps) {
+export function useWalkthrough({ tourId, steps, enabled: isWanted = true }: UseWalkthroughProps) {
+  // The tour covers the page, so it waits until the question about the terms is answered.
+  const terms = useTermsPrompt();
+  const enabled = isWanted && terms.isReady && !terms.isOpen;
   const hasInitialized = useRef(false);
   const { profile, updateMe } = useUserStore();
 

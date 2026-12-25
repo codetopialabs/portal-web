@@ -12,21 +12,20 @@ import { OnboardingStepProfile } from "@/components/onboarding/OnboardingStepPro
 import { OnboardingStepTeam } from "@/components/onboarding/OnboardingStepTeam";
 import { OnboardingStepTerms } from "@/components/onboarding/OnboardingStepTerms";
 import { OnboardingStepValues } from "@/components/onboarding/OnboardingStepValues";
-import { OnboardingStepVideo } from "@/components/onboarding/OnboardingStepVideo";
 import { OnboardingStepWelcome } from "@/components/onboarding/OnboardingStepWelcome";
 import { useFeature } from "@/hooks/useFeatures";
 import { useOnboardingStore } from "@/store/onboarding.store";
 import { useUserStore } from "@/store/user.store";
 
-const BASE_TOTAL_STEPS = 10;
+const BASE_TOTAL_STEPS = 9;
 
 export default function OnboardingPage() {
-  // Teams v2 adds a "Your Team" step at index 8, pushing Profile and
-  // Welcome In one place along. Flag off: exactly the ten steps as before.
+  // Teams v2 adds a "Your Team" step at index 7, pushing Profile and
+  // Welcome In one place along. Flag off: the nine base steps.
   const teamsV2 = useFeature("teamsV2");
   const TOTAL_STEPS = teamsV2 ? BASE_TOTAL_STEPS + 1 : BASE_TOTAL_STEPS;
-  const profileStep = teamsV2 ? 9 : 8;
-  const congratsStep = teamsV2 ? 10 : 9;
+  const profileStep = teamsV2 ? 8 : 7;
+  const congratsStep = teamsV2 ? 9 : 8;
   const isLoading = useUserStore((s) => s.isLoading);
   const isOnboarded = useUserStore((s) => s.isOnboarded);
   const router = useRouter();
@@ -89,11 +88,10 @@ export default function OnboardingPage() {
               {step === 1 && <OnboardingStepWelcome onNext={nextStep} onBack={prevStep} />}
               {step === 2 && <OnboardingStepValues onNext={nextStep} onBack={prevStep} />}
               {step === 3 && <OnboardingStepConduct onNext={nextStep} onBack={prevStep} />}
-              {step === 4 && <OnboardingStepVideo onNext={nextStep} onBack={prevStep} />}
-              {step === 5 && <OnboardingStepCommunity onNext={nextStep} onBack={prevStep} />}
-              {step === 6 && <OnboardingStepBackground onNext={nextStep} onBack={prevStep} />}
-              {step === 7 && <OnboardingStepGoals onNext={nextStep} onBack={prevStep} />}
-              {teamsV2 && step === 8 && <OnboardingStepTeam onNext={nextStep} onBack={prevStep} />}
+              {step === 4 && <OnboardingStepCommunity onNext={nextStep} onBack={prevStep} />}
+              {step === 5 && <OnboardingStepBackground onNext={nextStep} onBack={prevStep} />}
+              {step === 6 && <OnboardingStepGoals onNext={nextStep} onBack={prevStep} />}
+              {teamsV2 && step === 7 && <OnboardingStepTeam onNext={nextStep} onBack={prevStep} />}
               {step === profileStep && (
                 <OnboardingStepProfile onBack={prevStep} onNext={nextStep} />
               )}

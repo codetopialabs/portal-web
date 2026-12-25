@@ -10,7 +10,7 @@ const PROTECTED_ROUTES = [
   "/settings",
   "/settings/profile",
   "/settings/security",
-  "/settings/apps",
+  "/settings/privacy",
 ];
 const AUTH_ROUTES = ["/login", "/signup"];
 

@@ -1,8 +1,9 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
 import { Providers } from "@/components/layout/Providers";
+import { ConsentAnalytics } from "@/components/privacy/ConsentAnalytics";
+import { CookieBanner } from "@/components/privacy/CookieBanner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -56,7 +57,8 @@ export default function RootLayout({
               }}
             />
             {children}
-            <Analytics />
+            <CookieBanner />
+            <ConsentAnalytics />
           </TooltipProvider>
         </Providers>
       </body>

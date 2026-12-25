@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { AppWindow, BriefcaseBusiness, Shield, User } from "lucide-react";
+import { BriefcaseBusiness, EyeOff, Shield, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type React from "react";
@@ -11,7 +11,7 @@ const tabs = [
   { label: "Profile", href: "/settings/profile", icon: User },
   { label: "Career", href: "/settings/career", icon: BriefcaseBusiness },
   { label: "Security", href: "/settings/security", icon: Shield },
-  { label: "Apps", href: "/settings/apps", icon: AppWindow },
+  { label: "Privacy", href: "/settings/privacy", icon: EyeOff },
 ];
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             <p className="font-mono text-xs font-medium text-zinc-400">Account</p>
             <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-950">Settings</h1>
             <p className="max-w-2xl font-mono text-base leading-7 text-zinc-500">
-              Manage your profile, security, and connected app access.
+              Manage your profile, security and privacy.
             </p>
           </div>
 

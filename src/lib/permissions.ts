@@ -61,7 +61,7 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/settings/profile": "profile.edit",
   "/settings/career": "career_progressions.submit",
   "/settings/security": "security.view",
-  "/settings/apps": "authenticated",
+  "/settings/privacy": "authenticated",
   "/community": "authenticated",
   "/mentorship": "authenticated",
   "/resources": "authenticated",
