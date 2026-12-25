@@ -41,7 +41,7 @@ const STATUS: Record<
     text: "text-blue-700",
     bg: "bg-blue-50",
     border: "border-blue-200",
-    pill: "border-info-200 bg-info-50 text-info-700",
+    pill: "border-zinc-300 bg-white text-zinc-700",
   },
   under_review: {
     label: "Under review",
@@ -49,7 +49,7 @@ const STATUS: Record<
     text: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-200",
-    pill: "border-warning-300 bg-warning-50 text-warning-700",
+    pill: "border-zinc-300 bg-white text-warning-700",
   },
   approved: {
     label: "Approved",
@@ -57,7 +57,7 @@ const STATUS: Record<
     text: "text-emerald-700",
     bg: "bg-white",
     border: "border-grey-200",
-    pill: "border-success-200 bg-success-50 text-success-700",
+    pill: "border-zinc-950 bg-zinc-950 text-white",
   },
   changes_requested: {
     label: "Changes requested",
@@ -65,7 +65,7 @@ const STATUS: Record<
     text: "text-red-700",
     bg: "bg-red-50",
     border: "border-red-200",
-    pill: "border-error-200 bg-error-50 text-error-700",
+    pill: "border-zinc-300 bg-white text-error-700",
   },
 };
 

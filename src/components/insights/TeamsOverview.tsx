@@ -2,27 +2,29 @@
 
 import { usePermission } from "@/hooks/usePermission";
 import type { TeamRow, TeamsInsights } from "@/types/insights.types";
-import { formatMonth, formatMonthLong, plural, usualDays, waited, waitingTone } from "./format";
+import { formatMonth, formatMonthLong, plural, usualDays, waited } from "./format";
 import {
-  Columns,
+  Facts,
+  Flag,
   NeedsYou,
   Nothing,
   PersonLink,
+  Row,
   Rows,
   Section,
-  Stats,
-  Tag,
+  Soft,
   type Todo,
+  Two,
 } from "./parts";
+import { Columns, SquareRow, squareSize } from "./squares";
 
-function TeamTag({ team }: { team: TeamRow }) {
-  if (team.health === "NO_LEAD") return <Tag tone="bad">Needs a lead</Tag>;
+function Health({ team }: { team: TeamRow }) {
+  if (team.health === "NO_LEAD") return <Flag>Needs a lead</Flag>;
   if (team.health === "UNDERSTAFFED") {
-    return (
-      <Tag tone="careful">{team.minActiveMembers - team.activeMembers} more active needed</Tag>
-    );
+    return <Flag>{team.minActiveMembers - team.activeMembers} more active needed</Flag>;
   }
-  return <Tag tone="good">Doing well</Tag>;
+  if (team.approved + team.waiting === 0) return <Flag>Quiet this month</Flag>;
+  return <Soft className="text-[13px]">{team.waiting} waiting</Soft>;
 }
 
 export function TeamsOverview({ data: { communityTeams, repos } }: { data: TeamsInsights }) {
@@ -31,15 +33,14 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
     count: repos?.tracked === 0 ? 1 : 0,
     title: ["Step left: choose GitHub repos", "Steps left"],
     note: "No repo is tracked, so members' code doesn't show on their profiles.",
-    tone: "info",
     action: { label: "Choose repos", href: "/admin/github-repos" },
   };
 
   if (!communityTeams) {
     return repos ? (
       <>
-        <Stats items={[{ label: "GitHub repos tracked", value: repos.tracked }]} />
         <NeedsYou items={[repoTodo]} />
+        <Facts items={[{ label: "GitHub repos tracked", value: repos.tracked }]} />
       </>
     ) : (
       <Nothing>There are no numbers for your part of this app yet.</Nothing>
@@ -47,6 +48,7 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
   }
 
   const { teams, waiting, waitingOverWeek, oldestWaiting } = communityTeams;
+  const size = squareSize(Math.max(...teams.map((team) => team.approved + team.waiting), 1), 40);
   const noLead = teams.filter((team) => team.health === "NO_LEAD");
   const short = teams.filter((team) => team.health === "UNDERSTAFFED");
   const teamsPage = canManage ? { label: "Open teams", href: "/admin/departments" } : undefined;
@@ -54,57 +56,30 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
 
   return (
     <>
-      <Stats
-        items={[
-          {
-            label: "Approved in the last 30 days",
-            value: communityTeams.approved.current,
-            change: communityTeams.approved,
-          },
-          {
-            label: "People who contributed",
-            value: communityTeams.contributors,
-            note: "Approved work in the last 90 days",
-          },
-          {
-            label: "Usual wait for a review",
-            value: usualDays(communityTeams.usualReviewDays),
-            note: "Half are faster, half slower",
-          },
-          repos
-            ? { label: "GitHub repos tracked", value: repos.tracked, note: "Counted on profiles" }
-            : { label: "Teams", value: teams.length },
-        ]}
-      />
-
       <NeedsYou
         items={[
           {
             count: waiting,
             title: ["Contribution waiting for a review", "Contributions waiting for a review"],
             note: `${waited(oldestWaiting)}${waitingOverWeek ? `, and ${waitingOverWeek} for over a week` : ""}. Team leads review them.`,
-            tone: waitingTone(oldestWaiting),
             action: { label: "See which teams", href: "#teams" },
           },
           {
             count: noLead.length,
             title: ["Team has no lead", "Teams have no lead"],
             note: `${names(noLead)}. Nobody is there to review the work.`,
-            tone: "urgent",
             action: teamsPage,
           },
           {
             count: short.length,
             title: ["Team is short of active members", "Teams are short of active members"],
             note: names(short),
-            tone: "soon",
             action: teamsPage,
           },
           {
             count: communityTeams.withoutTeam,
             title: ["Member isn't in a team", "Members aren't in a team"],
             note: "They finished setting up but have no main team yet.",
-            tone: "info",
           },
           repoTodo,
         ]}
@@ -113,6 +88,7 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
       <div id="teams" className="scroll-mt-6">
         <Section
           title="This month, team by team"
+          note={`A filled square is ${size === 1 ? "an approved contribution" : `up to ${size} approved contributions`}. An empty one is waiting for review.`}
           action={{ label: "Open Team health", href: "/admin/team-health" }}
         >
           {teams.length === 0 ? (
@@ -120,42 +96,48 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
           ) : (
             <Rows>
               {teams.map((team) => (
-                <li
-                  key={team.slug}
-                  className="grid items-center gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[1fr_7rem_7rem_12rem]"
-                >
-                  <div>
-                    <p className="font-mono text-sm font-semibold text-zinc-950">{team.name}</p>
-                    <p className="font-mono text-sm text-zinc-500">
-                      {team.lead ? `Led by ${team.lead.fullName}` : "No lead"}. {team.activeMembers}{" "}
-                      active
-                    </p>
+                <Row key={team.slug} className="py-[18px] sm:grid-cols-[1fr_1.6fr_170px]">
+                  <Two
+                    title={team.name}
+                    note={`${team.lead ? `Led by ${team.lead.fullName}` : "No lead"}. ${plural(team.activeMembers, "active member")}`}
+                  />
+                  <SquareRow
+                    filled={team.approved}
+                    empty={team.waiting}
+                    size={size}
+                    detail={`${team.name}: ${team.approved} approved, ${team.waiting} waiting`}
+                  />
+                  <div className="sm:text-right">
+                    <p className="font-mono text-[15px] text-zinc-950">{team.approved} approved</p>
+                    <Health team={team} />
                   </div>
-                  <p className="font-mono text-sm text-zinc-500">
-                    <span className="mr-1.5 font-sans text-xl font-bold text-[var(--app)]">
-                      {team.approved}
-                    </span>
-                    approved
-                  </p>
-                  <p className="font-mono text-sm text-zinc-500">
-                    <span className="mr-1.5 font-sans text-xl font-bold text-zinc-950">
-                      {team.waiting}
-                    </span>
-                    waiting
-                  </p>
-                  <span className="sm:justify-self-end">
-                    <TeamTag team={team} />
-                  </span>
-                </li>
+                </Row>
               ))}
             </Rows>
           )}
+          <Facts
+            items={[
+              {
+                label: "approved in 30 days",
+                value: communityTeams.approved.current,
+                change: communityTeams.approved,
+              },
+              {
+                label: "usual wait for a review",
+                value: usualDays(communityTeams.usualReviewDays),
+              },
+              { label: "people contributed in 90 days", value: communityTeams.contributors },
+              ...(repos ? [{ label: "GitHub repos tracked", value: repos.tracked }] : []),
+            ]}
+          />
         </Section>
       </div>
 
-      <Section title="Approved work each month" note="All teams together. This month isn't over.">
+      <Section title="Approved work each month">
         <Columns
-          caption="Approved contributions each month"
+          caption="All teams together."
+          one="contribution"
+          many="contributions"
           data={communityTeams.approvedByMonth.map((month, index) => ({
             label: formatMonth(month.month),
             value: month.count,
@@ -170,12 +152,10 @@ export function TeamsOverview({ data: { communityTeams, repos } }: { data: Teams
         ) : (
           <Rows>
             {communityTeams.topContributors.map((person) => (
-              <li key={person.username} className="flex justify-between gap-4 px-5 py-3.5">
-                <PersonLink person={person} />
-                <span className="font-mono text-sm text-zinc-500">
-                  {plural(person.approved, "contribution")}
-                </span>
-              </li>
+              <Row key={person.username} className="grid-cols-[1fr_auto]">
+                <Two title={<PersonLink person={person} />} note={`@${person.username}`} />
+                <Soft>{plural(person.approved, "contribution")}</Soft>
+              </Row>
             ))}
           </Rows>
         )}

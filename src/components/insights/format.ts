@@ -35,17 +35,10 @@ export function waited(oldest: string | null): string {
 export const usualDays = (days: number | null) =>
   days === null ? "None yet" : days < 1 ? "Under a day" : plural(days, "day");
 
-/** Something nobody has looked at for a week needs attention more than new work does. */
-export const waitingTone = (oldest: string | null) =>
-  oldest && daysSince(oldest) >= 7 ? ("urgent" as const) : ("soon" as const);
-
-export function describeChange({ current, previous }: Change) {
+export function describeChange({ current, previous }: Change): string {
   const difference = current - previous;
-  if (difference === 0) return { direction: "same" as const, text: "Same as the 30 days before" };
-  return {
-    direction: difference > 0 ? ("up" as const) : ("down" as const),
-    text: `${Math.abs(difference)} ${difference > 0 ? "more" : "fewer"} than the 30 days before`,
-  };
+  if (difference === 0) return "Same as the 30 days before";
+  return `${Math.abs(difference)} ${difference > 0 ? "more" : "fewer"} than the 30 days before`;
 }
 
 const monthYear = new Intl.DateTimeFormat("en-GB", {

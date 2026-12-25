@@ -299,7 +299,7 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {item.status === "pending" && (
               <Button
                 type="button"
-                variant="warning"
+                variant="outline"
                 disabled={review.isPending}
                 onClick={() => handleActionClick("reject")}
                 className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
@@ -316,7 +316,6 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {/* Approve (pending) — always visible, no textarea needed */}
             {item.status === "pending" && (
               <Button
-                variant="success"
                 type="button"
                 disabled={review.isPending}
                 onClick={() => submit("approve")}

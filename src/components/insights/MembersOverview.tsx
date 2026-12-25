@@ -6,16 +6,19 @@ import type { Bucket, MembersInsights } from "@/types/insights.types";
 import { ago, formatDay, formatMonthLong, percent, plural, waited } from "./format";
 import {
   Bars,
-  Columns,
+  Facts,
+  Flag,
   NeedsYou,
   Nothing,
   PersonLink,
+  Row,
   Rows,
   Section,
-  Stats,
-  Tag,
+  Soft,
   TextLink,
+  Two,
 } from "./parts";
+import { Columns } from "./squares";
 
 const SOURCES: Record<string, string> = {
   friend_referral: "A friend",
@@ -55,7 +58,7 @@ function WhoTheyAre({ people }: { people: NonNullable<MembersInsights["people"]>
 
   return (
     <Section title="Who our members are" note="From what people told us when they set up.">
-      <fieldset className="mb-3 flex flex-wrap gap-2">
+      <fieldset className="mt-4 flex flex-wrap gap-2">
         <legend className="sr-only">Choose what to show</legend>
         {views.map((view, index) => (
           <button
@@ -66,7 +69,7 @@ function WhoTheyAre({ people }: { people: NonNullable<MembersInsights["people"]>
             className={cn(
               "border px-3.5 py-2 font-mono text-sm font-medium transition-colors",
               index === shown
-                ? "border-[var(--app)] bg-[var(--app)] text-white"
+                ? "border-black bg-black text-white"
                 : "border-grey-300 bg-white text-zinc-700 hover:border-zinc-950"
             )}
           >
@@ -117,85 +120,77 @@ function People({ people }: { people: NonNullable<MembersInsights["people"]> }) 
 
   return (
     <>
-      <Stats
-        items={[
-          { label: "Members", value: people.total, note: `${people.suspended} suspended` },
-          { label: "Joined in the last 30 days", value: people.new.current, change: people.new },
-          visits.since
-            ? {
-                label: "Opened the portal this week",
-                value: visits.last7Days,
-                note: `${visits.last30Days} in the last 30 days`,
-              }
-            : {
-                label: "Opened the portal this week",
-                value: "No data yet",
-                note: "Counting starts with the first visit",
-              },
-          {
-            label: "Connected to Discord",
-            value: percent(people.total ? people.discordConnected / people.total : null),
-            note: `${people.discordConnected} of ${plural(people.total, "member")}`,
-          },
-        ]}
-      />
-
       <NeedsYou
         items={[
           {
             count: flags.updated,
             title: ["Flagged member fixed their profile", "Flagged members fixed their profiles"],
             note: `Check the change and clear the flag. ${waited(flags.oldestUpdated)}.`,
-            tone: "urgent",
             action: { label: "Review flags", href: listUrl("flagged") },
           },
           {
             count: people.notSetUp,
             title: ["Member hasn't finished setting up", "Members haven't finished setting up"],
             note: "They confirmed their email but stopped there.",
-            tone: "soon",
             action: { label: "See who", href: listUrl("not_set_up") },
           },
           {
             count: people.unconfirmed,
             title: ["Member never confirmed their email", "Members never confirmed their email"],
             note: "They can't use the portal until they do.",
-            tone: "soon",
             action: { label: "See who", href: listUrl("unverified") },
           },
           {
             count: people.dormant,
             title: ["Member has gone quiet", "Members have gone quiet"],
             note: "They haven't signed in for 15 days or more. A message could bring them back.",
-            tone: "info",
             action: { label: "See who", href: listUrl("dormant") },
           },
         ]}
       />
 
-      <Section title="New members each week" note="The last 12 weeks. This week isn't over yet.">
+      <Section title="New members each week">
         <Columns
-          caption="New members each week"
+          caption="The last 12 weeks."
+          one="person"
+          many="people"
           data={people.joinedByWeek.map((week) => ({
             label: formatDay(week.weekStart),
             value: week.count,
-            detail: `${plural(week.count, "person", "people")} joined in the week of ${formatDay(week.weekStart)}`,
+            detail: `${week.count} joined in the week of ${formatDay(week.weekStart)}`,
           }))}
+        />
+        <Facts
+          items={[
+            { label: "members", value: people.total },
+            { label: "joined in 30 days", value: people.new.current, change: people.new },
+            { label: "finished setting up", value: percent(people.setUpRate) },
+            {
+              label: "connected to Discord",
+              value: percent(people.total ? people.discordConnected / people.total : null),
+            },
+            { label: "suspended", value: people.suspended },
+          ]}
         />
       </Section>
 
       {visits.since && weeks.length > 1 && (
-        <Section
-          title="Members who opened the portal each week"
-          note={`Each person counts once a week. We started counting on ${formatDay(visits.since)}, and people can turn this off in their privacy settings.`}
-        >
+        <Section title="Members who opened the portal each week">
           <Columns
-            caption="Members who opened the portal each week"
+            caption={`Each person counts once a week. We started counting on ${formatDay(visits.since)}, and people can turn this off in their privacy settings.`}
+            one="person"
+            many="people"
             data={visits.weekly.map((week) => ({
               label: formatDay(week.weekStart),
               value: week.count,
               detail: `${plural(week.count, "member")} in the week of ${formatDay(week.weekStart)}`,
             }))}
+          />
+          <Facts
+            items={[
+              { label: "in the last 7 days", value: visits.last7Days },
+              { label: "in the last 30 days", value: visits.last30Days },
+            ]}
           />
         </Section>
       )}
@@ -251,23 +246,16 @@ function People({ people }: { people: NonNullable<MembersInsights["people"]> }) 
         ) : (
           <Rows>
             {people.latest.map((person) => (
-              <li
+              <Row
                 key={person.username}
-                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3.5"
+                className="grid-cols-[1fr_auto] sm:grid-cols-[1.2fr_1.4fr_110px]"
               >
-                <span>
-                  <PersonLink person={person} manage />
-                  <span className="ml-2 font-mono text-sm text-zinc-500">@{person.username}</span>
+                <Two title={<PersonLink person={person} manage />} note={`@${person.username}`} />
+                <span className="order-last col-span-2 sm:order-none sm:col-span-1">
+                  {person.isOnboarded ? <Soft>Set up</Soft> : <Flag>Not set up yet</Flag>}
                 </span>
-                <span className="flex items-center gap-4 font-mono text-sm text-zinc-500">
-                  {person.isOnboarded ? (
-                    <Tag tone="good">Set up</Tag>
-                  ) : (
-                    <Tag tone="careful">Not set up</Tag>
-                  )}
-                  {ago(person.joinedAt)}
-                </span>
-              </li>
+                <Soft className="text-right">{ago(person.joinedAt)}</Soft>
+              </Row>
             ))}
           </Rows>
         )}

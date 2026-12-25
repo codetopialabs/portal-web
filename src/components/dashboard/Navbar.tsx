@@ -27,8 +27,8 @@ import { useUserStore } from "@/store/user.store";
    System Banner — shared color schema for all sub-navbar notifications.
 
    Variants:
-     warning  → soft amber    — action required, deadline approaching
-     alert    → soft red      — account flagged, destructive issue
+     warning  → white, amber icon  — action required, deadline approaching
+     alert    → white, red icon  — account flagged, destructive issue
      info     → zinc solid    — neutral announcement, FYI
 
    All banners follow the same layout and font rules as AccountFlaggedBanner
@@ -37,14 +37,14 @@ import { useUserStore } from "@/store/user.store";
 
 const BANNER_STYLES = {
   warning: {
-    wrap: "border-b border-warning-300 bg-warning-50",
+    wrap: "border-b border-zinc-200 bg-white",
     icon: "text-warning-600",
     text: "text-zinc-700",
     label: "font-bold text-zinc-950",
-    cta: "border border-warning-700 bg-warning-700 text-white hover:bg-warning-600",
+    cta: "border border-black bg-black text-white hover:bg-zinc-800",
   },
   alert: {
-    wrap: "border-b border-error-300 bg-error-50",
+    wrap: "border-b border-zinc-200 bg-white",
     icon: "text-error-600",
     text: "text-zinc-700",
     label: "font-bold text-zinc-950",

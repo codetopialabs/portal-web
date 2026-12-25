@@ -246,7 +246,6 @@ function RecognitionCard({ item }: { item: Recognition }) {
 
           {canPublish && item.status !== "published" && (
             <Button
-              variant="success"
               type="button"
               disabled={publish.isPending}
               onClick={handlePublish}

@@ -25,12 +25,7 @@ function AppList() {
       {apps.map((app) => (
         <li key={app.name} className="grid gap-4 py-7 md:grid-cols-[1fr_1.2fr] md:gap-12">
           <div className="flex items-start gap-4">
-            <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center text-white"
-              style={{ backgroundColor: app.color }}
-            >
-              <app.icon className="h-5 w-5" />
-            </span>
+            <app.icon className="mt-1 h-5 w-5 shrink-0 text-zinc-950" />
             <div>
               <h2 className="font-sans text-xl font-bold">
                 <Link
@@ -46,7 +41,7 @@ function AppList() {
               </p>
             </div>
           </div>
-          <ul className="flex flex-wrap content-start gap-x-6 gap-y-3 pl-14 md:pl-0 md:pt-1">
+          <ul className="flex flex-wrap content-start gap-x-6 gap-y-3 pl-9 md:pl-0 md:pt-1">
             {app.groups
               .flatMap((group) => group.items)
               .map((item) => (
@@ -69,7 +64,7 @@ function AppList() {
 export default function AppsPage() {
   return (
     <RouteGuard permission="authenticated">
-      <DashboardShell>
+      <DashboardShell plain>
         <div className="mx-auto max-w-7xl space-y-10 pb-20">
           <div>
             <p className="font-mono text-xs font-medium text-zinc-400">Manage</p>

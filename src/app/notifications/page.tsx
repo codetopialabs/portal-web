@@ -86,7 +86,7 @@ export default function NotificationsPage() {
                   buttonStyles = "bg-red-600 text-white hover:bg-red-700";
                 } else if (banner.variant === "warning") {
                   iconColorClasses = "bg-amber-50 border-amber-500 text-amber-600";
-                  buttonStyles = "bg-warning-700 text-white hover:bg-warning-600";
+                  buttonStyles = "bg-black text-white hover:bg-zinc-800";
                 } else {
                   iconColorClasses = "bg-zinc-50 border-zinc-400 text-zinc-600";
                   buttonStyles = "bg-zinc-800 text-white hover:bg-zinc-900";

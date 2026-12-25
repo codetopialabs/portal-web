@@ -114,15 +114,7 @@ export function DashboardSidebar() {
               {!isCollapsed && "All apps"}
             </Link>
             {!isCollapsed && (
-              <p className="mt-3 flex items-center gap-2.5 px-2 font-sans text-xl font-bold text-white">
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center"
-                  style={{ backgroundColor: currentApp.color }}
-                >
-                  <currentApp.icon className="h-4 w-4" />
-                </span>
-                {currentApp.name}
-              </p>
+              <p className="mt-3 px-2 font-sans text-xl font-bold text-white">{currentApp.name}</p>
             )}
           </div>
         )}

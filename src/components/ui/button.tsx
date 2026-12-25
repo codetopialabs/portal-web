@@ -22,12 +22,6 @@ const buttonVariants = cva(
         // Opens the way to it, such as "Revoke" in a list.
         danger:
           "border-error-300 bg-white text-error-700 hover:border-error-600 hover:bg-error-600 hover:text-white focus-visible:border-error-600 focus-visible:ring-error-600/30",
-        // Sends something back or needs care, but can be put right.
-        warning:
-          "border-warning-400 bg-warning-50 text-warning-700 hover:border-warning-500 hover:bg-warning-100 focus-visible:border-warning-500 focus-visible:ring-warning-500/30",
-        // Approves or publishes someone's work.
-        success:
-          "bg-success-700 text-white hover:bg-success-600 focus-visible:border-success-700 focus-visible:ring-success-600/30",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

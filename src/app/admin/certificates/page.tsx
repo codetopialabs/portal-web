@@ -224,7 +224,6 @@ function CertificateCard({ item }: { item: Certificate }) {
 
           {canPublish && item.status === "pending" && (
             <Button
-              variant="success"
               type="button"
               disabled={publish.isPending || !item.artworkUrl}
               onClick={handlePublish}

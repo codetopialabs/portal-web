@@ -114,7 +114,7 @@ function PeriodPicker({
               className={cn(
                 "h-10 border px-3.5 font-mono text-sm font-medium transition-colors",
                 chosen
-                  ? "border-[var(--app)] bg-[var(--app)] text-white"
+                  ? "border-black bg-black text-white"
                   : "border-grey-300 bg-white text-zinc-700 hover:border-zinc-950"
               )}
             >
@@ -222,7 +222,7 @@ export function AppHistory({ app }: { app: PortalApp }) {
         }
       />
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
         {charts.map((series) => (
           <HistoryChart key={series.key} series={series} months={data.months} />
         ))}
@@ -271,7 +271,7 @@ function Split({ name, rows, months }: { name: string; rows: HistorySeries[]; mo
           note: row.previous === null ? undefined : `(${row.previous} before)`,
         }))}
       />
-      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-x-14 gap-y-12 md:grid-cols-2">
         {rows.map((row) => (
           <HistoryChart key={row.key} series={row} months={months} />
         ))}
@@ -281,18 +281,18 @@ function Split({ name, rows, months }: { name: string; rows: HistorySeries[]; mo
 }
 
 function Table({ history: { months, series } }: { history: History }) {
-  const cell = "whitespace-nowrap border-b border-grey-200 px-4 py-3 text-right";
+  const cell = "whitespace-nowrap border-b border-zinc-200 px-4 py-3 text-right";
   return (
-    <section
-      className="overflow-x-auto border border-grey-200 bg-white"
-      aria-label="Month by month"
-    >
+    <section className="mt-4 overflow-x-auto border-t border-zinc-200" aria-label="Month by month">
       <table className="w-full border-collapse font-mono text-sm">
         <thead>
           <tr>
             <th
               scope="col"
-              className={cn(cell, "sticky left-0 bg-white text-left font-medium text-zinc-500")}
+              className={cn(
+                cell,
+                "sticky left-0 bg-white pl-0 text-left font-medium text-zinc-500"
+              )}
             >
               Month
             </th>
@@ -315,10 +315,13 @@ function Table({ history: { months, series } }: { history: History }) {
             .map((month, index) => ({ month, index }))
             .reverse()
             .map(({ month, index }) => (
-              <tr key={month} className="last:[&>*]:border-b-0">
+              <tr key={month}>
                 <th
                   scope="row"
-                  className={cn(cell, "sticky left-0 bg-white text-left font-medium text-zinc-950")}
+                  className={cn(
+                    cell,
+                    "sticky left-0 bg-white pl-0 text-left font-medium text-zinc-950"
+                  )}
                 >
                   {formatMonthYear(month)}
                 </th>

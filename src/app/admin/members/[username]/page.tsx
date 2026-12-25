@@ -211,14 +211,14 @@ function StatusPill({
   if (isFlagged) {
     if (underReview) {
       return (
-        <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[11px] font-bold text-warning-700">
+        <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-warning-700">
           <Clock className="h-3 w-3" />
           Under review
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 border border-error-200 bg-error-50 px-2.5 py-1 font-mono text-[11px] font-bold text-error-700">
+      <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-error-700">
         <AlertTriangle className="h-3 w-3" />
         Flagged
       </span>
@@ -437,7 +437,7 @@ function MemberDetailContent({ username }: { username: string }) {
   if (isError || !member) {
     return (
       <div className="mx-auto max-w-6xl px-4 pb-20 md:px-0">
-        <div className="border border-error-200 bg-error-50 p-8">
+        <div className="border border-zinc-300 bg-white p-8">
           <p className="font-sans text-base font-black text-error-700">
             Member details could not be loaded.
           </p>
@@ -1204,7 +1204,7 @@ function MemberDetailContent({ username }: { username: string }) {
           </SheetHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
-            <div className="border border-error-200 bg-error-50 px-3 py-2 font-mono text-xs font-bold text-error-700">
+            <div className="border border-zinc-300 bg-white px-3 py-2 font-mono text-xs font-bold text-error-700">
               This member may lose the permissions listed below unless another role still grants
               them.
             </div>
@@ -1279,7 +1279,7 @@ function MemberDetailContent({ username }: { username: string }) {
               className={`border px-3 py-2 font-mono text-xs font-bold ${
                 modalCopy.tone === "green"
                   ? "border-success-200 bg-success-50 text-success-700"
-                  : "border-error-200 bg-error-50 text-error-700"
+                  : "border-zinc-300 bg-white text-error-700"
               }`}
             >
               {modalCopy.warning}
@@ -1315,7 +1315,7 @@ function MemberDetailContent({ username }: { username: string }) {
             </Button>
             <Button
               type="button"
-              variant={modalCopy.tone === "green" ? "success" : "destructive"}
+              variant={modalCopy.tone === "green" ? "default" : "destructive"}
               onClick={handleConfirmedDangerAction}
               disabled={!canConfirmDangerAction}
               className="h-10 rounded-none font-mono text-xs font-bold"
@@ -1446,8 +1446,7 @@ function RolePermissionSummary({
   effects: string[];
   tone?: "neutral" | "red";
 }) {
-  const borderClass =
-    tone === "red" ? "border-error-200 bg-error-50" : "border-grey-200 bg-grey-50";
+  const borderClass = tone === "red" ? "border-zinc-300 bg-white" : "border-grey-200 bg-grey-50";
   const textClass = tone === "red" ? "text-error-800" : "text-text-secondary";
 
   return (

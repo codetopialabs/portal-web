@@ -109,14 +109,14 @@ function StatusPill({ member }: { member: AdminMember }) {
     const underReview = member.activeFlag?.profileUpdatedAfterFlag;
     if (underReview) {
       return (
-        <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
+        <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
           <Clock className="h-3 w-3" />
           Under review
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 border border-error-200 bg-error-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-error-700">
+      <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-error-700">
         <AlertTriangle className="h-3 w-3" />
         Flagged
       </span>
@@ -132,14 +132,14 @@ function StatusPill({ member }: { member: AdminMember }) {
   }
   if (!member.isEmailVerified) {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
+      <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
         <Clock className="h-3 w-3" />
         Unverified
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 border border-success-200 bg-success-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-success-700">
+    <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-zinc-700">
       <CheckCircle2 className="h-3 w-3" />
       Active
     </span>

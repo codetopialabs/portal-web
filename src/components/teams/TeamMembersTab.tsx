@@ -381,7 +381,6 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant="success"
                     size="sm"
                     disabled={reviewPending}
                     onClick={() => reviewJoinRequest({ requestId: request.id, action: "approve" })}

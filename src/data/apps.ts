@@ -31,8 +31,8 @@ export interface PortalApp {
   name: string;
   description: string;
   icon: NavItem["icon"];
-  /** Marks the app's icon and charts. Dark enough for white text on top. */
-  color: string;
+  /** Says what the overview tells you. */
+  overview: string;
   groups: NavGroup[];
 }
 
@@ -61,7 +61,7 @@ const APPS: AppDefinition[] = [
     name: "Members",
     description: "Who is in the community, and what they are allowed to do.",
     icon: Users,
-    color: "#1f6fd1",
+    overview: "Who joined, who has gone quiet, and which accounts need a look.",
     groups: [
       { label: "People", items: [section(Users, "All members", "/admin/members")] },
       { label: "Access", items: [section(ShieldCheck, "Roles", "/admin/roles")] },
@@ -72,7 +72,7 @@ const APPS: AppDefinition[] = [
     name: "Teams",
     description: "The teams, how they are doing, and the projects we track.",
     icon: UsersRound,
-    color: "#0b7f62",
+    overview: "What each team did this month, and where work is stuck.",
     groups: [
       {
         label: "Teams",
@@ -91,7 +91,7 @@ const APPS: AppDefinition[] = [
     name: "Growth",
     description: "Reflections, progress, and recognition for good work.",
     icon: Sprout,
-    color: "#6a4ce2",
+    overview: "How this month's reflections are going, and who deserves recognition.",
     groups: [
       {
         label: "Development",
@@ -122,7 +122,7 @@ const APPS: AppDefinition[] = [
     name: "Messages",
     description: "Emails to members.",
     icon: Mail,
-    color: "#c2500c",
+    overview: "What we sent, who to, and when.",
     groups: [{ label: "Members", items: [section(Mail, "Emails", "/admin/emails")] }],
   },
   {
@@ -130,7 +130,7 @@ const APPS: AppDefinition[] = [
     name: "Developer",
     description: "How other systems connect to the portal.",
     icon: Code2,
-    color: "#b8326c",
+    overview: "Every system that can reach the portal, and whether it still should.",
     groups: [
       {
         label: "Access",

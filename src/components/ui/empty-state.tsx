@@ -2,15 +2,15 @@ import type React from "react";
 import { cn } from "@/lib/utils";
 
 const ILLUSTRATIONS = {
-  "wrong-way": { ratio: "aspect-[743/719]", tint: "bg-[#ffd9d2]" },
-  growing: { ratio: "aspect-[810/759]", tint: "bg-[#cdeedd]" },
-  "empty-box": { ratio: "aspect-[834/651]", tint: "bg-[#ffe3b0]" },
-  waiting: { ratio: "aspect-[888/704]", tint: "bg-[#d3e4fd]" },
-  oops: { ratio: "aspect-[968/768]", tint: "bg-[#e1dafb]" },
+  "wrong-way": "aspect-[743/719]",
+  growing: "aspect-[810/759]",
+  "empty-box": "aspect-[834/651]",
+  waiting: "aspect-[888/704]",
+  oops: "aspect-[968/768]",
 } as const;
 
 /** For a list with nothing in it yet, or a page that can't be shown. The
- * drawing stands on the floor of a coloured band, with the words below it. */
+ * drawing stands on the floor of a grey band, with the words below it. */
 export function EmptyState({
   illustration,
   title,
@@ -24,15 +24,14 @@ export function EmptyState({
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
-  const { ratio, tint } = ILLUSTRATIONS[illustration];
   return (
     <section className="border border-zinc-950 bg-white">
-      <div className={cn("flex border-b border-zinc-950 px-6 pt-8 sm:px-10", tint)}>
+      <div className="flex border-b border-zinc-950 bg-grey-100 px-6 pt-8 sm:px-10">
         {/* biome-ignore lint/performance/noImgElement: a local SVG has nothing to optimise */}
         <img
           src={`/illustrations/${illustration}.svg`}
           alt=""
-          className={cn("h-44 w-auto sm:h-56", ratio)}
+          className={cn("h-44 w-auto sm:h-56", ILLUSTRATIONS[illustration])}
         />
       </div>
       <div className="px-6 py-8 sm:px-10">

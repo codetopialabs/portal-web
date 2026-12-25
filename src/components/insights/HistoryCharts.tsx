@@ -1,11 +1,9 @@
 "use client";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { HistorySeries } from "@/types/insights.types";
 import { formatMonthYear, formatShortMonth, plural } from "./format";
-
-const PLOT_HEIGHT = 140;
+import { Hint, Squares, squareSize } from "./squares";
 
 /** What the number above a chart says, and how it is measured. */
 function summary({ kind, values, previous }: HistorySeries, months: string[]) {
@@ -51,18 +49,18 @@ function summary({ kind, values, previous }: HistorySeries, months: string[]) {
 export function HistoryChart({ series, months }: { series: HistorySeries; months: string[] }) {
   const headline = summary(series, months);
   return (
-    <figure className="flex flex-col border border-grey-200 bg-white p-5">
+    <figure className="flex min-w-0 flex-col border-t border-zinc-200 pt-5">
       <figcaption>
-        <h3 className="font-mono text-sm font-medium text-zinc-700">{series.name}</h3>
+        <h3 className="font-mono text-[15px] font-semibold text-zinc-950">{series.name}</h3>
         {headline ? (
           <>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-sans text-3xl font-bold tracking-tight text-zinc-950">
+              <span className="font-sans text-[32px] font-bold leading-tight text-zinc-950">
                 {headline.value.toLocaleString("en")}
               </span>
               <span className="font-mono text-sm text-zinc-500">{headline.unit}</span>
             </p>
-            <p className="mt-1 min-h-4 font-mono text-xs text-zinc-500">{headline.note}</p>
+            <p className="min-h-5 font-mono text-sm text-zinc-500">{headline.note}</p>
           </>
         ) : (
           <p className="mt-2 font-mono text-sm text-zinc-500">
@@ -75,96 +73,60 @@ export function HistoryChart({ series, months }: { series: HistorySeries; months
   );
 }
 
-function Plot({
-  series: { name, kind, values },
-  months,
-}: {
-  series: HistorySeries;
-  months: string[];
-}) {
+const MOST_ROWS = 10;
+const ACROSS = {
+  1: "w-full max-w-2 grid-cols-1",
+  2: "grid-cols-[repeat(2,8px)]",
+  3: "grid-cols-[repeat(3,8px)]",
+};
+
+function Plot({ series: { name, values }, months }: { series: HistorySeries; months: string[] }) {
   const max = Math.max(1, ...values.map((value) => value ?? 0));
+  // Three squares across when there is room, as on the overview.
+  const across = months.length <= 6 ? 3 : months.length <= 14 ? 2 : 1;
+  const size = squareSize(max, across * MOST_ROWS);
   const labelEvery = Math.ceil(months.length / 6);
 
   return (
-    <div className="mt-auto pt-5">
-      <div className="relative border-b border-grey-300" style={{ height: PLOT_HEIGHT }}>
-        {kind === "level" && <Area values={values} max={max} />}
-        <ol
-          className={cn("absolute inset-0 flex", months.length > 24 ? "gap-px" : "gap-1")}
-          aria-label={`${name}, month by month`}
-        >
-          {values.map((value, index) => {
-            const text = `${formatMonthYear(months[index])}: ${value === null ? "not counted yet" : value.toLocaleString("en")}`;
-            return (
-              <li key={months[index]} className="flex min-w-0 flex-1">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label={text}
-                      className="group flex w-full items-end justify-center outline-none hover:bg-grey-100 focus-visible:bg-grey-200"
-                    >
-                      {kind === "level" ? (
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 translate-y-1/2 rounded-full border-2 border-white bg-[var(--app)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                          style={{ marginBottom: ((value ?? 0) / max) * (PLOT_HEIGHT - 8) }}
-                        />
-                      ) : (
-                        <span
-                          className="w-full max-w-6 bg-[var(--app)]"
-                          style={{ height: `${((value ?? 0) / max) * 100}%` }}
-                        />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>{text}</TooltipContent>
-                </Tooltip>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      <div className={cn("mt-2 flex", months.length > 24 ? "gap-px" : "gap-1")} aria-hidden="true">
-        {months.map((month, index) => (
-          <span
-            key={month}
-            className="flex min-w-0 flex-1 justify-center whitespace-nowrap font-mono text-xs text-zinc-500"
-          >
-            {/* Counted from the end, so the last month always has its name. */}
-            {(months.length - 1 - index) % labelEvery === 0 && formatShortMonth(month, months)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Area({ values, max }: { values: (number | null)[]; max: number }) {
-  // Each point sits in the middle of its month, under the part you point at.
-  const points = values.map((value, index) => [
-    ((index + 0.5) / values.length) * 100,
-    PLOT_HEIGHT - ((value ?? 0) / max) * (PLOT_HEIGHT - 8),
-  ]);
-  const line = points.map(([x, y]) => `${x},${y}`).join(" ");
-  return (
-    <svg
-      viewBox={`0 0 100 ${PLOT_HEIGHT}`}
-      preserveAspectRatio="none"
-      className="absolute inset-0 h-full w-full text-[var(--app)]"
-      aria-hidden="true"
-    >
-      <polygon
-        points={`${points[0][0]},${PLOT_HEIGHT} ${line} ${points[points.length - 1][0]},${PLOT_HEIGHT}`}
-        fill="currentColor"
-        opacity="0.14"
-      />
-      <polyline
-        points={line}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+    <>
+      <ol
+        className={cn("mt-auto flex items-end pt-6", months.length > 40 ? "gap-px" : "gap-1")}
+        aria-label={`${name}, month by month`}
+      >
+        {values.map((value, index) => {
+          const month = formatMonthYear(months[index]);
+          const isLast = index === months.length - 1;
+          return (
+            <li key={months[index]} className="min-w-0 flex-1">
+              <Hint
+                text={`${month}: ${value === null ? "not counted yet" : value.toLocaleString("en")}`}
+                className="flex h-[176px] w-full flex-col items-center justify-end gap-2 hover:bg-zinc-100"
+              >
+                {months.length <= 14 && (
+                  <b className="font-mono text-xs font-semibold text-zinc-950">
+                    {value?.toLocaleString("en") ?? "–"}
+                  </b>
+                )}
+                {/* Turned upside down, so a row that isn't full ends up on top. */}
+                <span className={cn("grid -scale-y-100 gap-1", ACROSS[across])}>
+                  <Squares
+                    count={Math.ceil((value ?? 0) / size)}
+                    className={cn("h-2 w-full", isLast ? "bg-black" : "bg-zinc-300")}
+                  />
+                </span>
+                <span className="flex h-4 w-full justify-center whitespace-nowrap font-mono text-xs text-zinc-500">
+                  {/* Counted from the end, so the last month always has its name. */}
+                  {(months.length - 1 - index) % labelEvery === 0 &&
+                    formatShortMonth(months[index], months)}
+                </span>
+              </Hint>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-2 font-mono text-xs text-zinc-500">
+        {size === 1 ? "Each square is one." : `Each square is up to ${size.toLocaleString("en")}.`}
+      </p>
+    </>
   );
 }

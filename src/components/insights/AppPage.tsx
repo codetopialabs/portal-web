@@ -26,23 +26,15 @@ function CurrentApp({ title, description, children }: React.ComponentProps<typeo
   const app = useApps().find((candidate) => candidate.slug === slug);
   if (!app) return <PermissionDenied />;
   return (
-    <DashboardShell>
-      <div
-        className="mx-auto max-w-6xl space-y-12 pb-20"
-        style={{ "--app": app.color } as React.CSSProperties}
-      >
-        <header className="flex items-start gap-4">
-          <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center bg-[var(--app)] text-white">
-            <app.icon className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-950">
-              {title ?? app.name}
-            </h1>
-            <p className="mt-1 font-mono text-base text-zinc-500">
-              {description ?? app.description}
-            </p>
-          </div>
+    <DashboardShell plain>
+      <div className="mx-auto max-w-[1040px] space-y-[52px] pb-20 pt-1">
+        <header>
+          <h1 className="font-sans text-[32px] font-bold leading-tight tracking-tight text-zinc-950 sm:text-[38px]">
+            {title ?? app.name}
+          </h1>
+          <p className="mt-2 max-w-[70ch] font-mono text-[15px] text-zinc-500">
+            {description ?? app.overview}
+          </p>
         </header>
         {children(app)}
       </div>

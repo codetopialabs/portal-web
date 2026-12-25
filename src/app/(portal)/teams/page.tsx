@@ -107,7 +107,6 @@ function PendingInviteCard({ invite }: { invite: TeamInvite }) {
           disabled={busy}
           onClick={() => accept(invite.id)}
           className="h-8 flex-1 rounded-none font-mono text-xs font-medium"
-          variant="success"
         >
           <Check className="mr-1.5 h-3.5 w-3.5" />
           Accept

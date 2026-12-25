@@ -709,7 +709,6 @@ function ReviewDetailContent() {
                     <Button
                       onClick={() => approveReview()}
                       disabled={approvePending}
-                      variant="success"
                       className="w-full justify-start border-0 font-mono text-xs font-medium"
                     >
                       <ShieldCheck className="mr-2 h-3.5 w-3.5" /> Approve
