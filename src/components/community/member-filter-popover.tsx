@@ -2,14 +2,8 @@
 
 import { Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { MemberFilters } from "./member-directory-utils";
 
 interface MemberFilterPopoverProps {
@@ -110,19 +104,16 @@ function FilterSelect({ label, value, placeholder, options, onValueChange }: Fil
   return (
     <div className="space-y-2">
       <p className="font-semibold font-mono text-sm text-zinc-900">{label}</p>
-      <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger className="h-10 w-full rounded-none border-zinc-200 bg-zinc-50 font-mono text-sm focus:border-zinc-900 focus:ring-0">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent className="rounded-none font-mono text-sm">
-          <SelectItem value="all">{placeholder}</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Combobox
+        aria-label={label}
+        value={value}
+        onValueChange={onValueChange}
+        placeholder={placeholder}
+        options={[
+          { value: "all", label: placeholder },
+          ...options.map((option) => ({ value: option, label: option })),
+        ]}
+      />
     </div>
   );
 }

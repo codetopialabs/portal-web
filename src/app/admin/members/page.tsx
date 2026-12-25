@@ -24,15 +24,9 @@ import {
 } from "@/components/admin/MemberFilterBuilder";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SensitiveText } from "@/components/ui/sensitive-text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMembers } from "@/hooks/useAdmin";
@@ -457,24 +451,17 @@ function MembersPageContent() {
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                   Rows
                 </span>
-                <Select
+                <Combobox
+                  aria-label="Rows per page"
+                  size="sm"
+                  className="w-20"
                   value={String(rowsPerPage)}
                   onValueChange={(value) => {
                     setRowsPerPage(Number(value));
                     setPage(1);
                   }}
-                >
-                  <SelectTrigger className="h-8 w-20 rounded-none border-grey-200 bg-white font-mono text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-none font-mono text-xs">
-                    {[10, 20, 50].map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {size}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={["10", "20", "50"].map((size) => ({ value: size, label: size }))}
+                />
               </div>
               <span className="font-mono text-xs text-text-tertiary">
                 {filteredMembers.length === 0 ? 0 : startIndex + 1}–{endIndex} of{" "}

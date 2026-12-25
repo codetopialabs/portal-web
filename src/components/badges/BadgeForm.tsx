@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -227,56 +228,35 @@ function ConditionRow({
     });
   };
 
-  const selectClass =
-    "h-9 border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950 hover:border-zinc-400 transition-colors";
-
   return (
     <div className="grid gap-2 border border-zinc-200 bg-white p-3 md:grid-cols-[1.5fr_0.8fr_1fr_auto] md:items-center">
-      <select
+      <Combobox
+        size="sm"
+        aria-label="What to check"
         value={condition.field}
-        onChange={(e) => setField(e.target.value)}
-        className={selectClass}
-      >
-        {Array.from(new Set(definitions.map((d) => d.category))).map((cat) => (
-          <optgroup key={cat} label={cat}>
-            {definitions
-              .filter((d) => d.category === cat)
-              .map((d) => (
-                <option key={d.key} value={d.key}>
-                  {d.label}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-      </select>
-      <select
+        onValueChange={setField}
+        options={definitions.map((d) => ({ value: d.key, label: d.label, group: d.category }))}
+      />
+      <Combobox<BadgeOperator>
+        size="sm"
+        aria-label="How to compare"
         value={condition.operator}
-        onChange={(e) => onChange({ ...condition, operator: e.target.value as BadgeOperator })}
-        className={selectClass}
-      >
-        {def.operators.map((op) => (
-          <option key={op} value={op}>
-            {OPERATORS[op]}
-          </option>
-        ))}
-      </select>
+        onValueChange={(operator) => onChange({ ...condition, operator })}
+        options={def.operators.map((op) => ({ value: op, label: OPERATORS[op] }))}
+      />
       {options ? (
-        <select
+        <Combobox
+          size="sm"
+          aria-label="Value"
           value={String(condition.value)}
-          onChange={(e) =>
+          onValueChange={(value) =>
             onChange({
               ...condition,
-              value: def.valueType === "boolean" ? e.target.value === "true" : e.target.value,
+              value: def.valueType === "boolean" ? value === "true" : value,
             })
           }
-          className={selectClass}
-        >
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          options={options.map((opt) => ({ value: String(opt.value), label: opt.label }))}
+        />
       ) : (
         <Input
           type={def.valueType === "date" ? "date" : "number"}
@@ -1007,15 +987,17 @@ export function BadgeForm({ badge }: { badge?: Badge }) {
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                   Status
                 </Label>
-                <select
+                <Combobox<BadgeInput["status"]>
+                  size="sm"
+                  aria-label="Status"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as BadgeInput["status"])}
-                  className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-                >
-                  <option value="draft">Draft — not yet awarded</option>
-                  <option value="active">Active — awarding enabled</option>
-                  <option value="archived">Archived — stopped</option>
-                </select>
+                  onValueChange={setStatus}
+                  options={[
+                    { value: "draft", label: "Draft", description: "Not yet awarded" },
+                    { value: "active", label: "Active", description: "Awarding enabled" },
+                    { value: "archived", label: "Archived", description: "Stopped" },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">

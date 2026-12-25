@@ -4,15 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormActions } from "@/components/forms/FormPage";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useCommunityTeams, useSubmitContribution } from "@/hooks/useCommunityTeams";
 
 // Teams v2: a member records work they did for a team. The work itself
@@ -72,24 +67,14 @@ export function ContributionForm({ defaultTeam }: { defaultTeam?: string }) {
         <Label htmlFor="contribution-team" className={labelStyles}>
           Team
         </Label>
-        <Select value={team || "none"} onValueChange={(v) => setTeam(v === "none" ? "" : v)}>
-          <SelectTrigger
-            id="contribution-team"
-            className="h-10 w-full rounded-none border-grey-300 bg-white px-3 font-mono text-sm data-placeholder:text-text-muted"
-          >
-            <SelectValue placeholder="Which team was this for?" />
-          </SelectTrigger>
-          <SelectContent className="rounded-none border border-grey-200 bg-white font-mono text-sm shadow-md z-50 p-1">
-            <SelectItem value="none" className="rounded-none font-mono py-2 px-3 text-text-muted">
-              Which team was this for?
-            </SelectItem>
-            {teams.map((t) => (
-              <SelectItem key={t.slug} value={t.slug} className="rounded-none font-mono py-2 px-3">
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox
+          id="contribution-team"
+          value={team}
+          onValueChange={setTeam}
+          invalid={!!errors.team}
+          placeholder="Which team was this for?"
+          options={teams.map((t) => ({ value: t.slug, label: t.name }))}
+        />
         {errors.team && <p className="font-mono text-xs text-error-600">{errors.team}</p>}
       </div>
 
@@ -150,14 +135,13 @@ export function ContributionForm({ defaultTeam }: { defaultTeam?: string }) {
         <Label htmlFor="contribution-date" className={labelStyles}>
           Date done
         </Label>
-        <Input
+        <DatePicker
           id="contribution-date"
-          type="date"
+          className="sm:w-56"
           value={doneOn}
-          onChange={(e) => setDoneOn(e.target.value)}
+          onChange={setDoneOn}
           max={new Date().toISOString().slice(0, 10)}
-          className={`${inputStyles} w-44`}
-          aria-invalid={!!errors.doneOn}
+          invalid={!!errors.doneOn}
         />
         {errors.doneOn && <p className="font-mono text-xs text-error-600">{errors.doneOn}</p>}
       </div>

@@ -15,6 +15,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -103,15 +104,17 @@ function AddQuestionForm({
         />
       </div>
       <div className="flex items-center gap-3">
-        <select
+        <Combobox<ReflectionQuestionType>
+          aria-label="Answer type"
+          className="w-44"
           value={type}
-          onChange={(e) => setType(e.target.value as ReflectionQuestionType)}
-          className="h-10 rounded-none border border-zinc-300 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-900"
-        >
-          <option value="long_text">Long text</option>
-          <option value="short_text">Short text</option>
-          <option value="file">File upload</option>
-        </select>
+          onValueChange={setType}
+          options={[
+            { value: "long_text", label: "Long text" },
+            { value: "short_text", label: "Short text" },
+            { value: "file", label: "File upload" },
+          ]}
+        />
         <Button
           type="button"
           onClick={handleCreate}

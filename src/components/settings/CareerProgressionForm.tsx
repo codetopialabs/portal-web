@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormActions } from "@/components/forms/FormPage";
 import { Combobox } from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import {
   useEligibleRoles,
@@ -16,7 +16,7 @@ import {
 import { useMyTeams } from "@/hooks/useTeams";
 import type { CareerProgression } from "@/types/career-progressions.types";
 
-const inputStyles =
+const _inputStyles =
   "h-11 rounded-none border-zinc-200 bg-white px-3 font-mono text-sm placeholder:text-zinc-400 focus-visible:ring-0 focus-visible:border-zinc-900";
 const labelStyles = "font-mono text-sm font-medium text-zinc-600";
 
@@ -63,6 +63,7 @@ export function CareerProgressionForm({ editing }: { editing?: CareerProgression
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -156,9 +157,8 @@ export function CareerProgressionForm({ editing }: { editing?: CareerProgression
             value: role.displayName,
             label: role.displayName,
           }))}
-          placeholder="Select a role..."
-          searchPlaceholder="Search roles..."
-          emptyText="No matching role."
+          placeholder="Select a role"
+          size="lg"
         />
         {progressionRoles.length === 0 && (
           <p className="font-mono text-xs text-zinc-400">
@@ -189,9 +189,9 @@ export function CareerProgressionForm({ editing }: { editing?: CareerProgression
                 team.role === "owner" ? "Owner" : team.role === "lead" ? "Lead" : "Member"
               })`,
             }))}
-            placeholder="Select a team..."
-            searchPlaceholder="Search teams..."
-            emptyText="No matching team."
+            placeholder="Select a team"
+            size="lg"
+            clearable={!teamIsRequired}
           />
           {teamIsRequired && eligibleTeams.length === 0 && (
             <p className="font-mono text-xs text-amber-600">
@@ -210,11 +210,20 @@ export function CareerProgressionForm({ editing }: { editing?: CareerProgression
           <Label htmlFor="startDate" className={labelStyles}>
             Start <span className="text-red-400">*</span>
           </Label>
-          <Input
-            id="startDate"
-            type="date"
-            className={inputStyles}
-            {...register("startDate", { required: "Start date is required." })}
+          <Controller
+            name="startDate"
+            control={control}
+            rules={{ required: "Start date is required." }}
+            render={({ field }) => (
+              <DatePicker
+                id="startDate"
+                size="lg"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                invalid={!!errors.startDate}
+              />
+            )}
           />
           {errors.startDate && (
             <p className="font-mono text-xs text-red-500">{errors.startDate.message}</p>
@@ -225,19 +234,30 @@ export function CareerProgressionForm({ editing }: { editing?: CareerProgression
             End
             <span className="ml-1 normal-case text-zinc-400">(optional)</span>
           </Label>
-          <Input
-            id="endDate"
-            type="date"
-            disabled={isCurrent}
-            className={`${inputStyles} disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-300`}
-            {...register("endDate", {
+          <Controller
+            name="endDate"
+            control={control}
+            rules={{
               validate: (val) => {
                 if (isCurrent || !val) return true;
                 const start = watch("startDate");
                 if (start && val < start) return "Must be after start.";
                 return true;
               },
-            })}
+            }}
+            render={({ field }) => (
+              <DatePicker
+                id="endDate"
+                size="lg"
+                clearable
+                disabled={isCurrent}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                min={watch("startDate") || undefined}
+                invalid={!!errors.endDate}
+              />
+            )}
           />
           {errors.endDate && (
             <p className="font-mono text-xs text-red-500">{errors.endDate.message}</p>

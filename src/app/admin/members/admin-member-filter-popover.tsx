@@ -2,14 +2,8 @@
 
 import { Filter, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export interface AdminMemberFilters {
   role: string;
@@ -56,43 +50,32 @@ export function AdminMemberFilterPopover({
         <div className="space-y-5 p-4">
           <div className="space-y-2">
             <p className="font-mono text-xs font-medium text-text-muted">Role</p>
-            <Select value={filters.role} onValueChange={(role) => onChange({ ...filters, role })}>
-              <SelectTrigger className="h-10 w-full rounded-none border-grey-200 bg-white font-mono text-sm focus:border-grey-900 focus:ring-2 focus:ring-grey-900/10">
-                <SelectValue placeholder="All roles" />
-              </SelectTrigger>
-              <SelectContent className="rounded-none font-mono text-sm">
-                <SelectItem value="all">All roles</SelectItem>
-                {rolesLoading && (
-                  <SelectItem value="loading" disabled>
-                    Loading roles...
-                  </SelectItem>
-                )}
-                {roles
-                  ?.filter((r) => r.name.trim() !== "")
-                  .map((r) => (
-                    <SelectItem key={r.id} value={r.name}>
-                      {r.displayName}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              aria-label="Role"
+              value={filters.role}
+              onValueChange={(role) => onChange({ ...filters, role })}
+              loading={rolesLoading}
+              options={[
+                { value: "all", label: "All roles" },
+                ...(roles ?? [])
+                  .filter((r) => r.name.trim() !== "")
+                  .map((r) => ({ value: r.name, label: r.displayName })),
+              ]}
+            />
           </div>
 
           <div className="space-y-2">
             <p className="font-mono text-xs font-medium text-text-muted">Verification</p>
-            <Select
+            <Combobox
+              aria-label="Verification"
               value={filters.verification}
               onValueChange={(verification) => onChange({ ...filters, verification })}
-            >
-              <SelectTrigger className="h-10 w-full rounded-none border-grey-200 bg-white font-mono text-sm focus:border-grey-900 focus:ring-2 focus:ring-grey-900/10">
-                <SelectValue placeholder="All" />
-              </SelectTrigger>
-              <SelectContent className="rounded-none font-mono text-sm">
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="verified">Verified</SelectItem>
-                <SelectItem value="unverified">Unverified</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "all", label: "All" },
+                { value: "verified", label: "Verified" },
+                { value: "unverified", label: "Unverified" },
+              ]}
+            />
           </div>
         </div>
 

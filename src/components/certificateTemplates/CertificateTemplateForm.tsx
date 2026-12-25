@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { MarkerCanvas, MarkerStylePanel } from "@/components/certificateTemplates/MarkerEditor";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -306,15 +307,17 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                   Status
                 </Label>
-                <select
+                <Combobox<CertificateTemplateStatus>
+                  size="sm"
+                  aria-label="Status"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as CertificateTemplateStatus)}
-                  className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-                >
-                  <option value="draft">Draft — not yet usable</option>
-                  <option value="active">Active — usable when issuing</option>
-                  <option value="archived">Archived — retired</option>
-                </select>
+                  onValueChange={setStatus}
+                  options={[
+                    { value: "draft", label: "Draft", description: "Not yet usable" },
+                    { value: "active", label: "Active", description: "Usable when issuing" },
+                    { value: "archived", label: "Archived", description: "Retired" },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">

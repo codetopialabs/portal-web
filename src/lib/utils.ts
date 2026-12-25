@@ -121,7 +121,7 @@ function formatLocalISODate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/** Bounds for a date-of-birth `<input type="date">`, so the native picker can't select an invalid age. */
+/** The earliest and latest birthday the date picker offers, so no one can pick an invalid age. */
 export function getDateOfBirthBounds(): { min: string; max: string } {
   const today = new Date();
   const maxDate = new Date(today.getFullYear() - MIN_AGE, today.getMonth(), today.getDate());

@@ -7,6 +7,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { MemberPicker } from "@/components/members/MemberPicker";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -39,7 +41,7 @@ const MONTH_NAMES = [
   "December",
 ];
 
-/** <input type="month"> speaks "YYYY-MM"; the API stores a real date, so both
+/** The month picker speaks "YYYY-MM"; the API stores a real date, so both
  *  ends are pinned to the 1st of their month. */
 const toMonthInput = (isoDate: string | null | undefined) => (isoDate ? isoDate.slice(0, 7) : "");
 const toIsoDate = (month: string) => (month ? `${month}-01` : "");
@@ -225,37 +227,37 @@ export function RecognitionForm({ editing }: { editing?: Recognition }) {
 
             <div className="space-y-1.5">
               <Label className={labelCls}>Category</Label>
-              <select
+              <Combobox<RecognitionCategory>
+                size="sm"
+                aria-label="Category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as RecognitionCategory)}
-                className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-              >
-                {categories.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setCategory}
+                options={categories}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label className={labelCls}>Period from</Label>
-              <Input
-                type="month"
+              <DatePicker
+                pick="month"
+                aria-label="Period from"
+                size="sm"
+                clearable
                 value={periodFrom}
-                onChange={(e) => setMonths(e.target.value, periodTo)}
-                className={inputCls}
+                onChange={(month) => setMonths(month, periodTo)}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label className={labelCls}>Period to</Label>
-              <Input
-                type="month"
+              <DatePicker
+                pick="month"
+                aria-label="Period to"
+                size="sm"
+                clearable
                 value={periodTo}
                 min={periodFrom || undefined}
-                onChange={(e) => setMonths(periodFrom, e.target.value)}
-                className={inputCls}
+                onChange={(month) => setMonths(periodFrom, month)}
               />
               <p className="font-mono text-[10px] text-zinc-400">
                 {rangeIsBackwards

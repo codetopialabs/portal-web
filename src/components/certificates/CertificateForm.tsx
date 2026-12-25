@@ -22,6 +22,8 @@ import { toast } from "sonner";
 import { MarkerCanvas } from "@/components/certificateTemplates/MarkerEditor";
 import { MemberPicker } from "@/components/members/MemberPicker";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -821,30 +823,29 @@ export function CertificateForm({ editing }: { editing?: Certificate }) {
 
             <div className="space-y-1.5">
               <Label className={labelCls}>Type</Label>
-              <Input
-                list="certificate-type-suggestions"
+              <Combobox
+                aria-label="Type"
+                size="sm"
+                creatable
                 value={certificateType}
-                onChange={(e) => setCertificateType(e.target.value)}
+                onValueChange={setCertificateType}
                 placeholder="Program"
-                className={inputCls}
+                options={SUGGESTED_CERTIFICATE_TYPES.map((option) => ({
+                  value: option,
+                  label: option,
+                }))}
               />
-              <datalist id="certificate-type-suggestions">
-                {SUGGESTED_CERTIFICATE_TYPES.map((option) => (
-                  <option key={option} value={option} />
-                ))}
-              </datalist>
-              <p className="font-mono text-[10px] text-zinc-400">
-                Pick a suggestion or type your own — it&rsquo;s free text, not a fixed list.
-              </p>
+              <p className="font-mono text-[10px] text-zinc-400">Pick one, or type your own.</p>
             </div>
 
             <div className="space-y-1.5">
               <Label className={labelCls}>Issued date</Label>
-              <Input
-                type="date"
+              <DatePicker
+                aria-label="Issued date"
+                size="sm"
+                clearable
                 value={issuedDate}
-                onChange={(e) => setIssuedDate(e.target.value)}
-                className={inputCls}
+                onChange={setIssuedDate}
               />
               <p className="font-mono text-[10px] text-zinc-400">
                 The date printed on the certificate.
@@ -867,18 +868,16 @@ export function CertificateForm({ editing }: { editing?: Certificate }) {
             {!isEdit && (
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className={labelCls}>Certificate template</Label>
-                <select
+                <Combobox
+                  size="sm"
+                  clearable
+                  aria-label="Certificate template"
                   value={templateId}
-                  onChange={(e) => setTemplateId(e.target.value)}
-                  className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-                >
-                  <option value="">None — upload artwork manually</option>
-                  {activeTemplates.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setTemplateId}
+                  placeholder="None, upload artwork manually"
+                  options={activeTemplates.map((t) => ({ value: t.id, label: t.name }))}
+                  emptyText="No active templates yet."
+                />
                 <p className="font-mono text-[10px] text-zinc-400">
                   {selectedTemplate
                     ? "Artwork is generated automatically for every recipient once you reserve."

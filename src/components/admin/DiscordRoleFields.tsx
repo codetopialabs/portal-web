@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -112,12 +113,9 @@ export function DiscordRoleFields({
               </span>
             </Label>
             <div className="flex items-center gap-2">
-              <input
-                type="color"
-                aria-label="Pick a colour"
+              <ColorPicker
                 value={HEX.test(values.color) ? values.color : "#99aab5"}
-                onChange={(e) => set({ color: e.target.value })}
-                className="h-10 w-12 shrink-0 cursor-pointer border border-grey-300 bg-white p-1"
+                onChange={(color) => set({ color })}
               />
               <Input
                 id="roleColor"

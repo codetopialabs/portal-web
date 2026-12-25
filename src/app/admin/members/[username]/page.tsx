@@ -26,6 +26,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -35,13 +36,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SensitiveText } from "@/components/ui/sensitive-text";
 import {
   Sheet,
@@ -866,23 +860,18 @@ function MemberDetailContent({ username }: { username: string }) {
                 <div className="border-t border-grey-200 pt-5">
                   <p className="mb-3 font-mono text-xs font-medium text-text-muted">Assign role</p>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <Select value={selectedRoleName} onValueChange={setSelectedRoleName}>
-                      <SelectTrigger className="h-10 w-full rounded-none border-grey-200 bg-white font-mono text-sm sm:w-80">
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-none">
-                        {availableRoles.length === 0 && (
-                          <SelectItem value="none" disabled>
-                            No roles available
-                          </SelectItem>
-                        )}
-                        {availableRoles.map((role) => (
-                          <SelectItem key={role.name} value={role.name}>
-                            {role.displayName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      aria-label="Role to assign"
+                      className="sm:w-80"
+                      value={selectedRoleName}
+                      onValueChange={setSelectedRoleName}
+                      placeholder="Select a role"
+                      emptyText="No roles available."
+                      options={availableRoles.map((role) => ({
+                        value: role.name,
+                        label: role.displayName,
+                      }))}
+                    />
                     <button
                       type="button"
                       onClick={() => {
@@ -959,23 +948,18 @@ function MemberDetailContent({ username }: { username: string }) {
                     Grant permission
                   </p>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <Select value={selectedPermission} onValueChange={setSelectedPermission}>
-                      <SelectTrigger className="h-10 w-full rounded-none border-grey-200 bg-white font-mono text-sm sm:w-80">
-                        <SelectValue placeholder="Select a permission" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-none">
-                        {assignablePermissions.length === 0 && (
-                          <SelectItem value="none" disabled>
-                            No permissions available
-                          </SelectItem>
-                        )}
-                        {assignablePermissions.map((permission) => (
-                          <SelectItem key={permission.codename} value={permission.codename}>
-                            {permission.codename}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      aria-label="Permission to grant"
+                      className="sm:w-80"
+                      value={selectedPermission}
+                      onValueChange={setSelectedPermission}
+                      placeholder="Select a permission"
+                      emptyText="No permissions available."
+                      options={assignablePermissions.map((permission) => ({
+                        value: permission.codename,
+                        label: permission.codename,
+                      }))}
+                    />
                     <button
                       type="button"
                       onClick={handleGrantPermission}

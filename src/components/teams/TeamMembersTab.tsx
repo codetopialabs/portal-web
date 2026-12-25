@@ -1,25 +1,14 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: community search API response items are not generically typed at this component layer
 "use client";
 
-import {
-  Check,
-  Crown,
-  Loader2,
-  LogOut,
-  Mail,
-  Plus,
-  Trash2,
-  UserPlus,
-  Users,
-  X,
-} from "lucide-react";
+import { Check, Crown, Loader2, LogOut, Mail, Trash2, UserPlus, Users, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers } from "@/hooks/useCommunityMembers";
 import {
@@ -63,7 +52,6 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
   const [invitees, setInvitees] = useState<InviteeUser[]>([]);
   const [sending, setSending] = useState(false);
 
@@ -72,18 +60,17 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const { data: searchResults } = useCommunityMembers(debouncedSearch || undefined);
-
-  const filteredResults = searchResults?.filter(
-    (u: any) => !invitees.some((inv) => inv.id === u.id)
+  const { data: searchResults, isLoading: searchLoading } = useCommunityMembers(
+    debouncedSearch || undefined
   );
+
+  const filteredResults = (searchResults ?? [])
+    .filter((user) => !invitees.some((invitee) => invitee.id === user.id))
+    .slice(0, 12);
 
   function addInvitee(user: InviteeUser) {
     if (invitees.some((inv) => inv.id === user.id)) return;
     setInvitees((prev) => [...prev, user]);
-    setSearchInput("");
-    setDebouncedSearch("");
-    setShowDropdown(false);
   }
 
   function removeInvitee(userId: string) {
@@ -115,52 +102,27 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
         <div className="bg-grey-50 border border-grey-200 p-5">
           <h3 className="font-sans text-lg font-bold text-text-primary mb-4">Invite Members</h3>
           <form onSubmit={handleSendInvites} className="space-y-3">
-            <div className="relative max-w-sm">
-              <Input
-                value={searchInput}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                  setShowDropdown(true);
-                }}
-                onFocus={() => setShowDropdown(true)}
-                onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-                placeholder="Search by name or username…"
-                className="w-full h-10 font-mono text-sm rounded-none bg-white"
-                autoComplete="off"
-              />
-              {showDropdown && searchInput && filteredResults && filteredResults.length > 0 && (
-                <div className="absolute top-full left-0 w-full mt-1 bg-white border border-grey-200 shadow-xl z-50 max-h-60 overflow-y-auto">
-                  {filteredResults.map((user: any) => (
-                    <button
-                      key={user.id}
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => addInvitee(user)}
-                      className="w-full text-left px-4 py-3 hover:bg-grey-50 border-b border-grey-100 last:border-0 transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Image
-                          src={getAvatarUrl(user.profilePictureUrl, user.fullName)}
-                          alt=""
-                          width={32}
-                          height={32}
-                          className="h-8 w-8 rounded-none object-cover border border-grey-200 shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="font-sans text-sm font-black text-text-primary truncate">
-                            {user.fullName}
-                          </div>
-                          <div className="font-mono text-[10px] text-text-tertiary truncate">
-                            @{user.username}
-                          </div>
-                        </div>
-                        <Plus className="h-3.5 w-3.5 text-text-muted shrink-0" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <Combobox
+              aria-label="Members to invite"
+              className="max-w-sm"
+              value=""
+              keepOpen
+              onValueChange={(userId) => {
+                const user = filteredResults.find((one) => one.id === userId);
+                if (user) addInvitee(user);
+              }}
+              onSearch={setSearchInput}
+              options={filteredResults.map((user) => ({
+                value: user.id,
+                label: user.fullName,
+                description: `@${user.username}`,
+                image: getAvatarUrl(user.profilePictureUrl, user.fullName),
+              }))}
+              loading={searchLoading || searchInput !== debouncedSearch}
+              placeholder="Choose members"
+              searchPlaceholder="Type a name or username"
+              emptyText="No members found."
+            />
 
             {invitees.length > 0 && (
               <div className="flex flex-wrap gap-2">

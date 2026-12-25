@@ -24,17 +24,12 @@ import { toast } from "sonner";
 import { FlaggedProfileChecklist } from "@/components/profile/FlaggedProfileChecklist";
 import { formatRoleLabel } from "@/components/profile/utils";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldHint, type FieldHintContent, FieldLabel } from "@/components/ui/field-hint";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NationalitySelect } from "@/components/ui/nationality-select";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SensitiveText } from "@/components/ui/sensitive-text";
 import { useCommunityTeams } from "@/hooks/useCommunityTeams";
 import { useFeature } from "@/hooks/useFeatures";
@@ -186,9 +181,6 @@ function Divider() {
   return <div className="border-t border-zinc-100" />;
 }
 
-const selectItemStyles =
-  "rounded-none font-mono py-2 px-3 text-zinc-900 hover:bg-zinc-50 cursor-pointer focus:bg-zinc-50 focus:text-zinc-900 focus:outline-none";
-
 /**
  * discipline/member_status/referral_source are free text on the backend —
  * "other" lets a member type a value not in the preset list. Shared here
@@ -217,24 +209,15 @@ function PresetOrOtherSelect({
 }) {
   return (
     <>
-      <Select value={value || "none"} onValueChange={(v) => onChange(v === "none" ? "" : v)}>
-        <SelectTrigger
-          id={id}
-          className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-        >
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50 max-h-72">
-          <SelectItem value="none" className={selectItemStyles}>
-            None
-          </SelectItem>
-          {options.map((o) => (
-            <SelectItem key={o.value} value={o.value} className={selectItemStyles}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Combobox
+        id={id}
+        size="lg"
+        clearable
+        value={value}
+        onValueChange={onChange}
+        options={options}
+        placeholder={placeholder}
+      />
       {value === "other" && (
         <div className="space-y-2 pt-2">
           <Label className={labelStyles}>{otherLabel}</Label>
@@ -789,36 +772,18 @@ export default function SettingsProfilePage() {
                 control={control}
                 name="primary_role"
                 render={({ field }) => (
-                  <Select
-                    value={field.value || "none"}
-                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                  >
-                    <SelectTrigger
-                      id="primary-role"
-                      className="h-11 w-full rounded-none border border-zinc-200 bg-white px-3 font-mono text-sm focus:border-zinc-900 transition-all focus:ring-0 focus-visible:ring-0 outline-none shadow-none text-left flex justify-between items-center text-zinc-900 dark:bg-white dark:text-zinc-900"
-                    >
-                      <SelectValue placeholder="None (Default)" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                      <SelectItem
-                        value="none"
-                        className="rounded-none font-mono py-2 px-3 text-zinc-900 hover:bg-zinc-50 cursor-pointer focus:bg-zinc-50 focus:text-zinc-900 focus:outline-none"
-                      >
-                        None (Default)
-                      </SelectItem>
-                      {profile?.roles
-                        ?.filter((r) => r.trim() !== "")
-                        .map((role) => (
-                          <SelectItem
-                            key={role}
-                            value={role}
-                            className="rounded-none font-mono py-2 px-3 text-zinc-900 hover:bg-zinc-50 cursor-pointer focus:bg-zinc-50 focus:text-zinc-900 focus:outline-none"
-                          >
-                            {formatRoleLabel(role)}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
+                  <Combobox
+                    id="primary-role"
+                    size="lg"
+                    clearable
+                    value={field.value ?? ""}
+                    onValueChange={field.onChange}
+                    placeholder="None (Default)"
+                    emptyText="You have no roles yet."
+                    options={(profile?.roles ?? [])
+                      .filter((r) => r.trim() !== "")
+                      .map((role) => ({ value: role, label: formatRoleLabel(role) }))}
+                  />
                 )}
               />
             </div>
@@ -831,13 +796,25 @@ export default function SettingsProfilePage() {
               >
                 Birthday
               </FieldLabel>
-              <Input
-                id="date-of-birth"
-                type="date"
-                min={dateOfBirthBounds.min}
-                max={dateOfBirthBounds.max}
-                className={inputStyles}
-                {...register("date_of_birth", { validate: validateDateOfBirth })}
+              <Controller
+                name="date_of_birth"
+                control={control}
+                rules={{ validate: validateDateOfBirth }}
+                render={({ field }) => (
+                  <DatePicker
+                    id="date-of-birth"
+                    size="lg"
+                    clearable
+                    startWith="year"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    min={dateOfBirthBounds.min}
+                    max={dateOfBirthBounds.max}
+                    invalid={!!errors.date_of_birth}
+                    placeholder="Pick your birthday"
+                  />
+                )}
               />
               {errors.date_of_birth && (
                 <p className="font-mono text-xs text-red-500">{errors.date_of_birth.message}</p>
@@ -857,28 +834,18 @@ export default function SettingsProfilePage() {
                 control={control}
                 rules={{ required: "Gender is required" }}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      id="gender"
-                      className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-                    >
-                      <SelectValue placeholder="Select your gender" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                      <SelectItem
-                        value="Male"
-                        className="rounded-none font-mono py-2 px-3 text-zinc-900 hover:bg-zinc-50 cursor-pointer focus:bg-zinc-50 focus:text-zinc-900 focus:outline-none"
-                      >
-                        Male
-                      </SelectItem>
-                      <SelectItem
-                        value="Female"
-                        className="rounded-none font-mono py-2 px-3 text-zinc-900 hover:bg-zinc-50 cursor-pointer focus:bg-zinc-50 focus:text-zinc-900 focus:outline-none"
-                      >
-                        Female
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Combobox
+                    id="gender"
+                    size="lg"
+                    value={field.value ?? ""}
+                    onValueChange={field.onChange}
+                    invalid={!!errors.gender}
+                    placeholder="Select your gender"
+                    options={[
+                      { value: "Male", label: "Male" },
+                      { value: "Female", label: "Female" },
+                    ]}
+                  />
                 )}
               />
               {errors.gender && (
@@ -898,11 +865,7 @@ export default function SettingsProfilePage() {
                 name="nationality"
                 control={control}
                 render={({ field }) => (
-                  <NationalitySelect
-                    value={field.value}
-                    onChange={field.onChange}
-                    variant="settings"
-                  />
+                  <NationalitySelect value={field.value} onChange={field.onChange} />
                 )}
               />
             </div>
@@ -970,27 +933,15 @@ export default function SettingsProfilePage() {
                 control={control}
                 name="experience_level"
                 render={({ field }) => (
-                  <Select
-                    value={field.value || "none"}
-                    onValueChange={(v) => field.onChange(v === "none" ? "" : v)}
-                  >
-                    <SelectTrigger
-                      id="experience-level"
-                      className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-                    >
-                      <SelectValue placeholder="Select your experience level" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                      <SelectItem value="none" className={selectItemStyles}>
-                        None
-                      </SelectItem>
-                      {EXPERIENCE_LEVELS.map((lvl) => (
-                        <SelectItem key={lvl.value} value={lvl.value} className={selectItemStyles}>
-                          {lvl.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Combobox
+                    id="experience-level"
+                    size="lg"
+                    clearable
+                    value={field.value ?? ""}
+                    onValueChange={field.onChange}
+                    options={EXPERIENCE_LEVELS}
+                    placeholder="Select your experience level"
+                  />
                 )}
               />
             </div>
@@ -1073,37 +1024,23 @@ export default function SettingsProfilePage() {
                     control={control}
                     name="primary_team"
                     render={({ field }) => (
-                      <Select
-                        value={field.value || "none"}
-                        onValueChange={(v) => {
-                          const next = v === "none" ? "" : v;
+                      <Combobox
+                        id="primary-team"
+                        size="lg"
+                        clearable
+                        value={field.value ?? ""}
+                        placeholder="No team"
+                        onValueChange={(next) => {
                           field.onChange(next);
                           if (!next || watch("secondary_team") === next) {
                             setValue("secondary_team", "", { shouldDirty: true });
                           }
                         }}
-                      >
-                        <SelectTrigger
-                          id="primary-team"
-                          className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-                        >
-                          <SelectValue placeholder="No team" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                          <SelectItem value="none" className={selectItemStyles}>
-                            No team
-                          </SelectItem>
-                          {communityTeams.map((team) => (
-                            <SelectItem
-                              key={team.slug}
-                              value={team.slug}
-                              className={selectItemStyles}
-                            >
-                              {team.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        options={communityTeams.map((team) => ({
+                          value: team.slug,
+                          label: team.name,
+                        }))}
+                      />
                     )}
                   />
                 </div>
@@ -1120,34 +1057,18 @@ export default function SettingsProfilePage() {
                     control={control}
                     name="secondary_team"
                     render={({ field }) => (
-                      <Select
-                        value={field.value || "none"}
-                        onValueChange={(v) => field.onChange(v === "none" ? "" : v)}
+                      <Combobox
+                        id="secondary-team"
+                        size="lg"
+                        clearable
+                        value={field.value ?? ""}
+                        onValueChange={field.onChange}
                         disabled={!watchedPrimaryTeam}
-                      >
-                        <SelectTrigger
-                          id="secondary-team"
-                          className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400 disabled:opacity-50"
-                        >
-                          <SelectValue placeholder="None" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                          <SelectItem value="none" className={selectItemStyles}>
-                            None
-                          </SelectItem>
-                          {communityTeams
-                            .filter((team) => team.slug !== watchedPrimaryTeam)
-                            .map((team) => (
-                              <SelectItem
-                                key={team.slug}
-                                value={team.slug}
-                                className={selectItemStyles}
-                              >
-                                {team.name}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="None"
+                        options={communityTeams
+                          .filter((team) => team.slug !== watchedPrimaryTeam)
+                          .map((team) => ({ value: team.slug, label: team.name }))}
+                      />
                     )}
                   />
                 </div>
@@ -1164,31 +1085,15 @@ export default function SettingsProfilePage() {
                     control={control}
                     name="hours_per_month"
                     render={({ field }) => (
-                      <Select
-                        value={field.value || "none"}
-                        onValueChange={(v) => field.onChange(v === "none" ? "" : v)}
-                      >
-                        <SelectTrigger
-                          id="hours-per-month"
-                          className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-                        >
-                          <SelectValue placeholder="Not set" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1 min-w-50">
-                          <SelectItem value="none" className={selectItemStyles}>
-                            Not set
-                          </SelectItem>
-                          {HOURS_PER_MONTH.map((option) => (
-                            <SelectItem
-                              key={option.value}
-                              value={option.value}
-                              className={selectItemStyles}
-                            >
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Combobox
+                        id="hours-per-month"
+                        size="lg"
+                        clearable
+                        value={field.value ?? ""}
+                        onValueChange={field.onChange}
+                        options={HOURS_PER_MONTH}
+                        placeholder="Not set"
+                      />
                     )}
                   />
                 </div>

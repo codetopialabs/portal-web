@@ -1,7 +1,9 @@
 "use client";
 
-import { ChevronDown, Filter, GripVertical, Plus, Trash2, X } from "lucide-react";
+import { Filter, GripVertical, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import type { AdminMember } from "@/types/users.types";
 
@@ -263,39 +265,6 @@ export function applyFilterQuery(members: AdminMember[], query: FilterQuery): Ad
   });
 }
 
-/* ── Styled select ───────────────────────────────────────────────────────── */
-
-function StyledSelect({
-  value,
-  onChange,
-  options,
-  className = "",
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label: string }[];
-  className?: string;
-}) {
-  const current = options.find((o) => o.value === value);
-  return (
-    <div className={`relative inline-flex ${className}`}>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="appearance-none h-8 border border-zinc-200 bg-white pl-3 pr-7 font-mono text-xs text-zinc-800 outline-none focus:border-zinc-900 hover:border-zinc-400 transition-colors cursor-pointer w-full"
-        aria-label={current?.label}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-zinc-400" />
-    </div>
-  );
-}
-
 /* ── Logic pill ──────────────────────────────────────────────────────────── */
 
 function LogicToggle({
@@ -356,43 +325,50 @@ function ConditionRow({
       <GripVertical className="h-4 w-4 shrink-0 text-zinc-200" />
 
       {/* Field */}
-      <StyledSelect
+      <Combobox
         value={condition.field as string}
-        onChange={handleFieldChange}
+        onValueChange={handleFieldChange}
         options={FIELDS.map((f) => ({ value: f.key as string, label: f.label }))}
-        className="min-w-[130px]"
+        aria-label="Field"
+        size="sm"
+        className="w-44"
       />
 
       {/* Operator */}
-      <StyledSelect
+      <Combobox
         value={condition.operator}
-        onChange={handleOperatorChange}
+        onValueChange={handleOperatorChange}
         options={operators.map((o) => ({ value: o.value, label: o.label }))}
-        className="min-w-[120px]"
+        aria-label="Comparison"
+        size="sm"
+        className="w-44"
       />
 
       {/* Value */}
       {!activeOp.noValue &&
         (fieldDef.options ? (
-          <StyledSelect
+          <Combobox
             value={condition.value}
-            onChange={(v) => onChange({ ...condition, value: v })}
+            onValueChange={(v) => onChange({ ...condition, value: v })}
             options={fieldDef.options}
-            className="min-w-[110px]"
+            aria-label="Value"
+            size="sm"
+            className="w-44"
           />
         ) : fieldDef.type === "date" ? (
-          <input
-            type="date"
+          <DatePicker
+            aria-label="Date"
+            size="sm"
+            className="w-44"
             value={condition.value}
-            onChange={(e) => onChange({ ...condition, value: e.target.value })}
-            className="h-8 border border-zinc-200 bg-white px-2.5 font-mono text-xs text-zinc-800 outline-none focus:border-zinc-900 hover:border-zinc-400 transition-colors"
+            onChange={(value) => onChange({ ...condition, value })}
           />
         ) : (
           <Input
             value={condition.value}
             onChange={(e) => onChange({ ...condition, value: e.target.value })}
             placeholder="Value…"
-            className="h-8 w-32 rounded-none border-zinc-200 font-mono text-xs"
+            className="h-9 w-32 rounded-none border-grey-300 font-mono text-xs"
           />
         ))}
 
