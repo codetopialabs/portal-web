@@ -66,14 +66,16 @@ function ServiceScreen({ offline }: { offline: boolean }) {
       onCancel={(event) => event.preventDefault()}
       className="pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-white p-0 text-zinc-950"
     >
-      <div className="flex min-h-full flex-col lg:flex-row">
-        <div className="flex items-end justify-center overflow-hidden border-zinc-950 border-b bg-grey-100 px-8 pt-12 lg:w-1/2 lg:border-r lg:border-b-0 lg:px-14">
-          <Illustration
-            name={offline ? "waiting" : "oops"}
-            className="h-auto w-full max-w-xs sm:max-w-md lg:max-w-xl"
-          />
+      <div className="flex min-h-full flex-col">
+        <div className="flex flex-1 items-end overflow-hidden border-zinc-950 border-b bg-grey-100 pt-12">
+          <div className="mx-auto w-full max-w-4xl px-6 sm:px-10">
+            <Illustration
+              name={offline ? "waiting" : "oops"}
+              className="h-auto max-h-[42vh] w-auto max-w-full"
+            />
+          </div>
         </div>
-        <div className="flex flex-1 flex-col px-6 py-10 sm:px-12 lg:justify-center lg:px-16">
+        <div className="mx-auto w-full max-w-4xl px-6 py-10 sm:px-10 sm:pb-16">
           <h1
             id="service-title"
             className="font-sans text-4xl font-bold tracking-tight sm:text-5xl"

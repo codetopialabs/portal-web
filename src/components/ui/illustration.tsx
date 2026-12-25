@@ -1,24 +1,29 @@
 import { cn } from "@/lib/utils";
 
-// Each drawing moves a little, in its own way: the walker steps, the plant
-// sways, the reader breathes. The movements are in globals.css.
+// The shape of each drawing, so the page doesn't jump while it loads.
 const ILLUSTRATIONS = {
-  "wrong-way": "aspect-[743/719] illustration-step",
-  growing: "aspect-[810/759] illustration-sway",
-  "empty-box": "aspect-[834/651] illustration-peek",
-  waiting: "aspect-[888/704] illustration-breathe",
-  oops: "aspect-[968/768] illustration-wobble",
+  "wrong-way": "aspect-[791/719]",
+  growing: "aspect-[850/783]",
+  "empty-box": "aspect-[834/651]",
+  waiting: "aspect-[888/704]",
+  oops: "aspect-[1032/803]",
 } as const;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;
 
 export function Illustration({ name, className }: { name: IllustrationName; className?: string }) {
   return (
-    // biome-ignore lint/performance/noImgElement: a local SVG has nothing to optimise
-    <img
-      src={`/illustrations/${name}.svg`}
-      alt=""
-      className={cn("illustration", ILLUSTRATIONS[name], className)}
-    />
+    <picture className="contents">
+      {/* One part of each drawing moves: made by scripts/animate-illustrations.mjs. */}
+      <source
+        media="(prefers-reduced-motion: no-preference)"
+        srcSet={`/illustrations/${name}-moving.svg`}
+      />
+      <img
+        src={`/illustrations/${name}.svg`}
+        alt=""
+        className={cn("illustration", ILLUSTRATIONS[name], className)}
+      />
+    </picture>
   );
 }
