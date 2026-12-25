@@ -18,6 +18,15 @@ export function getAvatarUrl(url: string | null | undefined, name: string): stri
 
 // Cloudinary resizes on the fly from the URL, so ask for the size a spot
 // needs instead of the full upload. Other hosts are left as they are.
+/** 25 Dec 2026 */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function withCloudinaryTransform(url: string, transform: string): string {
   return url.replace(/(res\.cloudinary\.com\/[^/]+\/image\/upload\/)/, `$1${transform}/`);
 }

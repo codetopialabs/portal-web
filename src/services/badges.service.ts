@@ -5,6 +5,7 @@ import type {
   BadgeAward,
   BadgeAwardHolder,
   BadgeCriteriaCatalog,
+  BadgeHolder,
   BadgeInput,
   BadgePreviewResult,
   MemberLookupResult,
@@ -76,6 +77,11 @@ export const BadgesService = {
   },
   async mine(): Promise<BadgeAward[]> {
     const res = await axiosInstance.get<ApiResponse<BadgeAward[]>>(`${BASE}/me/`);
+    return res.data.data;
+  },
+  /** Other members who have it. */
+  async holders(slug: string): Promise<BadgeHolder[]> {
+    const res = await axiosInstance.get<ApiResponse<BadgeHolder[]>>(`${BASE}/${slug}/holders/`);
     return res.data.data;
   },
   async member(username: string): Promise<BadgeAward[]> {

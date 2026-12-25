@@ -77,8 +77,7 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/teams/browse": "authenticated",
   "/activity": "activity.view",
   "/docs": "docs.view",
-  "/badges": "authenticated",
-  "/certificates": "authenticated",
+  "/achievements": "authenticated",
 };
 
 // Dynamic route patterns (checked separately in RouteGuard)
@@ -91,10 +90,11 @@ export const DYNAMIC_ROUTE_PERMISSIONS: Array<{
   // top-level route name so a real username can't collide with them.
   {
     pattern:
-      /^\/(?!admin|apps|community|mentorship|resources|settings|teams|my-team|contributions|activity|docs|reflections|login|signup|forgot-password|reset-password|verify-email|onboarding|authorize|discord)[^/]+$/,
+      /^\/(?!admin|apps|community|mentorship|resources|settings|teams|my-team|contributions|achievements|activity|docs|reflections|login|signup|forgot-password|reset-password|verify-email|onboarding|authorize|discord)[^/]+$/,
     permission: "profile.view",
   },
   { pattern: /^\/teams\/[^/]+(\/.*)?$/, permission: "authenticated" }, // Scoped checks handled in-page or by backend
+  { pattern: /^\/achievements\/[^/]+$/, permission: "authenticated" },
   { pattern: /^\/settings\/career\/[^/]+\/edit$/, permission: "career_progressions.submit" },
   { pattern: /^\/admin\/api-keys\/[^/]+\/edit$/, permission: "api_keys.edit" },
   { pattern: /^\/admin\/members\/[^/]+\/flag$/, permission: "users.flag" },

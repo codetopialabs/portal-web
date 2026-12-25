@@ -5,7 +5,6 @@ import {
   Home,
   LayoutGrid,
   NotebookPen,
-  ScrollText,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -45,8 +44,7 @@ export function getMemberMenu({ teamsV2, isTeamLead, hasApps }: MemberMenuOption
       items: [
         link(NotebookPen, "Reflections", "/reflections"),
         ...(teamsV2 ? [link(ClipboardCheck, "Contributions", "/contributions")] : []),
-        link(Award, "Badges", "/badges"),
-        link(ScrollText, "Certificates", "/certificates"),
+        link(Award, "Achievements", "/achievements"),
       ],
     },
     { label: "Manage", items: hasApps ? [link(LayoutGrid, "Apps", "/apps")] : [] },

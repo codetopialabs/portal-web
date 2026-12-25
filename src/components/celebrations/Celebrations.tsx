@@ -35,7 +35,7 @@ export function Celebrations() {
         intro="You earned a certificate"
         title={title}
         note={`${certificateType}, awarded to ${recipientName}.`}
-        link={{ href: "/certificates", label: "See my certificates" }}
+        link={{ href: "/achievements", label: "See my achievements" }}
         textAfter={1.9}
       >
         <CertificateReveal certificate={current.certificate} artwork={picture} />
@@ -52,7 +52,7 @@ export function Celebrations() {
       title={badge.name}
       note={reason || badge.description}
       detail={holders(badge.awardCount ?? 0)}
-      link={{ href: "/badges", label: "See my badges" }}
+      link={{ href: `/achievements/${badge.slug}`, label: "See my badge" }}
       textAfter={1.35}
     >
       <BadgeReveal artwork={picture} />

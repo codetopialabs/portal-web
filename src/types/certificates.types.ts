@@ -84,7 +84,7 @@ export interface CertificateEditInput {
 }
 
 /**
- * What a member sees on their own "/certificates" page -- deliberately the
+ * What a member sees on their own "/achievements" page -- deliberately the
  * public shape (no recipient email, no internal actor fields), since it's
  * the exact same data anyone with the verification code could already look
  * up publicly. Pending certificates never appear here; revoked ones do

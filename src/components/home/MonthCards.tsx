@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import type React from "react";
+import { BadgeArt } from "@/components/badges/BadgeArt";
 import { formatDay, formatMonthLong, plural } from "@/components/insights/format";
 import { Hint, Squares, squareNote, squareSize } from "@/components/insights/squares";
 import { Illustration, type IllustrationName } from "@/components/ui/illustration";
@@ -144,19 +144,13 @@ export function BadgesCard({ awards }: { awards: BadgeAward[] }) {
     .slice(0, MOST_BADGES);
 
   return (
-    <Card title="Badges" link={{ label: "See all", href: "/badges" }}>
+    <Card title="Badges" link={{ label: "See all", href: "/achievements" }}>
       <BigNumber value={earned.length}>earned</BigNumber>
       {shown.length > 0 ? (
         <ul className="mt-5 space-y-3">
           {shown.map(({ id, badge, awardedAt }) => (
             <li key={id} className="flex items-center gap-3">
-              <Image
-                src={badge.imageUrl}
-                alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 shrink-0 object-contain"
-              />
+              <BadgeArt imageUrl={badge.imageUrl} size={36} className="h-9 w-9" />
               <span className="min-w-0 flex-1 truncate font-mono text-sm font-medium">
                 {badge.name}
               </span>

@@ -42,6 +42,12 @@ export interface BadgeAward {
   isRevoked: boolean;
 }
 
+export interface BadgeHolder {
+  username: string;
+  fullName: string;
+  profilePictureUrl: string;
+}
+
 export interface CriteriaDefinition {
   key: string;
   label: string;
