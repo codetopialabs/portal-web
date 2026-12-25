@@ -49,6 +49,16 @@ function toEditPayload(data: CertificateEditInput) {
 }
 
 export const CertificatesService = {
+  /** Earned, but not shown to the member yet. */
+  async pending(): Promise<MyCertificate[]> {
+    const res = await axiosInstance.get<ApiResponse<MyCertificate[]>>(`${BASE}/me/pending/`, {
+      silentError: true,
+    });
+    return res.data.data;
+  },
+  async markSeen(certificateIds: string[]): Promise<void> {
+    await axiosInstance.post(`${BASE}/me/pending/`, { certificateIds }, { silentError: true });
+  },
   async mine(): Promise<MyCertificate[]> {
     const res = await axiosInstance.get<ApiResponse<MyCertificate[]>>(`${BASE}/me/`);
     return res.data.data;

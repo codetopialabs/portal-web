@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { AuthInitializer } from "@/components/auth/AuthInitializer";
 import { UserInitializer } from "@/components/auth/UserInitializer";
-import { BadgeCelebration } from "@/components/badges/BadgeCelebration";
+import { Celebrations } from "@/components/celebrations/Celebrations";
 import { ServiceStatus } from "@/components/layout/ServiceStatus";
 import { PrivacySync } from "@/components/privacy/PrivacySync";
 import { TermsUpdateDialog } from "@/components/privacy/TermsUpdateDialog";
@@ -39,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <UserInitializer />
       <PrivacySync />
       <TermsUpdateDialog />
-      <BadgeCelebration />
+      <Celebrations />
       <ServiceStatus />
       {children}
     </QueryClientProvider>
