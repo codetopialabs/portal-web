@@ -29,7 +29,9 @@ export function CelebrationScreen({
 }) {
   const screen = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     const before = document.activeElement;
