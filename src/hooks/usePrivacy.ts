@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TERMS_VERSION } from "@/data/legal";
-import { PrivacyService, type PrivacyState } from "@/services/privacy.service";
+import { type PrivacyChoices, PrivacyService, type PrivacyState } from "@/services/privacy.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useUserStore } from "@/store/user.store";
 
@@ -36,4 +36,12 @@ export const useAcceptTerms = () =>
 
 export const useSaveCookies = () => usePrivacyMutation(PrivacyService.saveCookies);
 
-export const useSetRecordVisits = () => usePrivacyMutation(PrivacyService.setRecordVisits);
+export function useUpdatePrivacy() {
+  const queryClient = useQueryClient();
+  return usePrivacyMutation(async (choices: Partial<PrivacyChoices>) => {
+    const state = await PrivacyService.update(choices);
+    // The home page shows the streak and the community's news.
+    queryClient.invalidateQueries({ queryKey: ["home"] });
+    return state;
+  });
+}

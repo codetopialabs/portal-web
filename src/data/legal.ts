@@ -96,6 +96,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     points: [
       "Anyone can see your public profile: name, username, photos, bio, skills, location, work, links, Discord name, roles, teams and awards.",
       "Signed-in members can also see your email address and gender.",
+      "They may read in the community news that you joined, earned a badge, had work approved or were added to the Wall of Impact. You can turn that off.",
       "Your date of birth, nationality, security records and visits are only for you and the admins who need them.",
       "Reflections are for you and the people who review them.",
     ],

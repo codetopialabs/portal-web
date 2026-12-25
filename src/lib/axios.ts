@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig } from "axios";
+import { checkService, isOutage, useServiceStore } from "@/store/service.store";
 
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -151,12 +152,23 @@ axiosInstance.interceptors.response.use(
             axios.isAxiosError(refreshError) && refreshError.code === "ECONNABORTED"
               ? "Connection timed out. Please try again."
               : "You appear to be offline. Please check your connection and try again.";
+          checkService();
           const netError = new Error(errMsg);
           rejectQueue(netError);
           return Promise.reject(netError);
         }
 
         rejectQueue(refreshError);
+
+        // Our side couldn't answer (down or too busy). That says nothing about
+        // the session, so keep it: signing people out is only for a refused one.
+        const refreshStatus = axios.isAxiosError(refreshError)
+          ? refreshError.response?.status
+          : undefined;
+        if (refreshStatus && (refreshStatus >= 500 || refreshStatus === 429)) {
+          if (isOutage(refreshStatus)) checkService();
+          return Promise.reject(refreshError);
+        }
 
         // Refresh failed (invalid token) — clear cookies and the in-memory
         // stores. We deliberately do NOT force-navigate here: this
@@ -190,6 +202,7 @@ axiosInstance.interceptors.response.use(
     // ─── normalise error messages ────────────────────────────────────────────
 
     if (!error.response) {
+      if (typeof window !== "undefined" && !axios.isCancel(error)) checkService();
       return Promise.reject(
         new Error(
           error.code === "ECONNABORTED"
@@ -227,9 +240,18 @@ axiosInstance.interceptors.response.use(
       const isSilent = Boolean(originalRequest.silentError);
       if (!is401 && !isSilent) {
         const { toast } = require("sonner");
-        toast.error(is403 ? "Permission Denied" : "Error", {
-          description: errorMessage,
-        });
+        const showToast = () =>
+          toast.error(is403 ? "Permission Denied" : "Error", {
+            description: errorMessage,
+          });
+        if (isOutage(error.response.status)) {
+          // When the whole service is out, its own screen says so instead.
+          checkService().then(() => {
+            if (useServiceStore.getState().status === "ok") showToast();
+          });
+        } else {
+          showToast();
+        }
       }
     }
 

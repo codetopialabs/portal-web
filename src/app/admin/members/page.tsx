@@ -24,6 +24,7 @@ import {
 } from "@/components/admin/MemberFilterBuilder";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -330,12 +331,9 @@ function MembersPageContent() {
       )}
 
       {!isLoading && !isError && filteredMembers.length === 0 && (
-        <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-          <p className="font-sans text-base font-black text-text-primary">No members found</p>
-          <p className="mt-1 font-mono text-xs text-text-tertiary">
-            Try a different search or filter.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="No members found">
+          Try a different search or filter.
+        </EmptyState>
       )}
 
       {!isLoading && !isError && filteredMembers.length > 0 && (

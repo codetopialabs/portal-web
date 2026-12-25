@@ -4,7 +4,6 @@ import type { DriveStep } from "driver.js";
 import {
   AppWindow,
   Briefcase,
-  Filter,
   Key,
   Laptop,
   LogIn,
@@ -19,6 +18,7 @@ import Link from "next/link";
 import React from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SensitiveText } from "@/components/ui/sensitive-text";
 import { useAdminActivity } from "@/hooks/useAdmin";
 import { useMe } from "@/hooks/useMe";
@@ -300,25 +300,13 @@ function ActivityPageContent() {
             </div>
           </div>
         ) : errorStatusValue === 403 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center border border-zinc-200 bg-white space-y-4">
-            <div className="w-14 h-14 border border-red-100 bg-red-50 flex items-center justify-center rounded-full">
-              <ShieldAlert className="w-6 h-6 text-red-600" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="font-sans font-bold text-zinc-900 text-xl">Access Denied</h3>
-              <p className="font-mono text-sm text-zinc-500 max-w-sm mx-auto">
-                Security protocol CT-RBAC-01 prevents your account from auditing activity logs at
-                this privilege level.
-              </p>
-            </div>
-          </div>
+          <EmptyState illustration="wrong-way" title="You can't see this activity">
+            Community-wide activity is only for people with a certain role. Your own is still here.
+          </EmptyState>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-zinc-200 bg-white">
-            <div className="w-12 h-12 border border-zinc-200 bg-zinc-50 flex items-center justify-center mb-4">
-              <Filter className="w-5 h-5 text-zinc-300" />
-            </div>
-            <p className="font-mono text-sm text-zinc-500">No activity yet.</p>
-          </div>
+          <EmptyState illustration="waiting" title="No activity yet">
+            What happens in the portal will show up here.
+          </EmptyState>
         ) : (
           <div className="bg-white border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
             {filtered.map((entry) => {

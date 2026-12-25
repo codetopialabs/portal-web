@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAcceptInvite, useDeclineInvite, useMyInvites } from "@/hooks/useTeams";
 import type { TeamInvite } from "@/services/teams.service";
@@ -44,12 +45,14 @@ function InviteRow({ invite }: { invite: TeamInvite }) {
 }
 
 export function InviteBanner() {
+  const pathname = usePathname();
   const { data: invites } = useMyInvites();
   const { dismissed, dismiss } = useInviteBannerStore();
 
   const pending = invites?.filter((i) => i.status === "pending") ?? [];
 
-  if (dismissed || pending.length === 0) return null;
+  // The home page lists invites under "For you".
+  if (pathname === "/" || dismissed || pending.length === 0) return null;
 
   return (
     <div className="bg-white border-b border-grey-200 px-5 py-3 relative">

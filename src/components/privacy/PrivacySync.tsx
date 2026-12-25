@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { usePrivacy, useSaveCookies } from "@/hooks/usePrivacy";
 import { chooseCookies, forgetCookieChoice, useCookieConsent } from "@/lib/cookie-consent";
@@ -13,6 +14,7 @@ export function PrivacySync() {
   const memberId = useUserStore((s) => s.profile?.id);
   const { data } = usePrivacy();
   const consent = useCookieConsent();
+  const queryClient = useQueryClient();
   const { mutate: saveCookies } = useSaveCookies();
   const saving = useRef<string | null>(null);
 
@@ -50,6 +52,8 @@ export function PrivacySync() {
         if (localStorage.getItem(VISIT_KEY) === today) return;
         await PrivacyService.recordVisit();
         localStorage.setItem(VISIT_KEY, today);
+        // Today now counts towards the streak on the home page.
+        queryClient.invalidateQueries({ queryKey: ["home"] });
       } catch {
         // Counting a visit must never get in the member's way.
       }
@@ -59,7 +63,7 @@ export function PrivacySync() {
     // A tab left open overnight counts again once the member comes back to it.
     document.addEventListener("visibilitychange", visit);
     return () => document.removeEventListener("visibilitychange", visit);
-  }, [memberId, recordsVisits]);
+  }, [memberId, recordsVisits, queryClient]);
 
   return null;
 }

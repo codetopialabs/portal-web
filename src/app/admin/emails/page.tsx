@@ -1,8 +1,9 @@
 "use client";
 
-import { Mail, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import Link from "next/link";
 import { RouteGuard } from "@/components/auth/RouteGuard";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEmailCampaigns } from "@/hooks/useEmails";
 
@@ -53,13 +54,9 @@ function EmailHistoryContent() {
       )}
 
       {!isLoading && !isError && campaigns.length === 0 && (
-        <div className="border border-dashed border-zinc-300 bg-white p-14 text-center">
-          <Mail className="mx-auto h-8 w-8 text-zinc-300" />
-          <p className="mt-3 font-sans text-base font-black text-zinc-950">No emails sent yet</p>
-          <p className="mt-1 font-mono text-xs text-zinc-400">
-            Compose one from the Members page to see it here.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="No emails sent yet">
+          Write one and it will show up here.
+        </EmptyState>
       )}
 
       {!isLoading && !isError && campaigns.length > 0 && (

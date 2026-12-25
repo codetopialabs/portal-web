@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { formatRoleLabel } from "@/components/profile/utils";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { getAvatarUrl, getCoverUrl, sanitizeHandle } from "@/lib/utils";
 import type { CommunityMember } from "@/services/user.service";
@@ -175,25 +177,19 @@ export function MemberDirectory({
           visibleMembers.map((member) => <MemberCard key={member.id} member={member} />)
         )}
 
-        {!isLoading && filteredMembers.length === 0 && (
-          <div className="border border-zinc-200 bg-white py-20 text-center sm:col-span-2 lg:col-span-3">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200 bg-zinc-50">
-              <Search className="h-5 w-5 text-zinc-300" />
-            </div>
-            <p className="font-mono text-sm font-bold text-zinc-900">
-              No members match your search
-            </p>
-            <p className="mt-1 font-mono text-sm text-zinc-500">
-              Try adjusting your filters or search terms
-            </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-4 inline-flex items-center gap-2 border border-zinc-200 bg-white px-4 py-2 font-mono text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950"
-            >
-              Clear filters
-            </button>
-          </div>
+        {!isLoading && !error && filteredMembers.length === 0 && (
+          <EmptyState
+            illustration="empty-box"
+            title="No members match"
+            className="sm:col-span-2 lg:col-span-3"
+            actions={
+              <Button type="button" onClick={resetFilters} className="h-11 px-6 font-mono">
+                Clear filters
+              </Button>
+            }
+          >
+            Try fewer filters or another name.
+          </EmptyState>
         )}
 
         {!isLoading && filteredMembers.length > visibleMembers.length && (

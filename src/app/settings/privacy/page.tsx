@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { usePrivacy, useSetRecordVisits } from "@/hooks/usePrivacy";
+import { usePrivacy, useUpdatePrivacy } from "@/hooks/usePrivacy";
 import { openCookieSettings, useCookieConsent } from "@/lib/cookie-consent";
+import type { PrivacyChoices } from "@/services/privacy.service";
 
 const LINK = "underline underline-offset-4 hover:text-zinc-950";
 
@@ -29,8 +30,21 @@ function Row({
 
 export default function SettingsPrivacyPage() {
   const { data, isError, refetch } = usePrivacy();
-  const setRecordVisits = useSetRecordVisits();
+  const update = useUpdatePrivacy();
   const consent = useCookieConsent();
+
+  const choice = (key: keyof PrivacyChoices, label: string) => (
+    <label className="flex cursor-pointer items-center gap-3 font-mono text-sm text-zinc-900">
+      <input
+        type="checkbox"
+        checked={data?.[key] ?? false}
+        disabled={!data || update.isPending}
+        onChange={(event) => update.mutate({ [key]: event.target.checked })}
+        className="h-4 w-4 accent-zinc-900"
+      />
+      {label}
+    </label>
+  );
 
   if (isError) {
     return (
@@ -45,23 +59,14 @@ export default function SettingsPrivacyPage() {
 
   return (
     <div className="divide-y divide-zinc-200">
-      <Row
-        title="Daily visits"
-        action={
-          <label className="flex cursor-pointer items-center gap-3 font-mono text-sm text-zinc-900">
-            <input
-              type="checkbox"
-              checked={data?.recordVisits ?? false}
-              disabled={!data || setRecordVisits.isPending}
-              onChange={(event) => setRecordVisits.mutate(event.target.checked)}
-              className="h-4 w-4 accent-zinc-900"
-            />
-            Record my visits
-          </label>
-        }
-      >
+      <Row title="Daily visits" action={choice("recordVisits", "Record my visits")}>
         We note the days you open the portal, not the time or what you look at. When this is off,
-        nothing new is recorded.
+        nothing new is recorded and you have no streak.
+      </Row>
+
+      <Row title="Community news" action={choice("showInNews", "Show me in the news")}>
+        Members see on their home page when you join, earn a badge, have work approved or are added
+        to the Wall of Impact.
       </Row>
 
       <Row

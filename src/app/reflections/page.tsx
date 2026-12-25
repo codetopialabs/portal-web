@@ -16,6 +16,7 @@ import { useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentReflection, useMyReflections } from "@/hooks/useReflections";
 import { cn } from "@/lib/utils";
@@ -269,7 +270,7 @@ function ReflectionCard({ r }: { r: ReflectionRecord }) {
 /* ── History list with filters ───────────────────────────────────────────── */
 
 function HistorySection() {
-  const { data: history, isLoading } = useMyReflections();
+  const { data: history, isLoading, isError, isFetching, refetch } = useMyReflections();
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
 
   const activeTab = FILTER_TABS.find((t) => t.key === activeFilter) ?? FILTER_TABS[0];
@@ -320,19 +321,21 @@ function HistorySection() {
             <Skeleton key={i} className="h-20 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && !history ? (
+        <LoadError what="Your reflections" onRetry={refetch} isRetrying={isFetching} />
       ) : filtered.length === 0 ? (
-        <div className="border border-dashed border-grey-300 py-14 text-center">
-          <p className="font-sans text-base font-bold text-text-primary">
-            {activeFilter === "all"
+        <EmptyState
+          illustration="growing"
+          title={
+            activeFilter === "all"
               ? "No reflections yet"
-              : `No ${STATUS[activeFilter as ReflectionStatus]?.label.toLowerCase()} reflections`}
-          </p>
-          <p className="mt-1 font-mono text-xs text-text-muted">
-            {activeFilter === "all"
-              ? "Your submitted reflections will show up here."
-              : "Try a different filter."}
-          </p>
-        </div>
+              : `No ${STATUS[activeFilter as ReflectionStatus]?.label.toLowerCase()} reflections`
+          }
+        >
+          {activeFilter === "all"
+            ? "The reflections you send in will show up here."
+            : "Try a different filter."}
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-2">
           {filtered.map((r) => (

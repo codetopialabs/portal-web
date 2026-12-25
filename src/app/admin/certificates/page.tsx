@@ -1,22 +1,13 @@
 "use client";
 
-import {
-  Ban,
-  CheckCircle2,
-  FileEdit,
-  Loader2,
-  Pencil,
-  Plus,
-  ScrollText,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { Ban, CheckCircle2, Loader2, Pencil, Plus, ScrollText, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -249,7 +240,13 @@ function AdminCertificatesContent() {
   const [search, setSearch] = useState("");
   const canCreate = usePermission("certificates.create");
   const params = useMemo(() => ({ status, search: search.trim() || undefined }), [status, search]);
-  const { data: certificates = [], isLoading } = useAdminCertificates(params);
+  const {
+    data: certificates = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useAdminCertificates(params);
 
   return (
     <div className="mx-auto w-full max-w-5xl pb-10">
@@ -324,16 +321,12 @@ function AdminCertificatesContent() {
             <Skeleton key={i} className="h-40 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && certificates.length === 0 ? (
+        <LoadError what="The certificates" onRetry={refetch} isRetrying={isFetching} />
       ) : certificates.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200">
-            <FileEdit className="h-5 w-5 text-zinc-300" />
-          </div>
-          <p className="font-sans text-sm font-bold text-zinc-900">Nothing here</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            No certificates match this filter.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="Nothing here">
+          No certificates match this filter.
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {certificates.map((item) => (

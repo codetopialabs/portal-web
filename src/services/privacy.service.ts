@@ -5,7 +5,10 @@ export interface PrivacyState {
   termsAcceptedAt: string | null;
   cookies: { analytics: boolean; chosenAt: string } | null;
   recordVisits: boolean;
+  showInNews: boolean;
 }
+
+export type PrivacyChoices = Pick<PrivacyState, "recordVisits" | "showInNews">;
 
 interface ApiResponse<T> {
   data: T;
@@ -35,9 +38,10 @@ export const PrivacyService = {
     return response.data.data;
   },
 
-  async setRecordVisits(recordVisits: boolean): Promise<PrivacyState> {
+  async update({ recordVisits, showInNews }: Partial<PrivacyChoices>): Promise<PrivacyState> {
     const response = await axiosInstance.patch<ApiResponse<PrivacyState>>("/privacy/", {
       record_visits: recordVisits,
+      show_in_news: showInNews,
     });
     return response.data.data;
   },

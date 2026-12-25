@@ -1,5 +1,3 @@
-import type { ElementType } from "react";
-
 export interface StrengthItem {
   key: string;
   label: string;
@@ -7,12 +5,4 @@ export interface StrengthItem {
   fulfilled: boolean;
   href: string;
   hint: string;
-}
-
-export interface DashboardAction {
-  id?: string;
-  title: string;
-  description: string;
-  href: string;
-  icon: ElementType;
 }

@@ -7,6 +7,7 @@ import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { AvatarStack } from "@/components/ui/avatar-stack";
 import { Button } from "@/components/ui/button";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermission } from "@/hooks/usePermission";
 import { useAcceptInvite, useDeclineInvite, useMyInvites, useMyTeams } from "@/hooks/useTeams";
@@ -127,7 +128,7 @@ function PendingInviteCard({ invite }: { invite: TeamInvite }) {
 }
 
 function TeamsDirectoryContent() {
-  const { data: teams, isLoading: teamsLoading, isError } = useMyTeams();
+  const { data: teams, isLoading: teamsLoading, isError, isFetching, refetch } = useMyTeams();
   const { data: myInvites, isLoading: invitesLoading } = useMyInvites();
   const canCreate = usePermission("teams.create");
 
@@ -179,11 +180,7 @@ function TeamsDirectoryContent() {
 
         {/* Error */}
         {isError && !isLoading && (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-grey-200 bg-white rounded-none">
-            <p className="font-mono text-sm text-text-tertiary">
-              Failed to load teams. Please refresh.
-            </p>
-          </div>
+          <LoadError what="Your teams" onRetry={refetch} isRetrying={isFetching} />
         )}
 
         {/* Pending invites section */}
@@ -205,26 +202,28 @@ function TeamsDirectoryContent() {
 
         {/* Empty state — no teams AND no invites */}
         {!isLoading && !isError && !hasTeams && !hasInvites && (
-          <div className="flex flex-col items-center justify-center py-12 border border-grey-200 bg-white text-center rounded-none">
-            <div className="mb-6 flex h-16 w-16 items-center justify-center border border-grey-100 bg-grey-50 rounded-none">
-              <Users className="h-6 w-6 text-text-muted" />
-            </div>
-            <h3 className="font-sans text-xl font-bold text-text-primary">
-              You are not in a team yet
-            </h3>
-            <p className="mt-2 max-w-xs font-mono text-xs leading-5 text-text-tertiary">
-              Teams are where the magic happens. Join one to start collaborating and tracking your
-              contributions.
-            </p>
-            {canCreate && (
-              <Link
-                href="/teams/new"
-                className="mt-8 inline-flex h-10 items-center bg-grey-900 px-8 font-mono text-sm font-medium text-white transition-colors hover:bg-grey-800 rounded-none"
-              >
-                Create Your First Team
-              </Link>
-            )}
-          </div>
+          <EmptyState
+            illustration="growing"
+            title="You are not in a team yet"
+            actions={
+              <>
+                {canCreate && (
+                  <Button asChild className="h-11 px-6 font-mono">
+                    <Link href="/teams/new">Create a team</Link>
+                  </Button>
+                )}
+                <Button
+                  asChild
+                  variant={canCreate ? "outline" : "default"}
+                  className="h-11 px-6 font-mono"
+                >
+                  <Link href="/teams/browse">Browse teams</Link>
+                </Button>
+              </>
+            }
+          >
+            Join a team to work together and keep track of what you contribute.
+          </EmptyState>
         )}
 
         {/* Team Cards */}

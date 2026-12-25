@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, Users2 } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminTeams } from "@/hooks/useTeams";
@@ -15,7 +16,7 @@ function formatDate(iso: string): string {
 }
 
 function AdminTeamsContent() {
-  const { data: teams, isLoading } = useAdminTeams();
+  const { data: teams, isLoading, isError, isFetching, refetch } = useAdminTeams();
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
@@ -54,13 +55,12 @@ function AdminTeamsContent() {
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
+      ) : isError && !teams ? (
+        <LoadError what="The teams" onRetry={refetch} isRetrying={isFetching} />
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <Users2 className="h-6 w-6 text-zinc-300" />
-          <p className="font-mono text-xs text-zinc-400">
-            {search ? "No teams match your search." : "No teams yet."}
-          </p>
-        </div>
+        <EmptyState illustration="growing" title={search ? "No match" : "No teams yet"}>
+          {search ? "No teams match your search." : "Teams show up here once someone creates one."}
+        </EmptyState>
       ) : (
         <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
           {filtered.map((team) => (

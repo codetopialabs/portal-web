@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { HealthPill } from "@/components/community-teams/pills";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoles } from "@/hooks/useAdmin";
 import { useTeamHealth } from "@/hooks/useCommunityTeams";
@@ -146,7 +147,7 @@ function DepartmentRow({
 }
 
 function DepartmentsContent() {
-  const { data: departments, isLoading } = useDepartments();
+  const { data: departments, isLoading, isError, isFetching, refetch } = useDepartments();
   const teamsV2 = useFeature("teamsV2");
   const { data: healthRows } = useTeamHealth();
   const healthBySlug = new Map((healthRows ?? []).map((row) => [row.slug, row.health]));
@@ -187,15 +188,18 @@ function DepartmentsContent() {
             <Skeleton key={i} className="h-20 w-full" />
           ))}
         </div>
+      ) : isError && !departments ? (
+        <LoadError
+          what={teamsV2 ? "The teams" : "The departments"}
+          onRetry={refetch}
+          isRetrying={isFetching}
+        />
       ) : !departments || departments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <Layers className="h-6 w-6 text-zinc-300" />
-          <p className="font-mono text-xs text-zinc-400">
-            {teamsV2
-              ? "No teams yet. Run the Teams v2 migrations to seed the five teams."
-              : "No departments yet. Create one, then assign teams to it from each team's admin page."}
-          </p>
-        </div>
+        <EmptyState illustration="growing" title={teamsV2 ? "No teams yet" : "No departments yet"}>
+          {teamsV2
+            ? "The five teams have not been set up yet."
+            : "Create one, then assign teams to it from each team's admin page."}
+        </EmptyState>
       ) : (
         <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
           {departments.map((department) => (

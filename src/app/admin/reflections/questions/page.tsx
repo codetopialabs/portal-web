@@ -15,6 +15,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermission } from "@/hooks/usePermission";
@@ -261,13 +262,9 @@ function ActiveQuestionSet({ canManage }: { canManage: boolean }) {
       )}
 
       {!questions || questions.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white p-10 text-center">
-          <BookOpen className="mx-auto mb-3 h-6 w-6 text-zinc-300" />
-          <p className="font-sans text-sm font-bold text-zinc-900">No questions yet</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            Add a new question or reuse one from a past cycle below.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="No questions yet" compact>
+          Add a new question or reuse one from a past cycle below.
+        </EmptyState>
       ) : (
         <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
           {questions.map((q, i) => (
@@ -406,11 +403,9 @@ function QuestionHistory({ canManage }: { canManage: boolean }) {
 
   if (pastCycles.length === 0) {
     return (
-      <div className="border border-dashed border-zinc-200 bg-white p-10 text-center">
-        <p className="font-mono text-xs text-zinc-400">
-          No past cycles yet — question history will appear here once reflections are submitted.
-        </p>
-      </div>
+      <EmptyState illustration="waiting" title="No past cycles yet" compact>
+        Earlier questions show up here once reflections come in.
+      </EmptyState>
     );
   }
 

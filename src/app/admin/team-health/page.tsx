@@ -1,8 +1,8 @@
 "use client";
 
-import { HeartPulse } from "lucide-react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { HealthPill } from "@/components/community-teams/pills";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTeamHealth } from "@/hooks/useCommunityTeams";
 import { useFeature } from "@/hooks/useFeatures";
@@ -57,12 +57,9 @@ function TeamHealthContent() {
       </div>
 
       {!teamsV2 && (
-        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <HeartPulse className="h-6 w-6 text-zinc-300" />
-          <p className="font-mono text-xs text-zinc-400">
-            The new team structure has not been switched on.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="Not available yet">
+          The new team structure has not been switched on.
+        </EmptyState>
       )}
 
       {teamsV2 && isLoading && (

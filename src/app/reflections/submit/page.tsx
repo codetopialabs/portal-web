@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  CalendarClock,
-  CheckCircle2,
-  FileUp,
-  Loader2,
-  Paperclip,
-  Send,
-} from "lucide-react";
+import { ArrowLeft, CalendarClock, FileUp, Loader2, Paperclip, Send } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -16,6 +8,8 @@ import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import type { IllustrationName } from "@/components/ui/illustration";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -58,24 +52,31 @@ function SubmitSkeleton() {
   );
 }
 
-function EmptyState({
+function Notice({
+  illustration,
   title,
   body,
   actionLabel = "Back to reflections",
 }: {
+  illustration: IllustrationName;
   title: string;
   body: string;
   actionLabel?: string;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl border border-dashed border-grey-300 bg-white px-6 py-12 text-center">
-      <CheckCircle2 className="mx-auto h-9 w-9 text-icon-tertiary" />
-      <h1 className="mt-4 font-sans text-2xl font-bold text-text-primary">{title}</h1>
-      <p className="mx-auto mt-2 max-w-md font-mono text-xs leading-6 text-text-muted">{body}</p>
-      <Button asChild className="mt-6 rounded-none font-mono text-xs font-bold">
-        <Link href="/reflections">{actionLabel}</Link>
-      </Button>
-    </div>
+    <EmptyState
+      illustration={illustration}
+      title={title}
+      headingLevel="h1"
+      className="mx-auto w-full max-w-3xl"
+      actions={
+        <Button asChild className="h-11 px-6 font-mono">
+          <Link href="/reflections">{actionLabel}</Link>
+        </Button>
+      }
+    >
+      {body}
+    </EmptyState>
   );
 }
 
@@ -104,7 +105,8 @@ function ReflectionSubmitContent() {
 
   if (!data?.isOpen || !data.cycle) {
     return (
-      <EmptyState
+      <Notice
+        illustration="waiting"
         title="No reflection open"
         body="There is no active reflection window right now. When the next cycle opens, this page will show the questions for that month."
       />
@@ -113,7 +115,8 @@ function ReflectionSubmitContent() {
 
   if (data.status !== "not_started" && data.status !== "changes_requested") {
     return (
-      <EmptyState
+      <Notice
+        illustration="growing"
         title="Reflection received"
         body="Your reflection for this cycle has already been submitted. You can review its status from your reflections page."
         actionLabel="View reflections"

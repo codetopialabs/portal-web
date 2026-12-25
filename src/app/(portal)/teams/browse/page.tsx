@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { AvatarStack } from "@/components/ui/avatar-stack";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBrowseTeams, useRequestToJoin } from "@/hooks/useTeams";
@@ -78,7 +79,7 @@ function TeamCard({ team }: { team: BrowseTeam }) {
 }
 
 function BrowseTeamsContent() {
-  const { data: teams, isLoading, isError } = useBrowseTeams();
+  const { data: teams, isLoading, isError, isFetching, refetch } = useBrowseTeams();
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
@@ -131,17 +132,13 @@ function BrowseTeamsContent() {
             ))}
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-grey-200 bg-white">
-            <p className="font-mono text-sm text-text-tertiary">
-              Failed to load teams. Please refresh.
-            </p>
-          </div>
+          <LoadError what="The teams" onRetry={refetch} isRetrying={isFetching} />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-grey-200 bg-white">
-            <p className="font-mono text-sm text-text-tertiary">
-              {search ? "No teams match your search." : "No teams yet."}
-            </p>
-          </div>
+          <EmptyState illustration="growing" title={search ? "No match" : "No teams yet"}>
+            {search
+              ? "No teams match your search."
+              : "Teams show up here once someone creates one."}
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((team) => (

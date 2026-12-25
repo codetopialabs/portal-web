@@ -8,7 +8,8 @@ export function BannerStack() {
   const pathname = usePathname();
   const banners = useNotifications();
 
-  if (pathname === "/notifications") return null;
+  // Both pages list the same things themselves.
+  if (pathname === "/" || pathname === "/notifications") return null;
   if (banners.length === 0) return null;
 
   const primary = banners[0];

@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissionList } from "@/hooks/useAdmin";
 import { useApiKeys, useRevokeApiKey } from "@/hooks/useApiKeys";
@@ -52,7 +53,7 @@ function KeyStatusBadge({ apiKey }: { apiKey: ApiKey }) {
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 function ApiKeysContent() {
-  const { data: keys, isLoading } = useApiKeys();
+  const { data: keys, isLoading, isError, isFetching, refetch } = useApiKeys();
   const { data: permissions } = usePermissionList();
   const { mutate: revokeKey, isPending: isRevoking } = useRevokeApiKey();
 
@@ -106,13 +107,12 @@ function ApiKeysContent() {
             <Skeleton key={i} className="h-20 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && !keys ? (
+        <LoadError what="The API keys" onRetry={refetch} isRetrying={isFetching} />
       ) : !keys || keys.length === 0 ? (
-        <div className="rounded-none border border-dashed border-grey-300 bg-white p-14 text-center">
-          <p className="font-sans text-base font-black text-text-primary">No API keys yet</p>
-          <p className="mt-2 font-mono text-xs text-text-tertiary">
-            Create a key to let an external system talk to the backend.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="No API keys yet">
+          Create a key to let another system work with the portal.
+        </EmptyState>
       ) : (
         <div className="overflow-hidden rounded-none border border-grey-200 bg-white">
           <div className="hidden grid-cols-[2fr_1fr_2.4fr_1.1fr_1.1fr_auto] gap-4 border-b border-grey-200 bg-grey-50 px-5 py-3 lg:grid">

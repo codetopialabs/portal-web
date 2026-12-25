@@ -4,6 +4,7 @@ import { Check, Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FlagPill, StatusPill } from "@/components/community-teams/pills";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -314,12 +315,9 @@ export function Roster({
       )}
 
       {members && members.length === 0 && (
-        <div className="border border-dashed border-grey-300 bg-white p-12 text-center">
-          <p className="font-sans text-base font-black text-text-primary">Nobody here yet</p>
-          <p className="mt-1 font-mono text-xs text-text-tertiary">
-            Members join your roster by choosing {team.name} as their primary team in their profile.
-          </p>
-        </div>
+        <EmptyState illustration="growing" title="Nobody here yet" compact>
+          Members join by choosing {team.name} as their primary team in their profile.
+        </EmptyState>
       )}
 
       {members && members.length > 0 && (

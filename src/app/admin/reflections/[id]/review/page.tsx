@@ -18,6 +18,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMember } from "@/hooks/useAdmin";
 import { usePermission } from "@/hooks/usePermission";
@@ -234,15 +235,17 @@ function ReviewPageContent({ id }: { id: string }) {
 
   if (!reflection) {
     return (
-      <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-        <p className="font-sans text-base font-black text-text-primary">Reflection not found</p>
-        <p className="mt-2 font-mono text-xs text-text-tertiary">
-          It may have been deleted or the ID is incorrect.
-        </p>
-        <Button asChild variant="outline" className="mt-6 rounded-none font-mono text-xs">
-          <Link href="/admin/reflections">← Back to reflections</Link>
-        </Button>
-      </div>
+      <EmptyState
+        illustration="wrong-way"
+        title="Reflection not found"
+        actions={
+          <Button asChild className="h-11 px-6 font-mono">
+            <Link href="/admin/reflections">Back to reflections</Link>
+          </Button>
+        }
+      >
+        It may have been deleted, or the link is wrong.
+      </EmptyState>
     );
   }
 

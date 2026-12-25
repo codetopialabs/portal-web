@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Activity as ActivityIcon,
-  BadgeCheck,
-  CalendarDays,
-  ExternalLink,
-  GitPullRequest,
-  Sparkles,
-  X,
-} from "lucide-react";
-import Link from "next/link";
+import { X } from "lucide-react";
 import { cloneElement, useEffect, useRef, useState } from "react";
 import {
   type Activity,
@@ -20,7 +11,6 @@ import {
 import { PiGitMergeFill, PiUsersThreeFill } from "react-icons/pi";
 import "react-activity-calendar/tooltips.css";
 import { ProfileSection } from "@/components/profile/ProfileSection";
-import { Badge } from "@/components/ui/badge";
 import { useContributions } from "@/hooks/useTeams";
 import { cn } from "@/lib/utils";
 import type { ContributionDay, ContributionItem } from "@/services/teams.service";
@@ -28,36 +18,9 @@ import type { ContributionDay, ContributionItem } from "@/services/teams.service
 interface ContributionGraphProps {
   username: string;
   joinedAt?: string;
-  // True on the public profile page, which has no login wall. Internal
-  // review links point at /teams/{slug}/reviews/{id}, which requires both
-  // auth and team membership — for a logged-out (or unrelated) visitor
-  // that link is just a dead end at the login screen, so show the detail
-  // as plain text instead of a link there.
-  isPublicView?: boolean;
   /** The public profile's light or dark theme. */
   appearance?: "light" | "dark";
 }
-
-const ITEM_TYPE_META: Record<
-  ContributionItem["type"],
-  { icon: React.ElementType; label: string; badgeClassName: string }
-> = {
-  review_approved: {
-    icon: Sparkles,
-    label: "Review approved",
-    badgeClassName: "bg-emerald-50 text-emerald-600",
-  },
-  pull_request_merged: {
-    icon: GitPullRequest,
-    label: "PR merged",
-    badgeClassName: "bg-violet-50 text-violet-600",
-  },
-  contribution_approved: {
-    icon: BadgeCheck,
-    label: "Contribution approved",
-    badgeClassName: "bg-sky-50 text-sky-600",
-  },
-};
 
 function formatDayLabel(dateStr: string, locale = "en"): string {
   const d = new Date(`${dateStr}T00:00:00`);
@@ -67,12 +30,6 @@ function formatDayLabel(dateStr: string, locale = "en"): string {
     day: "numeric",
     year: "numeric",
   }).format(d);
-}
-
-function formatTime(timestamp: string): string {
-  return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(
-    new Date(timestamp)
-  );
 }
 
 function contributionCount(count: number): string {
@@ -174,99 +131,9 @@ function PublicDayPanel({ day, onClose }: { day: ContributionDay; onClose: () =>
   );
 }
 
-function DayDetailPanel({ day, onClose }: { day: ContributionDay; onClose: () => void }) {
-  return (
-    <div className="mt-5 animate-in fade-in-0 slide-in-from-top-1 p-4 duration-200 border border-zinc-200 bg-zinc-50">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-zinc-950 text-white">
-            <CalendarDays className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="font-sans text-sm font-black text-zinc-950">{formatDayLabel(day.date)}</p>
-            <p className="font-mono text-[11px] text-zinc-700">
-              {day.count} contribution{day.count !== 1 ? "s" : ""}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="shrink-0 text-zinc-600 transition-colors hover:text-zinc-900"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="space-y-2">
-        {day.items.map((item, i) => {
-          const meta = ITEM_TYPE_META[item.type];
-          const Icon = meta.icon;
-          const badgeClass = meta.badgeClassName;
-          const isExternal = item.source !== "internal";
-          const content = (
-            <>
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-sans text-sm font-medium text-zinc-800">{item.title}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <Badge
-                    className={`h-[18px] rounded-none px-1.5 text-[9px] font-bold uppercase tracking-wide ${badgeClass}`}
-                  >
-                    {meta.label}
-                  </Badge>
-                  <span className="font-mono text-[10px] text-zinc-600">
-                    {formatTime(item.timestamp)}
-                  </span>
-                </div>
-              </div>
-              {isExternal && (
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-colors group-hover:text-zinc-500" />
-              )}
-            </>
-          );
-          const rowClassName =
-            "group flex items-center gap-3 border border-zinc-200 bg-white p-3 transition-colors hover:border-zinc-300 hover:bg-zinc-50";
-
-          if (isExternal) {
-            return (
-              <a
-                // biome-ignore lint/suspicious/noArrayIndexKey: items have no stable id
-                key={i}
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className={rowClassName}
-              >
-                {content}
-              </a>
-            );
-          }
-
-          return (
-            <Link
-              // biome-ignore lint/suspicious/noArrayIndexKey: items have no stable id
-              key={i}
-              href={item.url}
-              className={rowClassName}
-            >
-              {content}
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export function ContributionGraph({
   username,
   joinedAt,
-  isPublicView,
   appearance = "dark",
 }: ContributionGraphProps) {
   const currentYear = new Date().getFullYear();
@@ -283,36 +150,23 @@ export function ContributionGraph({
   // Green is the one colour on the public profile and means work done, so
   // the graph runs from the panel's own grey to green, as in the portal.
   // In dark mode busier days get brighter, not darker.
-  const explicitTheme: ThemeInput = isPublicView
-    ? {
-        light: ["#ebebeb", "#a7f3d0", "#34d399", "#059669", "#065f46"],
-        dark: ["#1f1f1f", "#064e3b", "#047857", "#10b981", "#6ee7b7"],
-      }
-    : { light: ["#f4f4f5", "#a7f3d0", "#34d399", "#059669", "#065f46"] };
+  const theme: ThemeInput = {
+    light: ["#ebebeb", "#a7f3d0", "#34d399", "#059669", "#065f46"],
+    dark: ["#1f1f1f", "#064e3b", "#047857", "#10b981", "#6ee7b7"],
+  };
 
   const contributions = data ?? [];
   const totalCount = contributions.reduce((sum, d) => sum + d.count, 0);
 
   if (isError || (!isLoading && !data)) {
-    const message = (
-      <div
-        className={
-          isPublicView
-            ? "flex h-48 w-full items-center justify-center rounded-lg bg-[#f2f2f2] dark:bg-[#1c1c1c]"
-            : "flex h-48 w-full items-center justify-center border border-zinc-200 bg-white"
-        }
-      >
-        <p
-          className={`font-mono text-xs ${isPublicView ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-600"}`}
-        >
-          Could not load contribution data.
-        </p>
-      </div>
-    );
-    return isPublicView ? (
-      <ProfileSection title="Contributions">{message}</ProfileSection>
-    ) : (
-      message
+    return (
+      <ProfileSection title="Contributions">
+        <div className="flex h-48 w-full items-center justify-center rounded-lg bg-[#f2f2f2] dark:bg-[#1c1c1c]">
+          <p className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+            Could not load contribution data.
+          </p>
+        </div>
+      </ProfileSection>
     );
   }
 
@@ -351,17 +205,12 @@ export function ContributionGraph({
 
   const emptyState = !isLoading && contributions.length === 0;
 
-  const toggleOn = isPublicView
-    ? "rounded bg-zinc-950 dark:bg-white text-white dark:text-black font-bold"
-    : "bg-zinc-950 text-white font-bold";
-  const toggleOff = isPublicView
-    ? "rounded text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
-    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100";
+  const toggleOn = "rounded bg-zinc-950 dark:bg-white text-white dark:text-black font-bold";
+  const toggleOff =
+    "rounded text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white";
 
   const yearToggle = (
-    <div
-      className={`flex flex-wrap gap-1 self-start p-1 ${isPublicView ? "rounded-md bg-[#f2f2f2] dark:bg-[#1c1c1c]" : "border border-zinc-200"}`}
-    >
+    <div className="flex flex-wrap gap-1 self-start rounded-md bg-[#f2f2f2] p-1 dark:bg-[#1c1c1c]">
       <button
         type="button"
         onClick={() => {
@@ -392,42 +241,10 @@ export function ContributionGraph({
     </div>
   );
 
-  const body = (
-    // On the public profile the section supplies the title and frame.
-    <div className={isPublicView ? "" : "border border-zinc-200 bg-white p-6"}>
+  // The year switch sits on the title line instead of a row of its own.
+  return (
+    <ProfileSection title="Contributions" action={yearToggle}>
       <div className="flex flex-col gap-5">
-        {!isPublicView && (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-center gap-3">
-              {!isPublicView && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-zinc-950 text-white">
-                  <ActivityIcon className="h-4 w-4" />
-                </div>
-              )}
-              <div>
-                {!isPublicView && (
-                  <h3 className="font-sans text-xl font-black text-zinc-950">
-                    Contribution Activity
-                  </h3>
-                )}
-                {/* The calendar prints its own total under the grid; the public
-                  view relies on that instead of repeating it here. */}
-                {!isPublicView && (
-                  <p className="mt-0.5 font-mono text-xs font-medium text-zinc-700">
-                    {isLoading
-                      ? "Loading"
-                      : `${totalCount} contribution${totalCount !== 1 ? "s" : ""}`}
-                    {" · "}
-                    {selectedYear ? selectedYear : "Past 12 months"}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {yearToggle}
-          </div>
-        )}
-
         {/* react-activity-calendar renders its own internal horizontal
             scroll container (overflow-x: auto) sized to the SVG's natural
             width — wrapping it in another scrolling div here just nests
@@ -435,14 +252,8 @@ export function ContributionGraph({
             sizing, so this stays a plain block. */}
         {/* Space under the squares for the calendar's own scrollbar, which
             otherwise appears over the bottom row and blocks clicks there. */}
-        <div
-          className={
-            isPublicView
-              ? "font-mono text-zinc-600 dark:text-zinc-400 [&_[class$=scroll-container]]:pb-4"
-              : "min-h-56 [&_[class$=scroll-container]]:pb-4"
-          }
-        >
-          {isLoading && isPublicView ? (
+        <div className="font-mono text-zinc-600 dark:text-zinc-400 [&_[class$=scroll-container]]:pb-4">
+          {isLoading ? (
             // Faint squares in the calendar's shape (a year of weeks, at its
             // block size and gap), so nothing jumps when the data arrives.
             <div role="status" className="overflow-hidden pt-6 pb-4">
@@ -460,23 +271,9 @@ export function ContributionGraph({
                 ))}
               </div>
             </div>
-          ) : isLoading ? (
-            <div className="flex h-56 w-full items-center justify-center border border-dashed border-zinc-200 bg-zinc-50">
-              <p className="font-mono text-xs animate-pulse text-zinc-600">
-                Loading contributions...
-              </p>
-            </div>
           ) : emptyState ? (
-            <div
-              className={
-                isPublicView
-                  ? "flex h-40 w-full items-center justify-center rounded-lg bg-[#f2f2f2] dark:bg-[#1c1c1c] text-center"
-                  : "flex h-40 w-full items-center justify-center border border-dashed border-zinc-200 bg-zinc-50 text-center"
-              }
-            >
-              <p
-                className={`max-w-xs text-sm ${isPublicView ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-700"}`}
-              >
+            <div className="flex h-40 w-full items-center justify-center rounded-lg bg-[#f2f2f2] text-center dark:bg-[#1c1c1c]">
+              <p className="max-w-xs text-sm text-zinc-600 dark:text-zinc-400">
                 {/* "Yet" only while the period is still running. */}
                 {selectedYear && selectedYear !== new Date().getFullYear()
                   ? `No contributions in ${selectedYear}.`
@@ -486,23 +283,19 @@ export function ContributionGraph({
           ) : (
             <ActivityCalendar
               data={paddedContributions}
-              theme={explicitTheme}
-              colorScheme={isPublicView ? appearance : "light"}
-              blockSize={isPublicView ? 10 : 13}
-              blockMargin={isPublicView ? 3 : 4}
-              blockRadius={isPublicView ? 2 : 3}
-              tooltips={
-                isPublicView
-                  ? {
-                      activity: {
-                        text: (activity) =>
-                          `${activity.count ? contributionCount(activity.count) : "No contributions"} · ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${activity.date}T00:00:00`))}`,
-                        hoverRestMs: 0,
-                        withArrow: true,
-                      },
-                    }
-                  : undefined
-              }
+              theme={theme}
+              colorScheme={appearance}
+              blockSize={10}
+              blockMargin={3}
+              blockRadius={2}
+              tooltips={{
+                activity: {
+                  text: (activity) =>
+                    `${activity.count ? contributionCount(activity.count) : "No contributions"} · ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${activity.date}T00:00:00`))}`,
+                  hoverRestMs: 0,
+                  withArrow: true,
+                },
+              }}
               renderBlock={(block: BlockElement, activity: Activity) => {
                 const day = activity as ContributionDay;
                 if (day.count === 0) return block;
@@ -521,7 +314,7 @@ export function ContributionGraph({
                   >
                     {isSelected
                       ? cloneElement(block, {
-                          stroke: isPublicView && appearance === "dark" ? "#ffffff" : "#09090b",
+                          stroke: appearance === "dark" ? "#ffffff" : "#09090b",
                           strokeWidth: 1.5,
                         })
                       : block}
@@ -553,24 +346,8 @@ export function ContributionGraph({
           )}
         </div>
 
-        {selectedDay &&
-          (isPublicView ? (
-            <PublicDayPanel day={selectedDay} onClose={() => setSelectedDay(null)} />
-          ) : (
-            <DayDetailPanel day={selectedDay} onClose={() => setSelectedDay(null)} />
-          ))}
+        {selectedDay && <PublicDayPanel day={selectedDay} onClose={() => setSelectedDay(null)} />}
       </div>
-    </div>
+    </ProfileSection>
   );
-
-  // On the public profile the graph is its own section, with the year
-  // switch on the title line instead of a row of its own.
-  if (isPublicView) {
-    return (
-      <ProfileSection title="Contributions" action={yearToggle}>
-        {body}
-      </ProfileSection>
-    );
-  }
-  return body;
 }

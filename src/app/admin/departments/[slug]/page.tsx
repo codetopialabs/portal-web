@@ -8,6 +8,7 @@ import { ContributionQueue } from "@/components/community-teams/ContributionQueu
 import { HealthPill } from "@/components/community-teams/pills";
 import { Roster } from "@/components/community-teams/Roster";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityTeam, useTeamHealth } from "@/hooks/useCommunityTeams";
 import { useDepartments } from "@/hooks/useDepartments";
@@ -40,11 +41,9 @@ function TeamDetailContent() {
       </Link>
 
       {!teamsV2 && (
-        <div className="border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <p className="font-mono text-xs text-zinc-400">
-            Team pages arrive with the new team structure, which has not been switched on.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="Not available yet">
+          Team pages arrive with the new team structure, which has not been switched on.
+        </EmptyState>
       )}
 
       {teamsV2 && isLoading && <Skeleton className="h-40 w-full" />}

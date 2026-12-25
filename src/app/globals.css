@@ -544,15 +544,6 @@ html {
   }
 }
 
-@keyframes badge-card-shine {
-  0% {
-    transform: translateX(-100%) skewX(-15deg);
-  }
-  100% {
-    transform: translateX(200%) skewX(-15deg);
-  }
-}
-
 /* The light that crosses the logo brackets from left to right. Each line is
    lit for half the loop; the right bracket starts as the left one finishes. */
 .bracket-beam {
@@ -575,7 +566,89 @@ html {
   }
 }
 
+/* ── Drawings ── each one rises onto its floor, then keeps moving a little. */
+.illustration {
+  transform-origin: 50% 100%;
+  animation:
+    illustration-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+    var(--illustration-loop) infinite 0.6s;
+}
+.illustration-sway {
+  --illustration-loop: illustration-sway 5s ease-in-out;
+}
+.illustration-breathe {
+  --illustration-loop: illustration-breathe 4s ease-in-out;
+}
+.illustration-step {
+  --illustration-loop: illustration-step 1.6s ease-in-out;
+}
+.illustration-peek {
+  --illustration-loop: illustration-peek 4.5s ease-in-out;
+}
+.illustration-wobble {
+  --illustration-loop: illustration-wobble 3.2s ease-in-out;
+}
+
+@keyframes illustration-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+@keyframes illustration-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes illustration-breathe {
+  50% {
+    transform: scale(1.01, 1.025);
+  }
+}
+@keyframes illustration-step {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-2%) rotate(-0.8deg);
+  }
+  75% {
+    transform: translateY(-2%) rotate(0.8deg);
+  }
+}
+@keyframes illustration-peek {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: scale(1.02, 0.97);
+  }
+  80% {
+    transform: scale(0.99, 1.03);
+  }
+}
+@keyframes illustration-wobble {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1.4deg) translateY(-1%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .illustration {
+    animation: none;
+  }
   .bracket-beam {
     display: none;
   }

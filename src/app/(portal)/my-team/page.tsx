@@ -1,11 +1,11 @@
 "use client";
 
-import { UsersRound } from "lucide-react";
 import { useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { ContributionQueue } from "@/components/community-teams/ContributionQueue";
 import { Roster } from "@/components/community-teams/Roster";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Select,
   SelectContent,
@@ -65,17 +65,14 @@ function MyTeamContent() {
         </div>
 
         {!teamsV2 || (!isLoading && teams.length === 0) ? (
-          <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-            <UsersRound className="mx-auto h-6 w-6 text-grey-300" />
-            <p className="mt-3 font-sans text-base font-black text-text-primary">
-              {teamsV2 ? "You are not leading a team" : "Not available yet"}
-            </p>
-            <p className="mt-1 font-mono text-xs text-text-tertiary">
-              {teamsV2
-                ? "This page is for team leads and deputies. Ask the Community Lead if you should be one."
-                : "The new team structure has not been switched on."}
-            </p>
-          </div>
+          <EmptyState
+            illustration="waiting"
+            title={teamsV2 ? "You are not leading a team" : "Not available yet"}
+          >
+            {teamsV2
+              ? "This page is for team leads and deputies. Ask the Community Lead if you should be one."
+              : "The new team structure has not been switched on."}
+          </EmptyState>
         ) : isLoading || !team ? (
           <Skeleton className="h-64 w-full rounded-none" />
         ) : (

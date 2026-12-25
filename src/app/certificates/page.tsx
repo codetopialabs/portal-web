@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyCertificates } from "@/hooks/useCertificates";
 import { getCertificateVerifyUrl } from "@/lib/utils";
@@ -133,7 +134,7 @@ function CertificateCard({ certificate }: { certificate: MyCertificate }) {
 }
 
 function CertificatesContent() {
-  const { data: certificates = [], isLoading } = useMyCertificates();
+  const { data: certificates = [], isLoading, isError, isFetching, refetch } = useMyCertificates();
 
   return (
     <DashboardShell>
@@ -152,6 +153,8 @@ function CertificatesContent() {
               <Skeleton key={i} className="h-72 rounded-none" />
             ))}
           </div>
+        ) : isError && !certificates.length ? (
+          <LoadError what="Your certificates" onRetry={refetch} isRetrying={isFetching} />
         ) : certificates.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {certificates.map((certificate) => (
@@ -159,15 +162,9 @@ function CertificatesContent() {
             ))}
           </div>
         ) : (
-          <div className="border border-dashed border-zinc-300 bg-white px-6 py-20 text-center">
-            <div className="mx-auto grid h-16 w-16 place-items-center bg-zinc-50 text-zinc-500">
-              <ScrollText className="h-7 w-7" />
-            </div>
-            <h2 className="mt-5 text-xl font-black text-zinc-950">Nothing here yet</h2>
-            <p className="mx-auto mt-2 max-w-sm font-mono text-xs leading-6 text-zinc-500">
-              Certificates issued to you will show up here as soon as they're published.
-            </p>
-          </div>
+          <EmptyState illustration="growing" title="Nothing here yet">
+            Certificates issued to you will show up here as soon as they're published.
+          </EmptyState>
         )}
       </div>
     </DashboardShell>

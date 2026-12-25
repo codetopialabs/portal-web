@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -340,7 +341,13 @@ function AdminCareerProgressionsContent() {
   const [status, setStatus] = useState<CareerProgressionStatus | "">("pending");
   const [search, setSearch] = useState("");
   const params = useMemo(() => ({ status, search: search.trim() || undefined }), [status, search]);
-  const { data: progressions = [], isLoading } = useCareerProgressionsForReview(params);
+  const {
+    data: progressions = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useCareerProgressionsForReview(params);
 
   return (
     <div className="mx-auto w-full max-w-5xl pb-10">
@@ -407,16 +414,12 @@ function AdminCareerProgressionsContent() {
             <Skeleton key={i} className="h-36 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && progressions.length === 0 ? (
+        <LoadError what="The career progressions" onRetry={refetch} isRetrying={isFetching} />
       ) : progressions.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200">
-            <BriefcaseBusiness className="h-5 w-5 text-zinc-300" />
-          </div>
-          <p className="font-sans text-sm font-bold text-zinc-900">Nothing to review</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            No career progressions match this filter.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="Nothing to review">
+          No career progressions match this filter.
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {progressions.map((item) => (

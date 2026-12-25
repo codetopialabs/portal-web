@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -133,7 +134,13 @@ function AdminCertificateTemplatesContent() {
   const [status, setStatus] = useState<CertificateTemplateStatus | "">("active");
   const [search, setSearch] = useState("");
   const canCreate = usePermission("certificate_templates.create");
-  const { data: templates = [], isLoading } = useAdminCertificateTemplates(status);
+  const {
+    data: templates = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useAdminCertificateTemplates(status);
 
   const filtered = useMemo(
     () =>
@@ -211,14 +218,12 @@ function AdminCertificateTemplatesContent() {
             <Skeleton key={i} className="h-24 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && templates.length === 0 ? (
+        <LoadError what="The templates" onRetry={refetch} isRetrying={isFetching} />
       ) : filtered.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200">
-            <LayoutTemplate className="h-5 w-5 text-zinc-300" />
-          </div>
-          <p className="font-sans text-sm font-bold text-zinc-900">Nothing here</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">No templates match this filter.</p>
-        </div>
+        <EmptyState illustration="empty-box" title="Nothing here">
+          No templates match this filter.
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {filtered.map((item) => (

@@ -1,8 +1,7 @@
 "use client";
 
 import type React from "react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AppSlug, PortalApp } from "@/data/apps";
 import { useInsights } from "@/hooks/useInsights";
@@ -33,19 +32,7 @@ function Numbers<App extends AppSlug>({ slug }: { slug: App }) {
     return <Overview data={data as InsightsByApp[App]} />;
   }
   if (isError) {
-    return (
-      <EmptyState
-        illustration="oops"
-        title="The numbers didn't load"
-        actions={
-          <Button onClick={() => refetch()} disabled={isFetching} className="h-11 px-6 font-mono">
-            {isFetching ? "Trying…" : "Try again"}
-          </Button>
-        }
-      >
-        Something went wrong on our side. The rest of the app still works from the menu.
-      </EmptyState>
-    );
+    return <LoadError what="The numbers" onRetry={refetch} isRetrying={isFetching} />;
   }
   return (
     <div className="space-y-12" aria-busy="true">

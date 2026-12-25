@@ -31,7 +31,7 @@ export function Hint({
 }: {
   text: string;
   className?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <Tooltip>

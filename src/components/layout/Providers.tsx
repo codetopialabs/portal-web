@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AuthInitializer } from "@/components/auth/AuthInitializer";
 import { UserInitializer } from "@/components/auth/UserInitializer";
 import { BadgeCelebration } from "@/components/badges/BadgeCelebration";
+import { ServiceStatus } from "@/components/layout/ServiceStatus";
 import { PrivacySync } from "@/components/privacy/PrivacySync";
 import { TermsUpdateDialog } from "@/components/privacy/TermsUpdateDialog";
 import { setQueryClient } from "@/lib/queryClient";
@@ -39,6 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <PrivacySync />
       <TermsUpdateDialog />
       <BadgeCelebration />
+      <ServiceStatus />
       {children}
     </QueryClientProvider>
   );

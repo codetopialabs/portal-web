@@ -7,7 +7,6 @@ import {
   LockKeyhole,
   Plus,
   Search,
-  Shield,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -17,6 +16,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeleteRole, useRoles } from "@/hooks/useAdmin";
@@ -246,24 +246,22 @@ function RolesListContent() {
 
   if (!roles || roles.length === 0) {
     return (
-      <div className="border border-grey-200 bg-white p-14 text-center">
-        <Shield className="mx-auto mb-3 h-8 w-8 text-icon-muted" />
-        <p className="font-sans text-base font-bold text-text-primary">No roles found</p>
-        <p className="mt-2 font-mono text-xs text-text-tertiary">
-          Create the first role to start assigning permissions.
-        </p>
-        {canCreate && (
-          <Button
-            asChild
-            className="mt-8 h-10 rounded-none border border-grey-900 bg-grey-900 font-mono text-xs font-bold text-white transition-colors hover:bg-grey-800"
-          >
-            <Link href="/admin/roles/new">
-              <Plus className="h-3.5 w-3.5" />
-              Create first role
-            </Link>
-          </Button>
-        )}
-      </div>
+      <EmptyState
+        illustration="empty-box"
+        title="No roles found"
+        actions={
+          canCreate && (
+            <Button asChild className="h-11 px-6 font-mono">
+              <Link href="/admin/roles/new">
+                <Plus className="h-4 w-4" />
+                Create first role
+              </Link>
+            </Button>
+          )
+        }
+      >
+        Create the first role to start giving people permissions.
+      </EmptyState>
     );
   }
 
