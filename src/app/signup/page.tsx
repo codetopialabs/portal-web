@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { GoogleAuthProvider } from "@/components/auth/GoogleAuthProvider";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { Footer } from "@/components/layout/Footer";
 
@@ -22,7 +23,9 @@ export default function SignupPage() {
       {/* Main Content Node */}
       <div className="flex-1 flex flex-col items-center justify-center z-10 px-4 w-full mt-12 mb-16">
         {/* The Auth Card */}
-        <SignupForm />
+        <GoogleAuthProvider>
+          <SignupForm />
+        </GoogleAuthProvider>
       </div>
 
       {/* Footer */}

@@ -56,14 +56,17 @@ export function useSocialLoginMutation(next?: string) {
       provider: "google" | "github";
       tokenOrCode: string;
       redirectUri?: string;
+      /** Where to go after signing in, when it was kept across a trip to GitHub. */
+      next?: string;
     }) => AuthService.socialLogin(provider, tokenOrCode, redirectUri),
-    onSuccess: (tokens) => {
+    onSuccess: (tokens, variables) => {
       setSession(tokens);
       if (!tokens.isOnboarded) {
         useOnboardingStore.getState().reset();
       }
-      if (next) {
-        router.push(next);
+      const destination = variables.next ?? next;
+      if (destination) {
+        router.push(destination);
       } else {
         router.push(tokens.isOnboarded ? "/" : "/onboarding");
       }

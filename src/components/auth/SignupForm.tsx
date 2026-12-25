@@ -4,12 +4,15 @@ import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaGithub } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
+import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { type SignupFormValues, useRegisterMutation } from "@/hooks/useAuthMutations";
+import {
+  type SignupFormValues,
+  useRegisterMutation,
+  useSocialLoginMutation,
+} from "@/hooks/useAuthMutations";
 import { AuthService } from "@/services/auth.service";
 
 export function SignupForm() {
@@ -23,6 +26,7 @@ export function SignupForm() {
   } = useForm<SignupFormValues>({ mode: "onBlur" });
   const password = watch("password", "");
   const mutation = useRegisterMutation();
+  const socialMutation = useSocialLoginMutation();
 
   function sanitizeUsername(value: string): string {
     return value.toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -287,33 +291,11 @@ export function SignupForm() {
           </div>
         </form>
 
-        <div className="relative py-1">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-zinc-700/60" />
-          </div>
-          <div className="relative flex justify-center text-xs text-zinc-500">
-            <span className="bg-black px-3">Or sign up with</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            variant="outline"
-            className="bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:border-zinc-500 text-zinc-200 h-11 rounded-none text-sm font-medium transition-all"
-            disabled={mutation.isPending}
-          >
-            <FcGoogle className="mr-2 h-4 w-4" />
-            Google
-          </Button>
-          <Button
-            variant="outline"
-            className="bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:border-zinc-500 text-zinc-200 h-11 rounded-none text-sm font-medium transition-all"
-            disabled={mutation.isPending}
-          >
-            <FaGithub className="mr-2 h-4 w-4" />
-            GitHub
-          </Button>
-        </div>
+        <SocialButtons
+          label="Or sign up with"
+          mutation={socialMutation}
+          disabled={mutation.isPending}
+        />
 
         <p className="font-mono text-center text-sm text-zinc-400">
           Already have an account?{" "}
