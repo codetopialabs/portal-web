@@ -12,7 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers } from "@/hooks/useCommunityMembers";
 
 function CommunityContent() {
-  const { data, isFetching, error, refetch } = useCommunityMembers(undefined, {
+  // Events and members load apart, so one still shows when the other fails.
+  const members = useCommunityMembers(undefined, {
     onboardedOnly: true,
     excludeFlagged: true,
   });
@@ -26,23 +27,23 @@ function CommunityContent() {
             Meet the people here, and see what is coming up.
           </p>
         </header>
-        {data ? (
-          <>
-            <CardRow>
-              <UpcomingEvents />
-              {data.length > 0 && <JustJoined members={data} />}
-            </CardRow>
-            <MemberDirectory members={data} />
-          </>
-        ) : error ? (
-          <LoadError what="The members" onRetry={refetch} isRetrying={isFetching} />
+        <CardRow>
+          <UpcomingEvents />
+          {members.data ? (
+            members.data.length > 0 && <JustJoined members={members.data} />
+          ) : members.error ? null : (
+            <Skeleton className="h-64 w-full lg:w-auto lg:flex-1" />
+          )}
+        </CardRow>
+        {members.data ? (
+          <MemberDirectory members={members.data} />
+        ) : members.error ? (
+          <LoadError what="The members" onRetry={members.refetch} isRetrying={members.isFetching} />
         ) : (
-          <div className="grid gap-4 lg:grid-cols-3" aria-busy="true">
-            <Skeleton className="h-72 w-full lg:col-span-2" />
-            <Skeleton className="h-72 w-full" />
-            <Skeleton className="h-44 w-full" />
-            <Skeleton className="h-44 w-full" />
-            <Skeleton className="h-44 w-full" />
+          <div className="grid gap-4 pt-8 md:grid-cols-2" aria-busy="true">
+            {["a", "b", "c", "d"].map((key) => (
+              <Skeleton key={key} className="h-40 w-full" />
+            ))}
           </div>
         )}
       </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { Card } from "@/components/home/Card";
+import { CardFailed, CardMessage } from "@/components/home/CardStates";
 import { Button } from "@/components/ui/button";
-import { Illustration } from "@/components/ui/illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUpcomingEvents } from "@/hooks/useHome";
 import type { CommunityEvent } from "@/types/home.types";
@@ -20,7 +20,8 @@ const time = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function UpcomingEvents() {
-  const { data, isError, isFetching, refetch } = useUpcomingEvents();
+  const query = useUpcomingEvents();
+  const { data, isError } = query;
   return (
     <Card
       title="Coming up"
@@ -35,21 +36,11 @@ export function UpcomingEvents() {
           ))}
         </ul>
       ) : data ? (
-        <Message illustration="waiting" title="Nothing planned yet">
+        <CardMessage illustration="waiting" title="Nothing planned yet">
           New events show up here as soon as they are announced.
-        </Message>
+        </CardMessage>
       ) : isError ? (
-        <Message illustration="oops" title="Events didn't load">
-          <span className="block">Give it a moment, then try again.</span>
-          <Button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="mt-4 h-11 px-6 font-mono"
-          >
-            {isFetching ? "Trying…" : "Try again"}
-          </Button>
-        </Message>
+        <CardFailed what="Events" query={query} />
       ) : (
         <Skeleton className="mt-4 w-full flex-1" />
       )}
@@ -104,25 +95,5 @@ function EventRow({ event }: { event: CommunityEvent }) {
         </Button>
       )}
     </li>
-  );
-}
-
-function Message({
-  illustration,
-  title,
-  children,
-}: {
-  illustration: "waiting" | "oops";
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mt-4 flex flex-1 items-center gap-6 border-t border-zinc-200 pt-4">
-      <Illustration name={illustration} className="h-auto w-28 shrink-0 sm:w-40" />
-      <div className="min-w-0">
-        <h3 className="font-sans text-lg font-bold tracking-tight text-zinc-950">{title}</h3>
-        <div className="mt-1 font-mono text-sm leading-6 text-zinc-600">{children}</div>
-      </div>
-    </div>
   );
 }

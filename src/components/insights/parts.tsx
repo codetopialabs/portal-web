@@ -34,6 +34,8 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
   return (
     <Link
       href={href}
+      // Another site opens in its own tab, so nobody loses their place here.
+      {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
       className="shrink-0 font-mono text-sm font-medium text-zinc-950 underline decoration-zinc-400 underline-offset-4 hover:decoration-zinc-950"
     >
       {children}
