@@ -1,38 +1,31 @@
-import Image from "next/image";
 import type React from "react";
+import { DotArt, type DotArtName, DotGrid } from "@/components/brand/DotArt";
 
-export type IllustrationName = "wrong-way" | "growing" | "empty-box" | "waiting" | "oops";
-
-/** For a list with nothing in it yet, or a page that can't be shown. */
+/** For a list with nothing in it yet, or a page that can't be shown. It is a
+ * black panel, so buttons passed as actions should suit a dark background. */
 export function EmptyState({
-  illustration,
+  art,
   title,
   headingLevel: Heading = "h2",
   children,
   actions,
 }: {
-  illustration: IllustrationName;
+  art: DotArtName;
   title: string;
   headingLevel?: "h1" | "h2";
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="grid items-center gap-8 py-10 md:grid-cols-2 md:gap-14">
-      <div className="order-2 md:order-1">
-        <Heading className="font-sans text-3xl font-bold tracking-tight text-zinc-950">
-          {title}
-        </Heading>
-        <div className="mt-3 max-w-md font-mono text-base leading-7 text-zinc-500">{children}</div>
+    // The padding is a multiple of the grid, so drawing and grid line up.
+    <section className="relative overflow-hidden bg-black p-6 text-white sm:p-12">
+      <DotGrid className="text-zinc-700" />
+      <div className="relative">
+        <DotArt name={art} />
+        <Heading className="mt-9 font-sans text-2xl font-bold tracking-tight">{title}</Heading>
+        <div className="mt-2 max-w-lg font-mono text-base leading-7 text-zinc-400">{children}</div>
         {actions && <div className="mt-8 flex flex-wrap items-center gap-3">{actions}</div>}
       </div>
-      <Image
-        src={`/illustrations/${illustration}.svg`}
-        alt=""
-        width={1024}
-        height={768}
-        className="order-1 h-auto w-full max-w-xs md:order-2 md:max-w-md md:justify-self-end"
-      />
-    </div>
+    </section>
   );
 }

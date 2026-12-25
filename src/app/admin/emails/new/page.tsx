@@ -41,11 +41,14 @@ function EmailAudience() {
   if (memberIds.length === 0) {
     return (
       <EmptyState
-        illustration="empty-box"
+        art="mail"
         title="Choose who to email first"
         headingLevel="h1"
         actions={
-          <Button asChild className="h-11 rounded-none px-6 font-mono text-sm">
+          <Button
+            asChild
+            className="h-11 rounded-none bg-white px-6 font-mono text-sm text-black hover:bg-zinc-200"
+          >
             <Link href="/admin/members">Go to Members</Link>
           </Button>
         }

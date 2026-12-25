@@ -50,7 +50,7 @@ function ContributionsContent() {
         </div>
 
         {!teamsV2 && (
-          <EmptyState illustration="waiting" title="Not available yet">
+          <EmptyState art="clock" title="Not available yet">
             The new team structure has not been switched on.
           </EmptyState>
         )}
@@ -64,7 +64,7 @@ function ContributionsContent() {
         )}
 
         {teamsV2 && contributions && contributions.length === 0 && (
-          <EmptyState illustration="empty-box" title="Nothing submitted yet">
+          <EmptyState art="upload" title="Nothing submitted yet">
             Hosted a session, designed a flyer, wrote a guide, fixed a bug? Submit it with a link.
           </EmptyState>
         )}

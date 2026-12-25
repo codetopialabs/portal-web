@@ -13,7 +13,7 @@ function AppList() {
 
   if (apps.length === 0) {
     return (
-      <EmptyState illustration="waiting" title="No apps yet">
+      <EmptyState art="apps" title="No apps yet">
         Apps are for people who help run the community. When you get a role that needs one, it
         appears here.
       </EmptyState>
