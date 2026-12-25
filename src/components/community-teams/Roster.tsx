@@ -4,14 +4,10 @@ import { Check, Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FlagPill, StatusPill } from "@/components/community-teams/pills";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTeamRoster, useUpdateRosterMember } from "@/hooks/useCommunityTeams";
 import { MEMBER_LEVEL_LABELS, MEMBER_STATUS_LABELS } from "@/lib/profile-options";
@@ -39,13 +35,6 @@ const HEADERS = [
   "Flag",
   "",
 ];
-
-const selectTrigger =
-  "h-9 w-full rounded-none border-grey-200 bg-white px-2 font-mono text-xs text-text-primary focus-visible:border-grey-900 focus-visible:ring-0";
-const selectContent =
-  "rounded-none border border-grey-200 bg-white font-mono text-xs shadow-md z-50 p-1";
-const selectItem =
-  "rounded-none font-mono py-1.5 px-2 text-text-primary hover:bg-grey-50 cursor-pointer focus:bg-grey-50 focus:outline-none";
 
 function formatDate(value: string | null): string {
   if (!value) return "Never";
@@ -104,22 +93,14 @@ function RosterRowEditor({
         {member.discordUsername || "Not linked"}
       </div>
       <div>
-        <Select
+        <Combobox<MemberLevel>
+          size="sm"
+          aria-label="Level"
           value={level}
-          onValueChange={(v) => setLevel(v as MemberLevel)}
+          onValueChange={setLevel}
           disabled={levelLocked}
-        >
-          <SelectTrigger className={selectTrigger} aria-label="Level">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className={selectContent}>
-            {levelOptions.map((value) => (
-              <SelectItem key={value} value={value} className={selectItem}>
-                {MEMBER_LEVEL_LABELS[value]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          options={levelOptions.map((value) => ({ value, label: MEMBER_LEVEL_LABELS[value] }))}
+        />
       </div>
       <div>
         <Input
@@ -132,33 +113,28 @@ function RosterRowEditor({
         />
       </div>
       <div>
-        <Select
-          value={status || "none"}
-          onValueChange={(v) => setStatus((v === "none" ? "" : v) as MemberStatus)}
-        >
-          <SelectTrigger className={selectTrigger} aria-label="Status">
-            <SelectValue placeholder="Not set" />
-          </SelectTrigger>
-          <SelectContent className={selectContent}>
-            <SelectItem value="none" className={selectItem}>
-              Not set
-            </SelectItem>
-            {(["active", "paused", "inactive"] as const).map((value) => (
-              <SelectItem key={value} value={value} className={selectItem}>
-                {MEMBER_STATUS_LABELS[value]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox<MemberStatus>
+          size="sm"
+          clearable
+          aria-label="Status"
+          value={status}
+          onValueChange={setStatus}
+          placeholder="Not set"
+          options={(["active", "paused", "inactive"] as const).map((value) => ({
+            value,
+            label: MEMBER_STATUS_LABELS[value],
+          }))}
+        />
       </div>
       <div>
-        <Input
-          type="date"
-          value={lastCheckIn}
-          onChange={(e) => setLastCheckIn(e.target.value)}
-          max={new Date().toISOString().slice(0, 10)}
+        <DatePicker
           aria-label="Last check-in"
-          className="h-9 rounded-none border-grey-200 bg-white px-2 font-mono text-xs focus-visible:border-grey-900 focus-visible:ring-0"
+          size="sm"
+          clearable
+          value={lastCheckIn}
+          onChange={setLastCheckIn}
+          max={new Date().toISOString().slice(0, 10)}
+          placeholder="Never"
         />
       </div>
       <div className="font-mono text-xs text-text-tertiary">
@@ -276,24 +252,19 @@ export function Roster({
         </p>
         <div className="flex items-center gap-2">
           <span className="font-mono text-[11px] text-text-muted">Status</span>
-          <Select
-            value={statusFilter || "all"}
-            onValueChange={(v) => setStatusFilter((v === "all" ? "" : v) as MemberStatus)}
-          >
-            <SelectTrigger className={cn(selectTrigger, "w-36")} aria-label="Filter by status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className={selectContent}>
-              <SelectItem value="all" className={selectItem}>
-                All
-              </SelectItem>
-              {(["active", "paused", "inactive"] as const).map((value) => (
-                <SelectItem key={value} value={value} className={selectItem}>
-                  {MEMBER_STATUS_LABELS[value]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox<MemberStatus>
+            size="sm"
+            clearable
+            className="w-40"
+            aria-label="Filter by status"
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+            placeholder="All"
+            options={(["active", "paused", "inactive"] as const).map((value) => ({
+              value,
+              label: MEMBER_STATUS_LABELS[value],
+            }))}
+          />
         </div>
       </div>
 
@@ -314,12 +285,9 @@ export function Roster({
       )}
 
       {members && members.length === 0 && (
-        <div className="border border-dashed border-grey-300 bg-white p-12 text-center">
-          <p className="font-sans text-base font-black text-text-primary">Nobody here yet</p>
-          <p className="mt-1 font-mono text-xs text-text-tertiary">
-            Members join your roster by choosing {team.name} as their primary team in their profile.
-          </p>
-        </div>
+        <EmptyState illustration="growing" title="Nobody here yet" compact>
+          Members join by choosing {team.name} as their primary team in their profile.
+        </EmptyState>
       )}
 
       {members && members.length > 0 && (

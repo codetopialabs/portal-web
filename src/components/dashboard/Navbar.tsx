@@ -1,6 +1,18 @@
 "use client";
 
-import { ArrowRight, ChevronRight, Eye, EyeOff, HelpCircle, Home, LogOut } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  Home,
+  LogOut,
+  Pencil,
+  Settings,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -15,8 +27,8 @@ import { useUserStore } from "@/store/user.store";
    System Banner — shared color schema for all sub-navbar notifications.
 
    Variants:
-     warning  → amber solid   — action required, deadline approaching
-     alert    → red solid     — account flagged, destructive issue
+     warning  → white, amber icon  — action required, deadline approaching
+     alert    → white, red icon  — account flagged, destructive issue
      info     → zinc solid    — neutral announcement, FYI
 
    All banners follow the same layout and font rules as AccountFlaggedBanner
@@ -25,18 +37,18 @@ import { useUserStore } from "@/store/user.store";
 
 const BANNER_STYLES = {
   warning: {
-    wrap: "border-b border-amber-600 bg-amber-500",
-    icon: "text-white",
-    text: "text-white",
-    label: "font-bold text-white",
-    cta: "border border-white bg-white text-amber-700 hover:bg-amber-50",
+    wrap: "border-b border-zinc-200 bg-white",
+    icon: "text-warning-600",
+    text: "text-zinc-700",
+    label: "font-bold text-zinc-950",
+    cta: "border border-black bg-black text-white hover:bg-zinc-800",
   },
   alert: {
-    wrap: "border-b border-red-700 bg-red-600",
-    icon: "text-white",
-    text: "text-red-100",
-    label: "font-bold text-white",
-    cta: "border border-white bg-white text-red-700 hover:bg-red-50",
+    wrap: "border-b border-zinc-200 bg-white",
+    icon: "text-error-600",
+    text: "text-zinc-700",
+    label: "font-bold text-zinc-950",
+    cta: "border border-error-600 bg-error-600 text-white hover:bg-error-700",
   },
   info: {
     wrap: "border-b border-zinc-600 bg-zinc-800",
@@ -87,7 +99,7 @@ function SystemBanner({
         {moreCount !== undefined && moreCount > 0 && (
           <Link
             href="/notifications"
-            className="hidden shrink-0 items-center gap-1 px-3 py-1 font-mono text-xs font-bold text-white/90 transition-colors hover:text-white sm:inline-flex border border-white/20 hover:bg-white/10"
+            className={`hidden shrink-0 items-center gap-1 px-1 py-1 font-mono text-xs font-bold underline-offset-4 hover:underline sm:inline-flex ${s.text}`}
           >
             +{moreCount} more
           </Link>
@@ -100,17 +112,22 @@ function SystemBanner({
 /* ─── Breadcrumbs ─────────────────────────────────────────────────────────── */
 
 const routeLabels: Record<string, string> = {
-  "": "Dashboard",
+  "": "Home",
   community: "Community",
   programs: "Programs",
-  mentorship: "Mentorship",
-  resources: "Resources",
   activity: "Activity",
   settings: "Settings",
   profile: "Profile",
   security: "Security",
-  apps: "Connected Apps",
+  admin: "Apps",
+  "api-keys": "API Keys",
+  "oauth-apps": "OAuth Apps",
+  "github-repos": "GitHub Repos",
+  recognitions: "Wall of Impact",
 };
+
+/** Record numbers and UUIDs, which have no page of their own. */
+const isRecordId = (seg: string) => /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27})$/i.test(seg);
 
 function resolveLabel(seg: string): string {
   return routeLabels[seg] ?? seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -124,16 +141,18 @@ function Breadcrumbs() {
     return (
       <div className="flex items-center gap-1.5">
         <Home className="w-3 h-3 text-zinc-400" />
-        <span className="font-mono text-xs font-semibold text-zinc-900">Dashboard</span>
+        <span className="font-mono text-xs font-semibold text-zinc-900">Home</span>
       </div>
     );
   }
 
-  const crumbs = segments.map((seg, idx) => {
-    const href = `/${segments.slice(0, idx + 1).join("/")}`;
+  const crumbs = segments.flatMap((seg, idx) => {
+    if (isRecordId(seg)) return [];
+    const path = `/${segments.slice(0, idx + 1).join("/")}`;
+    const href = path === "/admin" ? "/apps" : path;
     const label = resolveLabel(seg);
     const isLast = idx === segments.length - 1;
-    return { href, label, isLast };
+    return [{ href, label, isLast }];
   });
 
   return (
@@ -183,10 +202,22 @@ function ProfileDropdown() {
 
   const name = profile?.fullName ?? "—";
   const avatarUrl = profile?.profilePictureUrl;
+  const accountLinks = [
+    ...(profile ? [{ icon: User, label: "View my profile", href: `/@${profile.username}` }] : []),
+    { icon: Pencil, label: "Edit profile", href: "/settings/profile" },
+    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: Activity, label: "Activity log", href: "/activity" },
+  ];
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center group">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Your account"
+        aria-expanded={open}
+        className="flex items-center group"
+      >
         <div
           className={`w-8 h-8 rounded-none overflow-hidden transition-all border bg-white flex items-center justify-center p-0.5 ${open ? "border-zinc-900" : "border-zinc-200 group-hover:border-zinc-400"}`}
         >
@@ -209,6 +240,19 @@ function ProfileDropdown() {
               className="font-mono text-xs text-zinc-400 truncate mt-0.5 block max-w-full"
             />
           </div>
+          <nav aria-label="Account" className="border-b border-zinc-100 py-1">
+            {accountLinks.map(({ icon: Icon, label, href }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-3 px-4 py-2.5 font-mono text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                {label}
+              </Link>
+            ))}
+          </nav>
           <div className="py-1">
             <button
               type="button"

@@ -1,143 +1,114 @@
-"use client";
-
-import { MapPin, Pencil, Smile } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Link from "next/link";
-import { usePermission } from "@/hooks/usePermission";
-import { cn, getAvatarUrl } from "@/lib/utils";
+import { PiGithubLogo, PiGlobeSimple, PiLinkedinLogo, PiXLogo } from "react-icons/pi";
+import { daysSince } from "@/components/insights/format";
+import { getAvatarUrl, sanitizeHandle } from "@/lib/utils";
 import type { CommunityMember } from "@/services/user.service";
+import { normalizeUrl } from "@/utils/url";
+import { fieldLabel, rolesOf } from "./member-directory-utils";
 
-const FUN_SKILLS = ["Staying curious", "Breaking things", "Shipping ideas", "Problem solver"];
+const SKILLS_SHOWN = 5;
+const NEW_FOR_DAYS = 30;
 
-function seededPick<T>(arr: T[], seed: string): T {
-  const n = seed.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  return arr[n % arr.length];
+function linksOf(member: CommunityMember) {
+  const { githubHandle, linkedinUrl, twitterHandle, websiteUrl } = member;
+  return [
+    githubHandle && {
+      label: "GitHub",
+      href: `https://github.com/${sanitizeHandle(githubHandle)}`,
+      Icon: PiGithubLogo,
+    },
+    linkedinUrl && { label: "LinkedIn", href: normalizeUrl(linkedinUrl), Icon: PiLinkedinLogo },
+    twitterHandle && {
+      label: "X",
+      href: `https://x.com/${sanitizeHandle(twitterHandle)}`,
+      Icon: PiXLogo,
+    },
+    websiteUrl && { label: "Website", href: normalizeUrl(websiteUrl), Icon: PiGlobeSimple },
+  ].filter((link) => link !== "" && link != null);
 }
 
-const ROLE_BADGE_CLASSES: Record<string, string> = {
-  Mentor: "border-orange-200 bg-orange-50 text-orange-600",
-  Member: "border-zinc-200 bg-zinc-50 text-zinc-400",
-  Volunteer: "border-emerald-200 bg-emerald-50 text-emerald-600",
-  "Core Team": "border-zinc-900 bg-zinc-900 text-white",
-  Admin: "border-zinc-900 bg-zinc-900 text-white",
-  "Super Admin": "border-zinc-900 bg-zinc-900 text-white",
-};
-
-interface MemberCardProps {
-  member: CommunityMember;
-  compact?: boolean;
-}
-
-export function MemberCard({ member, compact = false }: MemberCardProps) {
-  const canEditMembers = usePermission("users.edit");
-
-  const primaryRole = member.primaryRole || member.communityRoles?.[0] || "Member";
-
-  const profileHref = `/@${member.username}`;
-
-  const occupation = member.currentRole?.trim() || `${primaryRole} at Codetopia Community`;
-
-  const location = member.location?.trim() || "Somewhere on Earth";
-
-  const sortedSkills = [...(member.skills ?? [])].sort((a, b) => a.length - b.length);
-  const visibleSkills = sortedSkills.slice(0, 2);
-  const hiddenCount = sortedSkills.length - visibleSkills.length;
-  const funSkill = seededPick(FUN_SKILLS, member.username);
+/** A few short lines, the same ones for everybody, so a profile with little
+ * filled in doesn't leave a hole. The whole card opens the profile, apart from
+ * the links in it. */
+export function MemberCard({ member, isYou }: { member: CommunityMember; isYou: boolean }) {
+  const field = member.discipline && fieldLabel(member.discipline);
+  const about = [field, member.experienceLevel].filter(Boolean).join(", ");
+  const groups = [
+    ...(member.teams ?? []).map((team) => team.name),
+    ...rolesOf(member).filter((role) => role !== "Member"),
+  ].join(", ");
+  const links = linksOf(member);
+  const tag = isYou ? "You" : daysSince(member.joinedAt) < NEW_FOR_DAYS ? "New" : null;
 
   return (
-    <article className="group relative flex cursor-pointer gap-3 border border-zinc-200 bg-white p-4 transition-all hover:border-zinc-400 hover:shadow-sm">
-      <Link
-        href={profileHref}
-        aria-label={`View ${member.fullName} profile`}
-        className="absolute inset-0 z-10"
+    <article className="group relative flex h-full items-center gap-4 border border-zinc-200 bg-white p-4 font-mono text-sm transition-colors focus-within:border-zinc-950 hover:border-zinc-950 sm:gap-5">
+      {/* biome-ignore lint/performance/noImgElement: user-provided image */}
+      <img
+        src={getAvatarUrl(member.profilePictureUrl, member.fullName)}
+        alt=""
+        loading="lazy"
+        className="h-20 w-20 shrink-0 self-start bg-grey-100 object-cover sm:h-28 sm:w-28"
       />
-      {/* Avatar */}
-      <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-zinc-200 bg-white p-0.5">
-        {/* biome-ignore lint/performance/noImgElement: user-provided avatar URL */}
-        <img
-          src={getAvatarUrl(member.profilePictureUrl, member.fullName)}
-          alt={member.fullName}
-          className="h-full w-full object-cover"
-        />
-      </div>
-
-      {/* Right column — everything aligned under the name */}
-      <div className="relative min-w-0 flex-1">
-        {/* Name row */}
-        <div className="flex items-start justify-between gap-2">
-          <p className="truncate font-sans text-[14px] font-bold leading-tight text-zinc-900 group-hover:underline group-hover:underline-offset-4">
-            {member.fullName}
-          </p>
-          {canEditMembers && !compact && (
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex items-center gap-2">
+          <h3 className="truncate font-sans text-[17px] font-bold tracking-tight text-zinc-950 group-hover:underline group-hover:underline-offset-4">
             <Link
-              href={`/admin/members/${member.username}/edit`}
-              title={`Edit ${member.fullName}`}
-              aria-label={`Edit ${member.fullName}`}
-              className="relative z-20 inline-flex h-6 w-6 shrink-0 items-center justify-center border border-zinc-200 text-zinc-400 opacity-0 transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white group-hover:opacity-100"
+              href={`/@${member.username}`}
+              className="outline-none after:absolute after:inset-0"
             >
-              <Pencil className="h-2.5 w-2.5" />
+              {member.fullName}
             </Link>
+          </h3>
+          {tag && (
+            <span className="shrink-0 border border-zinc-950 px-1.5 py-0.5 text-xs leading-none text-zinc-950">
+              {tag}
+            </span>
           )}
         </div>
-
-        {/* Username + role badge */}
-        <div className="mt-0.5 flex items-center gap-1.5">
-          {member.discordId ? (
-            <a
-              href={`https://discord.com/users/${member.discordId}`}
-              target="_blank"
-              rel="noreferrer"
-              title={`Message ${member.fullName} on Discord`}
-              className="relative z-20 font-mono text-[11px] text-zinc-400 hover:text-zinc-900 hover:underline"
-            >
-              @{member.username}
-            </a>
-          ) : (
-            <span className="font-mono text-[11px] text-zinc-400">@{member.username}</span>
-          )}
-          <span
-            className={cn(
-              "shrink-0 border px-1.5 py-0.5 font-mono text-[9px] uppercase leading-none tracking-wider",
-              ROLE_BADGE_CLASSES[primaryRole] ?? "border-zinc-200 bg-zinc-50 text-zinc-500"
-            )}
-          >
-            {primaryRole}
-          </span>
-        </div>
-
-        {/* Occupation */}
-        <p className="mt-1.5 truncate font-sans text-[12px] leading-tight text-zinc-500">
-          {occupation}
+        <p className="truncate text-zinc-500">
+          {member.currentRole?.trim() || `@${member.username}`}
         </p>
-
-        {/* Location */}
-        <div className="mt-1 flex items-center gap-1 text-zinc-400">
-          <MapPin className="h-3 w-3 shrink-0" />
-          <p className="truncate font-mono text-[11px] leading-tight">{location}</p>
-        </div>
-
-        {/* Skills */}
-        {!compact && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {visibleSkills.length > 0 ? (
-              <>
-                {visibleSkills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="max-w-[9rem] truncate border border-zinc-100 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500"
-                  >
-                    {skill}
-                  </span>
-                ))}
-                {hiddenCount > 0 && (
-                  <span className="font-mono text-[10px] text-zinc-400">+{hiddenCount}</span>
-                )}
-              </>
-            ) : (
-              <span className="flex items-center gap-1 font-mono text-[10px] italic text-zinc-300">
-                <Smile className="h-3 w-3" />
-                {funSkill}
+        {about && <p className="truncate text-zinc-950">{about}</p>}
+        {(groups || member.location) && (
+          <p className="flex gap-3 text-zinc-500">
+            {groups && <span className="truncate">{groups}</span>}
+            {member.location && (
+              <span className="flex max-w-[60%] shrink-0 items-center gap-1">
+                <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{member.location}</span>
               </span>
             )}
+          </p>
+        )}
+        {(member.skills.length > 0 || links.length > 0) && (
+          <div className="flex items-center justify-between gap-3 pt-1.5">
+            {/* One line of skills: the ones that don't fit wrap out of sight. */}
+            <ul
+              aria-label="Skills"
+              className="flex h-6 min-w-0 flex-wrap gap-1.5 overflow-hidden text-xs"
+            >
+              {member.skills.slice(0, SKILLS_SHOWN).map((skill) => (
+                <li key={skill} className="max-w-32 truncate bg-grey-200 px-2 py-1 text-zinc-800">
+                  {skill}
+                </li>
+              ))}
+            </ul>
+            <span className="relative -my-2 -mr-2 flex shrink-0">
+              {links.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={label}
+                  aria-label={`${member.fullName} on ${label}`}
+                  className="p-2 text-zinc-500 transition-colors hover:text-zinc-950 focus-visible:text-zinc-950"
+                >
+                  <Icon aria-hidden className="h-[18px] w-[18px]" />
+                </a>
+              ))}
+            </span>
           </div>
         )}
       </div>

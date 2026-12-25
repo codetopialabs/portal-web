@@ -1,8 +1,9 @@
 "use client";
 
-import { Mail, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import Link from "next/link";
 import { RouteGuard } from "@/components/auth/RouteGuard";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEmailCampaigns } from "@/hooks/useEmails";
 
@@ -23,12 +24,8 @@ function EmailHistoryContent() {
     <div className="pb-20 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-zinc-200 pb-6">
         <div>
-          <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
-            Communications
-          </p>
-          <h1 className="mt-1 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
-            Emails
-          </h1>
+          <p className="font-mono text-xs font-medium text-zinc-400">Communications</p>
+          <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight text-zinc-950">Emails</h1>
           <p className="mt-2 max-w-xl font-mono text-xs leading-6 text-zinc-500">
             History of every email sent from the portal. Compose a new one from the{" "}
             <Link href="/admin/members" className="underline hover:text-zinc-950">
@@ -57,13 +54,9 @@ function EmailHistoryContent() {
       )}
 
       {!isLoading && !isError && campaigns.length === 0 && (
-        <div className="border border-dashed border-zinc-300 bg-white p-14 text-center">
-          <Mail className="mx-auto h-8 w-8 text-zinc-300" />
-          <p className="mt-3 font-sans text-base font-black text-zinc-950">No emails sent yet</p>
-          <p className="mt-1 font-mono text-xs text-zinc-400">
-            Compose one from the Members page to see it here.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="No emails sent yet">
+          Write one and it will show up here.
+        </EmptyState>
       )}
 
       {!isLoading && !isError && campaigns.length > 0 && (

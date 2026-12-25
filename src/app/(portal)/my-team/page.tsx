@@ -1,31 +1,18 @@
 "use client";
 
-import { UsersRound } from "lucide-react";
 import { useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { ContributionQueue } from "@/components/community-teams/ContributionQueue";
 import { Roster } from "@/components/community-teams/Roster";
 import { DashboardShell } from "@/components/dashboard/Shell";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyLedTeams } from "@/hooks/useCommunityTeams";
 import { useFeature } from "@/hooks/useFeatures";
 import { usePermission } from "@/hooks/usePermission";
 
 // Teams v2: a lead's or deputy's view of their own team's roster.
-
-const selectTrigger =
-  "h-10 w-64 rounded-none border-grey-200 bg-white px-2 font-mono text-xs text-text-primary focus-visible:border-grey-900 focus-visible:ring-0";
-const selectContent =
-  "rounded-none border border-grey-200 bg-white font-mono text-xs shadow-md z-50 p-1";
-const selectItem =
-  "rounded-none font-mono py-1.5 px-2 text-text-primary hover:bg-grey-50 cursor-pointer focus:bg-grey-50 focus:outline-none";
 
 function MyTeamContent() {
   const teamsV2 = useFeature("teamsV2");
@@ -49,33 +36,25 @@ function MyTeamContent() {
             </p>
           </div>
           {teams.length > 1 && (
-            <Select value={team?.slug} onValueChange={setSelectedSlug}>
-              <SelectTrigger className={selectTrigger} aria-label="Team">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className={selectContent}>
-                {teams.map((t) => (
-                  <SelectItem key={t.slug} value={t.slug} className={selectItem}>
-                    {t.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              aria-label="Team"
+              value={team?.slug}
+              onValueChange={setSelectedSlug}
+              options={teams.map((t) => ({ value: t.slug, label: t.name }))}
+              className="sm:w-64"
+            />
           )}
         </div>
 
         {!teamsV2 || (!isLoading && teams.length === 0) ? (
-          <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-            <UsersRound className="mx-auto h-6 w-6 text-grey-300" />
-            <p className="mt-3 font-sans text-base font-black text-text-primary">
-              {teamsV2 ? "You are not leading a team" : "Not available yet"}
-            </p>
-            <p className="mt-1 font-mono text-xs text-text-tertiary">
-              {teamsV2
-                ? "This page is for team leads and deputies. Ask the Community Lead if you should be one."
-                : "The new team structure has not been switched on."}
-            </p>
-          </div>
+          <EmptyState
+            illustration="waiting"
+            title={teamsV2 ? "You are not leading a team" : "Not available yet"}
+          >
+            {teamsV2
+              ? "This page is for team leads and deputies. Ask the Community Lead if you should be one."
+              : "The new team structure has not been switched on."}
+          </EmptyState>
         ) : isLoading || !team ? (
           <Skeleton className="h-64 w-full rounded-none" />
         ) : (

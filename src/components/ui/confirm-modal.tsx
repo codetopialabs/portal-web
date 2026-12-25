@@ -63,11 +63,6 @@ export function ConfirmModal({
             variant={destructive ? "destructive" : "default"}
             onClick={handleConfirm}
             disabled={isLoading}
-            className={
-              destructive
-                ? "bg-red-600 hover:bg-red-700 text-white"
-                : "bg-zinc-900 hover:bg-zinc-800 text-white"
-            }
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {confirmText}

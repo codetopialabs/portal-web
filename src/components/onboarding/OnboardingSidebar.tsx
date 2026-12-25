@@ -9,7 +9,6 @@ const BASE_STEPS = [
   { label: "Welcome", description: "Who we are" },
   { label: "Core Values", description: "What we stand for" },
   { label: "Code of Conduct", description: "How we behave & enforce" },
-  { label: "Intro Video", description: "Meet Codetopia Community" },
   { label: "Connect", description: "Community Socials" },
   { label: "Your Background", description: "Discipline & experience" },
   { label: "Your Goals", description: "What you're here for" },

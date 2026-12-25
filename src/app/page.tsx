@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DashboardContent } from "@/components/dashboard/DashboardContent";
 import { PortalLoading } from "@/components/dashboard/PortalLoading";
 import { SessionLoadError } from "@/components/dashboard/SessionLoadError";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { HomeContent } from "@/components/home/HomeContent";
 import { useAuthStore } from "@/store/auth.store";
 import { useUserStore } from "@/store/user.store";
 
@@ -45,7 +45,7 @@ export default function DashboardPage() {
   };
 
   if (hydrated && session && !isLoading && !profile && userError) {
-    return <SessionLoadError message={userError} onReset={handleReset} onRetry={() => fetchMe()} />;
+    return <SessionLoadError onReset={handleReset} onRetry={fetchMe} />;
   }
 
   if (!hydrated || isLoading || !profile) {
@@ -53,8 +53,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardShell>
-      <DashboardContent />
+    <DashboardShell plain>
+      <HomeContent />
     </DashboardShell>
   );
 }

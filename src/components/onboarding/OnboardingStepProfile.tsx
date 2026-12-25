@@ -5,14 +5,9 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { NationalitySelect } from "@/components/ui/nationality-select";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { LINK_PLATFORMS } from "@/lib/social-platforms";
 import {
   getAvatarUrl,
@@ -42,7 +37,7 @@ interface ProfileFormValues {
   website_url: string;
 }
 
-const inputStyles =
+const _inputStyles =
   "h-11 w-full border border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-all";
 
 const labelStyles = "font-mono text-sm font-medium text-zinc-600";
@@ -399,13 +394,25 @@ export function OnboardingStepProfile({ onBack, onNext }: OnboardingStepProfileP
                 <p className="font-mono text-[11px] text-zinc-500 leading-relaxed">
                   Only your day and month are visible to others. You must be at least 13 to join.
                 </p>
-                <input
-                  id="date-of-birth"
-                  type="date"
-                  min={dateOfBirthBounds.min}
-                  max={dateOfBirthBounds.max}
-                  className={inputStyles}
-                  {...register("date_of_birth", { validate: validateDateOfBirth })}
+                <Controller
+                  name="date_of_birth"
+                  control={control}
+                  rules={{ validate: validateDateOfBirth }}
+                  render={({ field }) => (
+                    <DatePicker
+                      id="date-of-birth"
+                      size="lg"
+                      clearable
+                      startWith="year"
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      min={dateOfBirthBounds.min}
+                      max={dateOfBirthBounds.max}
+                      invalid={!!errors.date_of_birth}
+                      placeholder="Pick your birthday"
+                    />
+                  )}
                 />
                 {errors.date_of_birth && (
                   <p className="text-red-500 text-xs font-mono">{errors.date_of_birth.message}</p>
@@ -421,18 +428,18 @@ export function OnboardingStepProfile({ onBack, onNext }: OnboardingStepProfileP
                   control={control}
                   rules={{ required: "Gender is required" }}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        id="gender"
-                        className="h-11 w-full rounded-none border-zinc-200 bg-white px-3 font-mono text-sm text-zinc-900 focus-visible:border-zinc-900 focus-visible:ring-0 data-placeholder:text-zinc-400"
-                      >
-                        <SelectValue placeholder="Select your gender" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-none border border-zinc-200 bg-white font-mono text-sm shadow-md z-50 p-1">
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      id="gender"
+                      size="lg"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      invalid={!!errors.gender}
+                      placeholder="Select your gender"
+                      options={[
+                        { value: "Male", label: "Male" },
+                        { value: "Female", label: "Female" },
+                      ]}
+                    />
                   )}
                 />
                 {errors.gender && (
@@ -452,7 +459,6 @@ export function OnboardingStepProfile({ onBack, onNext }: OnboardingStepProfileP
                     <NationalitySelect
                       value={field.value}
                       onChange={field.onChange}
-                      variant="onboarding"
                       error={!!errors.nationality}
                     />
                   )}

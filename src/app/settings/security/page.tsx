@@ -300,13 +300,12 @@ function ActiveSessionsSection() {
           </div>
         ) : errorStatus === 403 ? (
           <div className="py-12 px-6 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto border border-red-100">
-              <Lock className="w-5 h-5 text-red-600" />
-            </div>
             <div className="space-y-1">
-              <p className="font-mono font-bold text-sm text-zinc-900">Access Restricted</p>
+              <p className="font-mono font-bold text-sm text-zinc-900">
+                You can't see your sessions here
+              </p>
               <p className="font-mono text-xs text-zinc-500 max-w-60 mx-auto">
-                Your account does not have clearance to view active session telemetry.
+                Your role doesn't include this. Ask an admin if you need it.
               </p>
             </div>
           </div>
@@ -415,9 +414,9 @@ function DeleteAccountModal() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <Button
-        variant="outline"
+        variant="danger"
         onClick={() => setOpen(true)}
-        className="h-9 rounded-none border-red-300 text-red-600 font-mono text-xs px-5 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all shrink-0"
+        className="h-9 rounded-none font-mono text-xs px-5 shrink-0"
       >
         Delete Account
       </Button>
@@ -464,9 +463,10 @@ function DeleteAccountModal() {
             Cancel
           </Button>
           <Button
+            variant="destructive"
             onClick={handleDelete}
             disabled={isDeleting || !password}
-            className="rounded-none bg-red-600 hover:bg-red-700 text-white"
+            className="rounded-none"
           >
             {isDeleting ? "Deleting…" : "Delete My Account"}
           </Button>

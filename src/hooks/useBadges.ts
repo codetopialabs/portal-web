@@ -11,6 +11,7 @@ export const badgeKeys = {
   awards: (slug: string) => ["badges", "admin", slug, "awards"] as const,
   criteria: ["badges", "criteria"] as const,
   mine: ["badges", "mine"] as const,
+  holders: (slug: string) => ["badges", "holders", slug] as const,
   pending: ["badges", "pending"] as const,
   member: (username: string) => ["badges", "member", username] as const,
 };
@@ -35,6 +36,12 @@ export function useBadgeCriteria() {
 }
 export function useMyBadges() {
   return useQuery({ queryKey: badgeKeys.mine, queryFn: BadgesService.mine });
+}
+export function useBadgeHolders(slug: string) {
+  return useQuery({
+    queryKey: badgeKeys.holders(slug),
+    queryFn: () => BadgesService.holders(slug),
+  });
 }
 export function useMemberBadges(username: string) {
   return useQuery({
@@ -103,7 +110,25 @@ export function useBadgeAwards(slug: string) {
     enabled: Boolean(slug),
   });
 }
-export function useFeatureBadges() {
+/** How many badges a member can put on their profile. */
+export const MAX_PINNED = 3;
+
+export function usePinBadge() {
+  const { data: awards = [] } = useMyBadges();
+  const { mutate, isPending } = useFeatureBadges();
+  const pinned = awards
+    .filter((award) => award.featuredRank !== null)
+    .sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))
+    .map((award) => award.id);
+  return {
+    isPending,
+    isFull: pinned.length >= MAX_PINNED,
+    /** Pins it, or takes it off when it was pinned. */
+    pin: (id: string) =>
+      mutate(pinned.includes(id) ? pinned.filter((other) => other !== id) : [...pinned, id]),
+  };
+}
+function useFeatureBadges() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: BadgesService.feature,

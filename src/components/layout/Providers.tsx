@@ -4,7 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { AuthInitializer } from "@/components/auth/AuthInitializer";
 import { UserInitializer } from "@/components/auth/UserInitializer";
-import { BadgeCelebration } from "@/components/badges/BadgeCelebration";
+import { Celebrations } from "@/components/celebrations/Celebrations";
+import { ServiceStatus } from "@/components/layout/ServiceStatus";
+import { PrivacySync } from "@/components/privacy/PrivacySync";
+import { TermsUpdateDialog } from "@/components/privacy/TermsUpdateDialog";
 import { setQueryClient } from "@/lib/queryClient";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -17,9 +20,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           // Without this the default is 0 ms â€” every window focus and component
           // mount triggers a network request even when nothing has changed.
           staleTime: 30_000,
-          // Do not refetch on window focus by default. Queries that genuinely
-          // need live updates (useMe, useAdminOverview) already use
-          // refetchInterval and do not need the extra focus-triggered round-trip.
+          // Do not refetch on window focus by default. Queries that must stay
+          // up to date (useMe, team activity, celebrations) turn it on
+          // themselves. Nothing refetches on a timer.
           refetchOnWindowFocus: false,
           // Keep unused cache entries for 5 minutes (React Query default).
           gcTime: 5 * 60 * 1000,
@@ -34,7 +37,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AuthInitializer />
       <UserInitializer />
-      <BadgeCelebration />
+      <PrivacySync />
+      <TermsUpdateDialog />
+      <Celebrations />
+      <ServiceStatus />
       {children}
     </QueryClientProvider>
   );

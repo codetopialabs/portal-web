@@ -4,10 +4,9 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter as useNextRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaGithub } from "react-icons/fa";
-import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
+import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,11 +14,8 @@ import {
   useLoginMutation,
   useSocialLoginMutation,
 } from "@/hooks/useAuthMutations";
+import { finishGithubSignIn, githubRedirectUri } from "@/lib/social-auth";
 import { AuthService } from "@/services/auth.service";
-
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-const GITHUB_CLIENT_ID = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-const HAS_SOCIAL_PROVIDERS = !!(GOOGLE_CLIENT_ID || GITHUB_CLIENT_ID);
 
 export function LoginForm({
   sessionExpired = false,
@@ -40,26 +36,33 @@ export function LoginForm({
 
   // Guard against React Strict Mode double-mount consuming the GitHub code twice.
   // GitHub OAuth codes are single-use — a second exchange attempt will fail.
-  const githubCodeProcessed = useRef(false);
+  const githubReplyHandled = useRef(false);
+  const [githubError, setGithubError] = useState<string>();
 
-  // Handle GitHub callback from URL
+  // Handle GitHub's reply, for people who started here or on the sign-up page
   useEffect(() => {
     const code = searchParams?.get("code");
-    if (code && !githubCodeProcessed.current) {
-      githubCodeProcessed.current = true;
-      const redirectUri = `${window.location.origin}/login`;
-      socialMutation.mutate({ provider: "github", tokenOrCode: code, redirectUri });
-      // Clean the code from the URL using Next.js router so searchParams updates properly
-      nextRouter.replace(`/login${next ? `?next=${next}` : ""}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, next, nextRouter, socialMutation.mutate]);
+    const denied = searchParams?.get("error");
+    if ((!code && !denied) || githubReplyHandled.current) return;
+    githubReplyHandled.current = true;
 
-  const handleGithubLogin = useCallback(() => {
-    if (!GITHUB_CLIENT_ID) return;
-    const redirectUri = `${window.location.origin}/login`;
-    window.location.href = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&redirect_uri=${redirectUri}&scope=user:email`;
-  }, []);
+    const request = finishGithubSignIn(searchParams?.get("state"));
+    // Clean the reply from the URL using Next.js router so searchParams updates properly
+    nextRouter.replace("/login");
+
+    if (denied) {
+      setGithubError("GitHub sign-in was cancelled.");
+    } else if (!code || !request.valid) {
+      setGithubError("We couldn't confirm that sign-in. Please try GitHub again.");
+    } else {
+      socialMutation.mutate({
+        provider: "github",
+        tokenOrCode: code,
+        redirectUri: githubRedirectUri(),
+        next: request.next,
+      });
+    }
+  }, [searchParams, nextRouter, socialMutation.mutate]);
 
   const {
     register,
@@ -85,8 +88,8 @@ export function LoginForm({
   return (
     <div className="w-full max-w-[420px]">
       <div className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-sans font-bold text-white">Sign In</h2>
+        <div className="space-y-2">
+          <h1 className="font-sans text-2xl font-bold text-white">Sign In</h1>
           <p className="font-mono text-sm text-zinc-400">Continue to Codetopia Community</p>
         </div>
 
@@ -144,53 +147,13 @@ export function LoginForm({
                 )}
               </Button>
             </form>
-            {HAS_SOCIAL_PROVIDERS && (
-              <>
-                <div className="relative py-1">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-zinc-700/60" />
-                  </div>
-                  <div className="relative flex justify-center text-xs text-zinc-500">
-                    <span className="bg-black px-3">Or continue with</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {GOOGLE_CLIENT_ID && (
-                    <GoogleLoginButton
-                      onToken={(token) =>
-                        socialMutation.mutate({ provider: "google", tokenOrCode: token })
-                      }
-                      disabled={mutation.isPending || socialMutation.isPending}
-                      isLoading={socialMutation.isPending}
-                    />
-                  )}
-                  {GITHUB_CLIENT_ID && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleGithubLogin}
-                      className="bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:border-zinc-500 text-zinc-200 hover:text-white h-11 rounded-none text-sm font-medium transition-all"
-                      disabled={mutation.isPending || socialMutation.isPending}
-                    >
-                      {socialMutation.isPending ? (
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-200 border-t-transparent" />
-                      ) : (
-                        <>
-                          <FaGithub className="mr-2 h-4 w-4" />
-                          GitHub
-                        </>
-                      )}
-                    </Button>
-                  )}
-                </div>
-              </>
-            )}
-            {socialMutation.isError && (
-              <p className="text-red-400 text-xs">
-                {socialMutation.error?.message || "Social login failed. Please try again."}
-              </p>
-            )}{" "}
+            <SocialButtons
+              label="Or continue with"
+              mutation={socialMutation}
+              disabled={mutation.isPending}
+              next={next}
+              error={githubError}
+            />
           </>
         ) : (
           <form

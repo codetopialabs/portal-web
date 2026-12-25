@@ -74,8 +74,7 @@ export function useAdminTeamActivity(teamSlug: string) {
     queryKey: ["admin", "teams", teamSlug, "activity"],
     queryFn: () => TeamsService.getAdminTeamActivity(teamSlug),
     enabled: Boolean(teamSlug),
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -93,9 +92,7 @@ export function useTeamActivity(teamSlug: string) {
     queryKey: ["teams", teamSlug, "activity"],
     queryFn: () => TeamsService.getTeamActivity(teamSlug),
     enabled: Boolean(teamSlug),
-    // Light polling so the feed feels live without sockets; pauses when tab hidden.
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -157,6 +154,7 @@ export function useRemoveMember(teamId: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "members"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Member removed.");
     },
     onError: (_error, _userId, context) => {
@@ -174,6 +172,7 @@ export function useUpdateMemberRole(teamId: string) {
       TeamsService.updateMemberRole(teamId, userId, role),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "members"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Role updated.");
     },
   });
@@ -186,6 +185,7 @@ export function useTransferOwnership(teamId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "members"] });
       qc.invalidateQueries({ queryKey: ["teams", teamId, "members", "me"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Ownership transferred.");
     },
   });
@@ -217,6 +217,7 @@ export function useSendInvite(teamId: string) {
     mutationFn: (username: string) => TeamsService.sendInvite(teamId, username),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "invites"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Invite sent.");
     },
   });
@@ -320,6 +321,7 @@ export function useReviewJoinRequest(teamId: string) {
     onSuccess: (_data, { action }) => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "join-requests"] });
       qc.invalidateQueries({ queryKey: ["teams", teamId, "members"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success(action === "approve" ? "Request approved." : "Request declined.");
     },
   });
@@ -350,6 +352,7 @@ export function useCreateReview(teamId: string) {
     mutationFn: (data: CreateReviewInput) => TeamsService.createReview(teamId, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["teams", teamId, "reviews"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Review opened.");
     },
   });
@@ -362,6 +365,7 @@ export function useApproveReview(teamId: string, reviewId: string) {
     onSuccess: (data) => {
       qc.setQueryData(["teams", teamId, "reviews", reviewId], data);
       qc.invalidateQueries({ queryKey: ["teams", teamId, "reviews"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Review approved.");
     },
   });
@@ -374,6 +378,7 @@ export function useCloseReview(teamId: string, reviewId: string) {
     onSuccess: (data) => {
       qc.setQueryData(["teams", teamId, "reviews", reviewId], data);
       qc.invalidateQueries({ queryKey: ["teams", teamId, "reviews"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Review closed.");
     },
   });
@@ -486,6 +491,7 @@ export function useReopenReview(teamId: string, reviewId: string) {
     onSuccess: (data) => {
       qc.setQueryData(["teams", teamId, "reviews", reviewId], data);
       qc.invalidateQueries({ queryKey: ["teams", teamId, "reviews"] });
+      qc.invalidateQueries({ queryKey: ["teams", teamId, "activity"] });
       toast.success("Review reopened.");
     },
   });

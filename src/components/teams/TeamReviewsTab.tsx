@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle2, Circle, FileText, Plus, XCircle } from "lucide-react";
+import { CheckCircle2, Circle, Plus, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import type { Review } from "@/services/teams.service";
@@ -89,17 +90,16 @@ export function TeamReviewsTab({ teamSlug, reviews, reviewsLoading }: TeamReview
             ))}
           </div>
         ) : !filteredReviews || filteredReviews.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center border border-grey-200 bg-white">
-              <FileText className="h-6 w-6 text-text-muted" />
-            </div>
-            <h3 className="font-sans font-bold text-text-primary">No reviews found</h3>
-            <p className="mt-1 font-mono text-xs text-text-muted">
-              {filter === "all"
-                ? "Be the first to open a review in this team."
-                : `There are no ${filter} reviews in this team.`}
-            </p>
-          </div>
+          <EmptyState
+            illustration="empty-box"
+            title={filter === "all" ? "No reviews yet" : `No ${filter} reviews`}
+            compact
+            className="border-0"
+          >
+            {filter === "all"
+              ? "Be the first to open a review in this team."
+              : "Try a different filter."}
+          </EmptyState>
         ) : (
           filteredReviews.map((review) => (
             <Link

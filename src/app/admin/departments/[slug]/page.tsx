@@ -3,13 +3,12 @@
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { ContributionQueue } from "@/components/community-teams/ContributionQueue";
 import { HealthPill } from "@/components/community-teams/pills";
 import { Roster } from "@/components/community-teams/Roster";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityTeam, useTeamHealth } from "@/hooks/useCommunityTeams";
 import { useDepartments } from "@/hooks/useDepartments";
@@ -27,7 +26,6 @@ function TeamDetailContent() {
   const { data: departments } = useDepartments();
   const { data: healthRows } = useTeamHealth();
   const fullAccess = usePermission("community_teams.edit_roster");
-  const [editing, setEditing] = useState(false);
 
   const department = departments?.find((d) => d.slug === slug);
   const health = healthRows?.find((row) => row.slug === slug);
@@ -43,11 +41,9 @@ function TeamDetailContent() {
       </Link>
 
       {!teamsV2 && (
-        <div className="border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <p className="font-mono text-xs text-zinc-400">
-            Team pages arrive with the new team structure, which has not been switched on.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="Not available yet">
+          Team pages arrive with the new team structure, which has not been switched on.
+        </EmptyState>
       )}
 
       {teamsV2 && isLoading && <Skeleton className="h-40 w-full" />}
@@ -76,14 +72,11 @@ function TeamDetailContent() {
               )}
             </div>
             {department && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEditing(true)}
-                className="h-10 rounded-none font-mono text-xs"
-              >
-                <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                Edit team
+              <Button asChild variant="outline" className="h-10 rounded-none font-mono text-xs">
+                <Link href={`/admin/departments/${slug}/edit`}>
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  Edit team
+                </Link>
               </Button>
             )}
           </div>
@@ -120,10 +113,6 @@ function TeamDetailContent() {
           </section>
 
           <ContributionQueue slug={team.slug} teamName={team.name} />
-
-          {department && (
-            <DepartmentDialog open={editing} onOpenChange={setEditing} department={department} />
-          )}
         </div>
       )}
     </div>

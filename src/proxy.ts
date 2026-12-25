@@ -5,12 +5,11 @@ const PROTECTED_ROUTES = [
   "/",
   "/community",
   "/activity",
-  "/mentorship",
-  "/resources",
+  "/apps",
   "/settings",
   "/settings/profile",
   "/settings/security",
-  "/settings/apps",
+  "/settings/privacy",
 ];
 const AUTH_ROUTES = ["/login", "/signup"];
 
@@ -67,8 +66,7 @@ export const config = {
     "/",
     "/community/:path*",
     "/activity/:path*",
-    "/mentorship/:path*",
-    "/resources/:path*",
+    "/apps/:path*",
     "/settings/:path*",
     "/login",
     "/signup",

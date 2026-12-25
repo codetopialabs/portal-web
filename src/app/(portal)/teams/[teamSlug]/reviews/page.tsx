@@ -1,13 +1,15 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: assignee API response shapes not fully typed yet
 "use client";
 
-import { ArrowLeft, CheckCircle2, Circle, FileText, Plus, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Plus, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTeam, useTeamReviews } from "@/hooks/useTeams";
 import { getAvatarUrl } from "@/lib/utils";
@@ -109,28 +111,26 @@ function ReviewsListContent() {
               ))}
             </div>
           ) : !filteredReviews || filteredReviews.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center border border-grey-200 bg-grey-50">
-                <FileText className="h-6 w-6 text-text-muted" />
-              </div>
-              <h3 className="font-sans font-bold text-text-primary">
-                {filter === "all" ? "No reviews yet" : `No ${filter} reviews`}
-              </h3>
-              <p className="mt-1 font-mono text-xs text-text-muted">
-                {filter === "all"
-                  ? "Be the first to open a review in this team."
-                  : `No ${filter} reviews exist in this team yet.`}
-              </p>
-              {filter === "all" && (
-                <Link
-                  href={`/teams/${teamSlug}/reviews/new`}
-                  className="mt-6 inline-flex h-9 items-center justify-center border border-grey-200 bg-white px-4 font-mono text-xs font-medium text-text-primary hover:bg-grey-100 hover:text-text-primary transition-colors"
-                >
-                  <Plus className="mr-2 h-3.5 w-3.5" />
-                  Open First Review
-                </Link>
-              )}
-            </div>
+            <EmptyState
+              illustration="empty-box"
+              title={filter === "all" ? "No reviews yet" : `No ${filter} reviews`}
+              compact
+              className="border-0"
+              actions={
+                filter === "all" && (
+                  <Button asChild className="h-10 px-5 font-mono">
+                    <Link href={`/teams/${teamSlug}/reviews/new`}>
+                      <Plus className="h-4 w-4" />
+                      Open first review
+                    </Link>
+                  </Button>
+                )
+              }
+            >
+              {filter === "all"
+                ? "Be the first to open a review in this team."
+                : "Try a different filter."}
+            </EmptyState>
           ) : (
             filteredReviews.map((review) => (
               <Link

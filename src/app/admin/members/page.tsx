@@ -13,7 +13,7 @@ import {
   UserX,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import type { FilterQuery } from "@/components/admin/MemberFilterBuilder";
 import {
@@ -23,31 +23,36 @@ import {
   MemberFilterBuilder,
 } from "@/components/admin/MemberFilterBuilder";
 import { RouteGuard } from "@/components/auth/RouteGuard";
-import { ComposeEmailDialog } from "@/components/emails/ComposeEmailDialog";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SensitiveText } from "@/components/ui/sensitive-text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMembers } from "@/hooks/useAdmin";
 import { usePermission } from "@/hooks/usePermission";
 import { cn, getAvatarUrl } from "@/lib/utils";
+import { useEmailAudience } from "@/store/email-audience.store";
 import type { AdminMember } from "@/types/users.types";
 
-type StatusFilter = "all" | "active" | "suspended" | "flagged" | "unverified" | "dormant";
+type StatusFilter =
+  | "all"
+  | "active"
+  | "new"
+  | "suspended"
+  | "flagged"
+  | "unverified"
+  | "not_set_up"
+  | "dormant";
 
 const STATUS_TABS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "active", label: "Active" },
+  { key: "new", label: "New" },
   { key: "suspended", label: "Suspended" },
   { key: "flagged", label: "Flagged" },
   { key: "unverified", label: "Unverified" },
+  { key: "not_set_up", label: "Not set up" },
   { key: "dormant", label: "Dormant" },
 ];
 
@@ -61,6 +66,14 @@ function isDormant(member: AdminMember): boolean {
   if (!reference) return false;
   return Date.now() - new Date(reference).getTime() > DORMANT_THRESHOLD_MS;
 }
+
+const NEW_MEMBER_MS = 30 * 24 * 60 * 60 * 1000;
+
+// The same groups the Members and Messages overviews count.
+const isNew = (member: AdminMember) =>
+  member.isActive && Date.now() - new Date(member.createdAt).getTime() <= NEW_MEMBER_MS;
+const isNotSetUp = (member: AdminMember) =>
+  member.isActive && member.isEmailVerified && !member.isOnboarded;
 
 function formatDate(value: string | null | undefined, fallback = "—") {
   if (!value) return fallback;
@@ -91,14 +104,14 @@ function StatusPill({ member }: { member: AdminMember }) {
     const underReview = member.activeFlag?.profileUpdatedAfterFlag;
     if (underReview) {
       return (
-        <span className="inline-flex items-center gap-1.5 border border-amber-500 bg-amber-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+        <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
           <Clock className="h-3 w-3" />
           Under review
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 border border-red-600 bg-red-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+      <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-error-700">
         <AlertTriangle className="h-3 w-3" />
         Flagged
       </span>
@@ -114,14 +127,14 @@ function StatusPill({ member }: { member: AdminMember }) {
   }
   if (!member.isEmailVerified) {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-amber-500 bg-amber-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+      <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
         <Clock className="h-3 w-3" />
         Unverified
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 border border-emerald-600 bg-emerald-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+    <span className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-zinc-700">
       <CheckCircle2 className="h-3 w-3" />
       Active
     </span>
@@ -139,14 +152,7 @@ function MembersTableSkeleton() {
   );
 }
 
-const VALID_STATUS_FILTERS: readonly string[] = [
-  "all",
-  "active",
-  "suspended",
-  "flagged",
-  "unverified",
-  "dormant",
-];
+const VALID_STATUS_FILTERS: readonly string[] = STATUS_TABS.map((tab) => tab.key);
 
 function MembersPageContent() {
   const searchParams = useSearchParams();
@@ -182,6 +188,8 @@ function MembersPageContent() {
     else if (statusFilter === "unverified")
       result = result.filter((m) => m.isActive && !m.isEmailVerified);
     else if (statusFilter === "dormant") result = result.filter(isDormant);
+    else if (statusFilter === "new") result = result.filter(isNew);
+    else if (statusFilter === "not_set_up") result = result.filter(isNotSetUp);
     else if (statusFilter === "active")
       result = result.filter((m) => m.isActive && m.isEmailVerified);
     return applyFilterQuery(result, filterQuery);
@@ -200,12 +208,15 @@ function MembersPageContent() {
     if (tab === "suspended") return members.filter((m) => !m.isActive).length;
     if (tab === "unverified") return members.filter((m) => m.isActive && !m.isEmailVerified).length;
     if (tab === "dormant") return members.filter(isDormant).length;
+    if (tab === "new") return members.filter(isNew).length;
+    if (tab === "not_set_up") return members.filter(isNotSetUp).length;
     if (tab === "active") return members.filter((m) => m.isActive && m.isEmailVerified).length;
     return 0;
   };
 
   const canEmail = usePermission("emails.send");
-  const [composeOpen, setComposeOpen] = useState(false);
+  const router = useRouter();
+  const setAudience = useEmailAudience((state) => state.setAudience);
 
   const audienceSummary = [
     `Status: ${STATUS_TABS.find((t) => t.key === statusFilter)?.label ?? statusFilter}`,
@@ -219,16 +230,12 @@ function MembersPageContent() {
     <div className="pb-20">
       {/* Header */}
       <div className="mb-6">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted">
-          Admin Panel
-        </p>
-        <h1 className="font-sans text-3xl font-black uppercase tracking-tight text-text-primary">
-          Members
-        </h1>
+        <p className="font-mono text-xs font-medium text-text-muted">Admin Panel</p>
+        <h1 className="font-sans text-4xl font-bold tracking-tight text-text-primary">Members</h1>
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-5 flex border-b border-grey-200">
+      <div className="mb-5 flex overflow-x-auto border-b border-grey-200">
         {STATUS_TABS.map((tab) => {
           const isActive = statusFilter === tab.key;
           const count = countFor(tab.key);
@@ -241,7 +248,7 @@ function MembersPageContent() {
                 setPage(1);
               }}
               className={cn(
-                "relative flex items-center gap-1.5 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors",
+                "relative flex shrink-0 items-center gap-1.5 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors",
                 isActive
                   ? "text-text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-zinc-900"
                   : "text-text-muted hover:text-text-secondary"
@@ -291,20 +298,19 @@ function MembersPageContent() {
             variant="outline"
             className="h-10 rounded-none font-mono text-xs font-bold"
             disabled={filteredMembers.length === 0}
-            onClick={() => setComposeOpen(true)}
+            onClick={() => {
+              setAudience(
+                filteredMembers.map((member) => member.id),
+                audienceSummary
+              );
+              router.push("/admin/emails/new");
+            }}
           >
             <Mail className="h-3.5 w-3.5" />
             Email members ({filteredMembers.length})
           </Button>
         )}
       </div>
-
-      <ComposeEmailDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        recipients={filteredMembers}
-        audienceSummary={audienceSummary}
-      />
 
       {/* Table */}
       {isLoading && <MembersTableSkeleton />}
@@ -319,12 +325,9 @@ function MembersPageContent() {
       )}
 
       {!isLoading && !isError && filteredMembers.length === 0 && (
-        <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-          <p className="font-sans text-base font-black text-text-primary">No members found</p>
-          <p className="mt-1 font-mono text-xs text-text-tertiary">
-            Try a different search or filter.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="No members found">
+          Try a different search or filter.
+        </EmptyState>
       )}
 
       {!isLoading && !isError && filteredMembers.length > 0 && (
@@ -448,24 +451,17 @@ function MembersPageContent() {
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                   Rows
                 </span>
-                <Select
+                <Combobox
+                  aria-label="Rows per page"
+                  size="sm"
+                  className="w-20"
                   value={String(rowsPerPage)}
                   onValueChange={(value) => {
                     setRowsPerPage(Number(value));
                     setPage(1);
                   }}
-                >
-                  <SelectTrigger className="h-8 w-20 rounded-none border-grey-200 bg-white font-mono text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-none font-mono text-xs">
-                    {[10, 20, 50].map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {size}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={["10", "20", "50"].map((size) => ({ value: size, label: size }))}
+                />
               </div>
               <span className="font-mono text-xs text-text-tertiary">
                 {filteredMembers.length === 0 ? 0 : startIndex + 1}–{endIndex} of{" "}

@@ -15,6 +15,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermission } from "@/hooks/usePermission";
@@ -102,15 +104,17 @@ function AddQuestionForm({
         />
       </div>
       <div className="flex items-center gap-3">
-        <select
+        <Combobox<ReflectionQuestionType>
+          aria-label="Answer type"
+          className="w-44"
           value={type}
-          onChange={(e) => setType(e.target.value as ReflectionQuestionType)}
-          className="h-10 rounded-none border border-zinc-300 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-900"
-        >
-          <option value="long_text">Long text</option>
-          <option value="short_text">Short text</option>
-          <option value="file">File upload</option>
-        </select>
+          onValueChange={setType}
+          options={[
+            { value: "long_text", label: "Long text" },
+            { value: "short_text", label: "Short text" },
+            { value: "file", label: "File upload" },
+          ]}
+        />
         <Button
           type="button"
           onClick={handleCreate}
@@ -261,15 +265,9 @@ function ActiveQuestionSet({ canManage }: { canManage: boolean }) {
       )}
 
       {!questions || questions.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white p-10 text-center">
-          <BookOpen className="mx-auto mb-3 h-6 w-6 text-zinc-300" />
-          <p className="font-sans text-sm font-black uppercase tracking-widest text-zinc-900">
-            No questions yet
-          </p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            Add a new question or reuse one from a past cycle below.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="No questions yet" compact>
+          Add a new question or reuse one from a past cycle below.
+        </EmptyState>
       ) : (
         <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
           {questions.map((q, i) => (
@@ -408,11 +406,9 @@ function QuestionHistory({ canManage }: { canManage: boolean }) {
 
   if (pastCycles.length === 0) {
     return (
-      <div className="border border-dashed border-zinc-200 bg-white p-10 text-center">
-        <p className="font-mono text-xs text-zinc-400">
-          No past cycles yet — question history will appear here once reflections are submitted.
-        </p>
-      </div>
+      <EmptyState illustration="waiting" title="No past cycles yet" compact>
+        Earlier questions show up here once reflections come in.
+      </EmptyState>
     );
   }
 
@@ -455,9 +451,7 @@ function QuestionBankContent() {
             Admin
           </p>
         </div>
-        <h1 className="font-sans text-4xl font-black uppercase tracking-widest text-zinc-900">
-          Question Bank
-        </h1>
+        <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-900">Question Bank</h1>
         <p className="mt-3 font-mono text-sm text-zinc-400">
           Manage the active question set for upcoming cycles. Browse past cycles to reuse questions
           or pull inspiration from previous months.
@@ -468,9 +462,7 @@ function QuestionBankContent() {
       <div className="mb-10">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-sans text-lg font-black uppercase tracking-widest text-zinc-900">
-              Active Set
-            </h2>
+            <h2 className="font-sans text-lg font-bold text-zinc-900">Active Set</h2>
             <p className="font-mono text-[11px] text-zinc-400">
               These questions will be used in the next cycle once confirmed
             </p>
@@ -489,9 +481,7 @@ function QuestionBankContent() {
       {/* Question history */}
       <div>
         <div className="mb-4">
-          <h2 className="font-sans text-lg font-black uppercase tracking-widest text-zinc-900">
-            Past Cycles
-          </h2>
+          <h2 className="font-sans text-lg font-bold text-zinc-900">Past Cycles</h2>
           <p className="font-mono text-[11px] text-zinc-400">
             Questions used in previous reflection cycles — click a cycle to expand and reuse
             individual questions

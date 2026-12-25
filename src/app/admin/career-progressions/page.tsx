@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -281,10 +282,10 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {item.status === "approved" && (
               <Button
                 type="button"
-                variant="outline"
+                variant="danger"
                 disabled={review.isPending || (activeAction === "revoke" && !note.trim())}
                 onClick={() => handleActionClick("revoke")}
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+                className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
               >
                 {review.isPending && activeAction === "revoke" ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -302,7 +303,7 @@ function ReviewCard({ item }: { item: CareerProgression }) {
                 variant="outline"
                 disabled={review.isPending}
                 onClick={() => handleActionClick("reject")}
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-600 hover:border-amber-300 hover:text-amber-700 disabled:opacity-40"
+                className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
               >
                 {review.isPending && activeAction === "reject" ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -319,7 +320,7 @@ function ReviewCard({ item }: { item: CareerProgression }) {
                 type="button"
                 disabled={review.isPending}
                 onClick={() => submit("approve")}
-                className="h-7 rounded-none bg-zinc-950 font-mono text-xs font-medium text-white hover:bg-zinc-800"
+                className="h-7 rounded-none font-mono text-xs font-medium"
               >
                 {review.isPending && !activeAction ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -340,7 +341,13 @@ function AdminCareerProgressionsContent() {
   const [status, setStatus] = useState<CareerProgressionStatus | "">("pending");
   const [search, setSearch] = useState("");
   const params = useMemo(() => ({ status, search: search.trim() || undefined }), [status, search]);
-  const { data: progressions = [], isLoading } = useCareerProgressionsForReview(params);
+  const {
+    data: progressions = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useCareerProgressionsForReview(params);
 
   return (
     <div className="mx-auto w-full max-w-5xl pb-10">
@@ -407,16 +414,12 @@ function AdminCareerProgressionsContent() {
             <Skeleton key={i} className="h-36 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && progressions.length === 0 ? (
+        <LoadError what="The career progressions" onRetry={refetch} isRetrying={isFetching} />
       ) : progressions.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200">
-            <BriefcaseBusiness className="h-5 w-5 text-zinc-300" />
-          </div>
-          <p className="font-sans text-sm font-bold text-zinc-900">Nothing to review</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            No career progressions match this filter.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="Nothing to review">
+          No career progressions match this filter.
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {progressions.map((item) => (

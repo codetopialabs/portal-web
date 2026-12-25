@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { MarkerCanvas, MarkerStylePanel } from "@/components/certificateTemplates/MarkerEditor";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -212,7 +213,7 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
             <ArrowLeft className="h-3 w-3" />
             Certificate Templates
           </Link>
-          <h1 className="mt-3 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
+          <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-zinc-950">
             {template ? "Edit template" : "New template"}
           </h1>
           {template && (
@@ -226,9 +227,9 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
           {template && canDelete && (
             <Button
               type="button"
-              variant="outline"
+              variant="danger"
               size="sm"
-              className="h-9 rounded-none font-mono text-xs font-bold text-red-600 border-red-200 hover:bg-red-50 hover:border-red-400"
+              className="h-9 rounded-none font-mono text-xs font-bold"
               onClick={() => setConfirmDelete(true)}
               disabled={deleteTemplate.isPending}
             >
@@ -258,9 +259,10 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
             </p>
             <div className="mt-3 flex gap-2">
               <Button
+                variant="destructive"
                 type="button"
                 size="sm"
-                className="h-8 rounded-none font-mono text-xs font-bold bg-red-600 hover:bg-red-700"
+                className="h-8 rounded-none font-mono text-xs font-bold"
                 onClick={handleDelete}
                 disabled={deleteTemplate.isPending}
               >
@@ -305,15 +307,17 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                   Status
                 </Label>
-                <select
+                <Combobox<CertificateTemplateStatus>
+                  size="sm"
+                  aria-label="Status"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as CertificateTemplateStatus)}
-                  className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-                >
-                  <option value="draft">Draft — not yet usable</option>
-                  <option value="active">Active — usable when issuing</option>
-                  <option value="archived">Archived — retired</option>
-                </select>
+                  onValueChange={setStatus}
+                  options={[
+                    { value: "draft", label: "Draft", description: "Not yet usable" },
+                    { value: "active", label: "Active", description: "Usable when issuing" },
+                    { value: "archived", label: "Archived", description: "Retired" },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">

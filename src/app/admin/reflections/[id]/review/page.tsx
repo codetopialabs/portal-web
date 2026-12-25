@@ -18,6 +18,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMember } from "@/hooks/useAdmin";
 import { usePermission } from "@/hooks/usePermission";
@@ -234,15 +235,17 @@ function ReviewPageContent({ id }: { id: string }) {
 
   if (!reflection) {
     return (
-      <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-        <p className="font-sans text-base font-black text-text-primary">Reflection not found</p>
-        <p className="mt-2 font-mono text-xs text-text-tertiary">
-          It may have been deleted or the ID is incorrect.
-        </p>
-        <Button asChild variant="outline" className="mt-6 rounded-none font-mono text-xs">
-          <Link href="/admin/reflections">← Back to reflections</Link>
-        </Button>
-      </div>
+      <EmptyState
+        illustration="wrong-way"
+        title="Reflection not found"
+        actions={
+          <Button asChild className="h-11 px-6 font-mono">
+            <Link href="/admin/reflections">Back to reflections</Link>
+          </Button>
+        }
+      >
+        It may have been deleted, or the link is wrong.
+      </EmptyState>
     );
   }
 
@@ -494,7 +497,7 @@ function ReviewPageContent({ id }: { id: string }) {
                     variant="outline"
                     onClick={() => act("request_changes")}
                     disabled={isPending || annotatedCount === 0}
-                    className="h-11 w-full rounded-none border-error-200 font-mono text-xs font-bold text-error-700 hover:bg-error-50 gap-2 disabled:opacity-40"
+                    className="h-11 w-full rounded-none font-mono text-xs font-bold gap-2 disabled:opacity-40"
                   >
                     <MessageSquareWarning className="h-4 w-4" />
                     Request changes

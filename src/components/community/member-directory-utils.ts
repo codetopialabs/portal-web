@@ -1,86 +1,66 @@
 import { formatRoleLabel } from "@/components/profile/utils";
+import { DISCIPLINES } from "@/lib/profile-options";
 import type { CommunityMember } from "@/services/user.service";
 
-export type MemberFilter = string | "all";
-
+/** What each filter is set to, or "" when it is not in use. */
 export interface MemberFilters {
-  role: MemberFilter;
+  field: string;
+  role: string;
   skill: string;
-  experience: string;
+  level: string;
+  team: string;
 }
 
-export const EMPTY_FILTERS: MemberFilters = {
-  role: "all",
-  skill: "all",
-  experience: "all",
-};
+export const FILTER_NAMES = ["field", "role", "skill", "level", "team"] as const;
 
-export function formatJoinedAt(joinedAt: string) {
-  const date = new Date(joinedAt);
+export type MemberOrder = "name" | "newest";
 
-  if (Number.isNaN(date.getTime())) {
-    return "recently";
-  }
-
-  return new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(date);
+export function rolesOf(member: CommunityMember): string[] {
+  const roles = [member.primaryRole, ...(member.communityRoles ?? [])]
+    .filter((role) => role?.trim())
+    .map(formatRoleLabel);
+  return roles.length > 0 ? [...new Set(roles)] : ["Member"];
 }
 
-export function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+export const fieldLabel = (field: string) =>
+  DISCIPLINES.find((one) => one.value === field)?.label ?? formatRoleLabel(field);
+
+/** Every value in use, as options to pick from, in alphabetical order. */
+export function optionsFor(values: string[], label = (value: string) => value) {
+  return [...new Set(values.filter(Boolean))]
+    .map((value) => ({ value, label: label(value) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }
 
-export function getMemberFilterOptions(members: CommunityMember[]) {
-  return {
-    roles: getUniqueValues(
-      members.flatMap((member) => {
-        const roles = [...(member.communityRoles || [])].filter((r) => r.trim() !== "");
-        if (member.primaryRole) roles.push(member.primaryRole);
-        if (roles.length === 0) roles.push("Member");
-        return roles.map(formatRoleLabel);
-      })
-    ),
-    skills: getUniqueValues(members.flatMap((member) => member.skills)),
-    experienceLevels: getUniqueValues(members.map((member) => member.experienceLevel)),
-  };
+export function newestFirst(members: CommunityMember[]): CommunityMember[] {
+  return [...members].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt));
 }
 
-export function filterMembers(members: CommunityMember[], search: string, filters: MemberFilters) {
-  const normalizedSearch = search.trim().toLowerCase();
-
+export function findMembers(
+  members: CommunityMember[],
+  search: string,
+  { field, role, skill, level, team }: MemberFilters
+): CommunityMember[] {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return members.filter((member) => {
-    const allRoles = [...(member.communityRoles || [])].filter((r) => r.trim() !== "");
-    if (member.primaryRole) allRoles.push(member.primaryRole);
-    if (allRoles.length === 0) allRoles.push("Member");
-    const formattedRoles = allRoles.map(formatRoleLabel);
-
-    const matchesRole = filters.role === "all" || formattedRoles.includes(filters.role);
-    const matchesSkill = filters.skill === "all" || member.skills.includes(filters.skill);
-    const matchesExperience =
-      filters.experience === "all" || member.experienceLevel === filters.experience;
-
-    if (!matchesRole || !matchesSkill || !matchesExperience) {
-      return false;
-    }
-
-    if (!normalizedSearch) {
-      return true;
-    }
-
-    return [
+    const roles = rolesOf(member);
+    if (field && member.discipline !== field) return false;
+    if (role && !roles.includes(role)) return false;
+    if (skill && !member.skills.includes(skill)) return false;
+    if (level && member.experienceLevel !== level) return false;
+    if (team && !member.teams?.some((one) => one.slug === team)) return false;
+    const text = [
       member.fullName,
       member.username,
-      ...formattedRoles,
+      member.currentRole,
       member.location,
+      member.discipline && fieldLabel(member.discipline),
+      ...roles,
+      ...(member.teams ?? []).map((one) => one.name),
       ...member.skills,
-    ].some((value) => value?.toLowerCase().includes(normalizedSearch));
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => text.includes(word));
   });
-}
-
-function getUniqueValues(values: string[]) {
-  return Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 }

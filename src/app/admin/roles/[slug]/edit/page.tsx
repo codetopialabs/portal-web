@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ChevronLeft, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -10,10 +10,11 @@ import {
   type DiscordRoleValues,
   discordRoleErrors,
 } from "@/components/admin/DiscordRoleFields";
-import { PermissionSelectSheet } from "@/components/admin/PermissionSelectSheet";
+import { PermissionPicker } from "@/components/admin/PermissionPicker";
 import { ScopeChips } from "@/components/admin/ScopeChips";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -89,7 +90,6 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
     role.requiresContribution ?? false
   );
   const [permissions, setPermissions] = useState<string[]>(role.permissions ?? []);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [discord, setDiscord] = useState<DiscordRoleValues>({
     discordRoleId: role.discordRoleId ?? "",
     color: role.color ?? "",
@@ -283,28 +283,28 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
                   is flagged for manual review rather than rejected outright, since someone may have
                   since left/been demoted from a team they were legitimately part of.
                 </p>
-                <select
+                <Combobox<"none" | "optional" | "required">
+                  aria-label="Team"
+                  className="mt-2"
                   value={teamRequirement}
-                  onChange={(e) =>
-                    setTeamRequirement(e.target.value as "none" | "optional" | "required")
-                  }
-                  className="mt-2 h-9 w-full rounded-none border border-grey-300 bg-white px-2 font-mono text-xs text-text-primary outline-none focus:border-grey-900"
-                >
-                  <option value="none">No team</option>
-                  <option value="optional">Optional team</option>
-                  <option value="required">Required team</option>
-                </select>
+                  onValueChange={setTeamRequirement}
+                  options={[
+                    { value: "none", label: "No team" },
+                    { value: "optional", label: "Optional team" },
+                    { value: "required", label: "Required team" },
+                  ]}
+                />
                 {teamRequirement !== "none" && (
-                  <select
+                  <Combobox<"any" | "lead_or_owner">
+                    aria-label="Place in the team"
+                    className="mt-2"
                     value={teamRoleRequirement}
-                    onChange={(e) =>
-                      setTeamRoleRequirement(e.target.value as "any" | "lead_or_owner")
-                    }
-                    className="mt-2 h-9 w-full rounded-none border border-grey-300 bg-white px-2 font-mono text-xs text-text-primary outline-none focus:border-grey-900"
-                  >
-                    <option value="any">Any membership (member, lead, or owner)</option>
-                    <option value="lead_or_owner">Lead or Owner only</option>
-                  </select>
+                    onValueChange={setTeamRoleRequirement}
+                    options={[
+                      { value: "any", label: "Any membership (member, lead, or owner)" },
+                      { value: "lead_or_owner", label: "Lead or Owner only" },
+                    ]}
+                  />
                 )}
               </div>
 
@@ -355,15 +355,7 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
           ) : (
             <ScopeChips scopes={compressed} max={40} />
           )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPickerOpen(true)}
-            className="h-10 rounded-none font-mono text-xs font-bold"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Edit permissions
-          </Button>
+          <PermissionPicker selected={permissions} onChange={setPermissions} />
         </div>
       </section>
 
@@ -389,15 +381,6 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
           Discard
         </Link>
       </div>
-
-      <PermissionSelectSheet
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        selected={permissions}
-        onChange={setPermissions}
-        title="Role permissions"
-        description="Choose the scopes this role grants. Destructive permissions must be selected explicitly."
-      />
     </form>
   );
 }

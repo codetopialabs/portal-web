@@ -24,6 +24,7 @@ import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -641,18 +642,18 @@ function ReviewDetailContent() {
                             value={newLabelName}
                             onChange={(e) => setNewLabelName(e.target.value)}
                             placeholder="New label name"
-                            className="w-full text-xs font-mono p-1 border"
+                            className="h-8 w-full border border-grey-300 px-2 font-mono text-xs outline-none focus:border-zinc-950"
                           />
                           <div className="flex gap-2">
-                            <input
-                              type="color"
+                            <ColorPicker
+                              aria-label="Label colour"
+                              className="h-8 w-8"
                               value={newLabelColor}
-                              onChange={(e) => setNewLabelColor(e.target.value)}
-                              className="h-6 w-6 p-0 border-0"
+                              onChange={setNewLabelColor}
                             />
                             <Button
                               size="sm"
-                              className="h-6 w-full text-[10px]"
+                              className="h-8 flex-1 rounded-none text-xs"
                               onClick={() => {
                                 if (newLabelName) {
                                   createLabel({ name: newLabelName, color: newLabelColor });
@@ -709,8 +710,7 @@ function ReviewDetailContent() {
                     <Button
                       onClick={() => approveReview()}
                       disabled={approvePending}
-                      variant="outline"
-                      className="w-full justify-start border-0 bg-zinc-900 font-mono text-xs font-medium text-white hover:bg-zinc-800"
+                      className="w-full justify-start border-0 font-mono text-xs font-medium"
                     >
                       <ShieldCheck className="mr-2 h-3.5 w-3.5" /> Approve
                     </Button>

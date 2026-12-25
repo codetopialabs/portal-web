@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, Bell } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useNotifications } from "@/hooks/useNotifications";
 
 type Tab = "all" | "alert" | "warning" | "info";
@@ -62,14 +63,12 @@ export default function NotificationsPage() {
         </div>
 
         {banners.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-zinc-300 bg-zinc-50/50">
-            <div className="w-12 h-12 border border-zinc-200 bg-white flex items-center justify-center mb-4">
-              <Bell className="w-5 h-5 text-zinc-300" />
-            </div>
-            <p className="font-mono text-sm text-zinc-500">
-              {activeTab === "all" ? "You're all caught up!" : `No ${activeTab} notifications.`}
-            </p>
-          </div>
+          <EmptyState
+            illustration="waiting"
+            title={activeTab === "all" ? "You're all caught up" : `No ${activeTab} notifications`}
+          >
+            Anything that needs you will show up here.
+          </EmptyState>
         ) : (
           <div className="relative pl-4 sm:pl-8">
             {/* Vertical timeline dashed line */}
@@ -86,7 +85,7 @@ export default function NotificationsPage() {
                   buttonStyles = "bg-red-600 text-white hover:bg-red-700";
                 } else if (banner.variant === "warning") {
                   iconColorClasses = "bg-amber-50 border-amber-500 text-amber-600";
-                  buttonStyles = "bg-amber-500 text-white hover:bg-amber-600";
+                  buttonStyles = "bg-black text-white hover:bg-zinc-800";
                 } else {
                   iconColorClasses = "bg-zinc-50 border-zinc-400 text-zinc-600";
                   buttonStyles = "bg-zinc-800 text-white hover:bg-zinc-900";

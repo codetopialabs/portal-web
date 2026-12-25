@@ -1,14 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { toast } from "sonner";
-import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { HealthPill } from "@/components/community-teams/pills";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoles } from "@/hooks/useAdmin";
 import { useTeamHealth } from "@/hooks/useCommunityTeams";
@@ -20,12 +19,10 @@ import type { Department } from "@/services/departments.service";
 function DepartmentRow({
   department,
   health,
-  onEdit,
 }: {
   department: Department;
   /** Teams v2 health for this team, when the flag is on and it has loaded. */
   health?: TeamHealth;
-  onEdit: () => void;
 }) {
   const { mutate: deleteDepartment, isPending } = useDeleteDepartment();
   const teamsV2 = useFeature("teamsV2");
@@ -110,15 +107,11 @@ function DepartmentRow({
             </Link>
           </Button>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onEdit}
-          className="h-8 rounded-none font-mono text-xs"
-        >
-          <Pencil className="mr-1.5 h-3 w-3" />
-          Edit
+        <Button asChild variant="ghost" size="sm" className="h-8 rounded-none font-mono text-xs">
+          <Link href={`/admin/departments/${department.slug}/edit`}>
+            <Pencil className="mr-1.5 h-3 w-3" />
+            Edit
+          </Link>
         </Button>
         <ConfirmModal
           title={`Delete ${department.name}?`}
@@ -138,11 +131,11 @@ function DepartmentRow({
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="danger"
             size="sm"
             disabled={hasTeams}
             title={hasTeams ? "Move its teams first" : undefined}
-            className="h-8 rounded-none font-mono text-xs text-error-600 hover:text-error-700"
+            className="h-8 rounded-none font-mono text-xs"
           >
             <Trash2 className="mr-1.5 h-3 w-3" />
             Delete
@@ -154,22 +147,10 @@ function DepartmentRow({
 }
 
 function DepartmentsContent() {
-  const { data: departments, isLoading } = useDepartments();
+  const { data: departments, isLoading, isError, isFetching, refetch } = useDepartments();
   const teamsV2 = useFeature("teamsV2");
   const { data: healthRows } = useTeamHealth();
   const healthBySlug = new Map((healthRows ?? []).map((row) => [row.slug, row.health]));
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Department | undefined>(undefined);
-
-  function openCreate() {
-    setEditing(undefined);
-    setDialogOpen(true);
-  }
-
-  function openEdit(department: Department) {
-    setEditing(department);
-    setDialogOpen(true);
-  }
 
   return (
     <div className="pb-20">
@@ -189,12 +170,13 @@ function DepartmentsContent() {
             charter and the Leads Council, and is added in Django admin. */}
         {!teamsV2 && (
           <Button
-            type="button"
-            onClick={openCreate}
+            asChild
             className="h-10 rounded-none bg-grey-900 font-mono text-xs font-bold hover:bg-grey-800"
           >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            New department
+            <Link href="/admin/departments/new">
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              New department
+            </Link>
           </Button>
         )}
       </div>
@@ -206,15 +188,18 @@ function DepartmentsContent() {
             <Skeleton key={i} className="h-20 w-full" />
           ))}
         </div>
+      ) : isError && !departments ? (
+        <LoadError
+          what={teamsV2 ? "The teams" : "The departments"}
+          onRetry={refetch}
+          isRetrying={isFetching}
+        />
       ) : !departments || departments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-zinc-200 bg-zinc-50 py-16 text-center">
-          <Layers className="h-6 w-6 text-zinc-300" />
-          <p className="font-mono text-xs text-zinc-400">
-            {teamsV2
-              ? "No teams yet. Run the Teams v2 migrations to seed the five teams."
-              : "No departments yet. Create one, then assign teams to it from each team's admin page."}
-          </p>
-        </div>
+        <EmptyState illustration="growing" title={teamsV2 ? "No teams yet" : "No departments yet"}>
+          {teamsV2
+            ? "The five teams have not been set up yet."
+            : "Create one, then assign teams to it from each team's admin page."}
+        </EmptyState>
       ) : (
         <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
           {departments.map((department) => (
@@ -222,13 +207,10 @@ function DepartmentsContent() {
               key={department.id}
               department={department}
               health={healthBySlug.get(department.slug)}
-              onEdit={() => openEdit(department)}
             />
           ))}
         </div>
       )}
-
-      <DepartmentDialog open={dialogOpen} onOpenChange={setDialogOpen} department={editing} />
     </div>
   );
 }

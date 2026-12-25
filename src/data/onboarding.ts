@@ -3,7 +3,6 @@ export const ONBOARDING_STEPS = [
   { label: "Welcome", description: "Who we are" },
   { label: "Core Values", description: "What we stand for" },
   { label: "Code of Conduct", description: "How we behave & enforce" },
-  { label: "Intro Video", description: "Meet Codetopia Community" },
   { label: "Join Us", description: "Discord & WhatsApp" },
   { label: "Your Background", description: "Discipline & experience" },
   { label: "Your Goals", description: "What you're here for" },
@@ -13,7 +12,7 @@ export const ONBOARDING_STEPS = [
 
 // Teams v2 adds a "Your Team" step between Goals and Profile.
 export const TEAM_STEP = { label: "Your Team", description: "Where you'd like to help" } as const;
-export const TEAM_STEP_INDEX = 8;
+export const TEAM_STEP_INDEX = 7;
 
 export function getOnboardingSteps(teamsV2: boolean) {
   if (!teamsV2) return [...ONBOARDING_STEPS];

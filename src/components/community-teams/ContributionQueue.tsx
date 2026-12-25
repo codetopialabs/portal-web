@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ContributionCard } from "@/components/community-teams/ContributionCard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReviewContribution, useTeamContributions } from "@/hooks/useCommunityTeams";
@@ -47,7 +48,7 @@ function ReviewActions({ slug, id }: { slug: string; id: string }) {
           type="button"
           onClick={() => decide("approve")}
           disabled={review.isPending}
-          className="h-9 flex-1 rounded-none bg-grey-900 font-mono text-xs hover:bg-grey-800"
+          className="h-9 flex-1 rounded-none font-mono text-xs"
         >
           <Check className="mr-1.5 h-3.5 w-3.5" />
           Approve
@@ -107,11 +108,13 @@ export function ContributionQueue({ slug, teamName }: { slug: string; teamName: 
       {isLoading && <Skeleton className="h-24 w-full rounded-none" />}
 
       {rows && rows.length === 0 && (
-        <div className="border border-dashed border-grey-300 bg-white p-8 text-center">
-          <p className="font-mono text-xs text-text-tertiary">
-            {tab === "submitted" ? "Nothing waiting for review." : `Nothing ${tab} yet.`}
-          </p>
-        </div>
+        <EmptyState
+          illustration="waiting"
+          title={tab === "submitted" ? "Nothing waiting for review" : `Nothing ${tab} yet`}
+          compact
+        >
+          Work your team sends in shows up here.
+        </EmptyState>
       )}
 
       {rows && rows.length > 0 && (

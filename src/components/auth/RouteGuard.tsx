@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PortalLoading } from "@/components/dashboard/PortalLoading";
+import { SessionLoadError } from "@/components/dashboard/SessionLoadError";
 import { getRoutePermission, resolvePermission } from "@/lib/permissions";
 import { useAuthStore } from "@/store/auth.store";
 import { useUserStore } from "@/store/user.store";
@@ -32,6 +33,7 @@ export function RouteGuard({ children, permission }: RouteGuardProps) {
   const clearSession = useAuthStore((s) => s.clearSession);
   const profile = useUserStore((s) => s.profile);
   const isUserLoading = useUserStore((s) => s.isLoading);
+  const fetchMe = useUserStore((s) => s.fetchMe);
   const userError = useUserStore((s) => s.error);
   const requiredPermission = permission ?? getRoutePermission(pathname) ?? "authenticated";
 
@@ -47,16 +49,14 @@ export function RouteGuard({ children, permission }: RouteGuardProps) {
     }
   }, [isAuthLoading, session, router]);
 
-  useEffect(() => {
-    if (!isUserLoading && session && !profile && userError) {
-      clearSession();
-      const expired = sessionStorage.getItem("sessionExpired");
-      if (expired) sessionStorage.removeItem("sessionExpired");
-      router.replace(expired ? "/login?reason=session_expired" : "/login");
-    }
-  }, [isUserLoading, session, profile, userError, clearSession, router]);
-
   const isLoading = isAuthLoading || isUserLoading;
+
+  // A refused session is cleared by the axios interceptor. Anything else that
+  // keeps the profile from loading is on our side, and no reason to sign out.
+  if (!isLoading && session && !profile && userError) {
+    return <SessionLoadError onReset={clearSession} onRetry={fetchMe} />;
+  }
+
   if (isLoading || !session || !profile) {
     return <PortalLoading />;
   }

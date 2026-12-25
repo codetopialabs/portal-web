@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMember } from "@/hooks/useAdmin";
 import { useReflectionsByMember } from "@/hooks/useReflections";
@@ -125,12 +126,9 @@ function MemberHistoryContent({ username }: { username: string }) {
           ))}
         </div>
       ) : sorted.length === 0 ? (
-        <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-          <p className="font-sans text-base font-black text-text-primary">No reflections yet</p>
-          <p className="mt-2 font-mono text-xs text-text-tertiary">
-            @{username} hasn't submitted any reflections.
-          </p>
-        </div>
+        <EmptyState illustration="waiting" title="No reflections yet">
+          @{username} hasn't sent in any reflections.
+        </EmptyState>
       ) : (
         <div className="overflow-hidden border border-grey-200 bg-white">
           <div className="hidden grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-4 border-b border-grey-200 bg-grey-50 px-5 py-3 lg:grid">

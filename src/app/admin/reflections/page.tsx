@@ -7,13 +7,13 @@ import {
   ClipboardCheck,
   Search,
   Settings2,
-  UserCheck,
   UserX,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -346,12 +346,9 @@ function SubmittedTab({
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-          <p className="font-sans text-base font-black text-text-primary">Nothing here</p>
-          <p className="mt-2 font-mono text-xs text-text-tertiary">
-            No reflections match this filter.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="Nothing here">
+          No reflections match this filter.
+        </EmptyState>
       ) : (
         <div className="overflow-hidden border border-grey-200 bg-white">
           {/* Header row */}
@@ -501,13 +498,22 @@ function NotSubmittedTab({
           ))}
         </div>
       ) : notSubmitted.length === 0 ? (
-        <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-          <UserCheck className="mx-auto mb-3 h-8 w-8 text-success-500" />
-          <p className="font-sans text-base font-black text-text-primary">Everyone has submitted</p>
-          <p className="mt-2 font-mono text-xs text-text-tertiary">
-            All active members submitted for this period.
-          </p>
-        </div>
+        <EmptyState
+          illustration="growing"
+          title={
+            allMembers.length === 0
+              ? "No members to show"
+              : search
+                ? "No match"
+                : "Everyone has submitted"
+          }
+        >
+          {allMembers.length === 0
+            ? "The member list is empty."
+            : search
+              ? "Nobody by that name is missing a reflection."
+              : "All active members sent in their reflection for this period."}
+        </EmptyState>
       ) : (
         <div className="overflow-hidden border border-grey-200 bg-white">
           <div className="hidden grid-cols-[2fr_1.5fr_auto] gap-4 border-b border-grey-200 bg-grey-50 px-5 py-3 lg:grid">

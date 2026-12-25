@@ -871,7 +871,6 @@ export function PublicProfileContent({ initialProfile }: { initialProfile: Commu
                       <ContributionGraph
                         username={profile.username}
                         joinedAt={profile.joinedAt}
-                        isPublicView
                         appearance={theme}
                       />
                     )}

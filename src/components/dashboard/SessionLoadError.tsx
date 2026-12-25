@@ -1,39 +1,29 @@
-interface SessionLoadErrorProps {
-  message: string;
+import { FullPageMessage } from "@/components/layout/FullPageMessage";
+import { Button } from "@/components/ui/button";
+
+export function SessionLoadError({
+  onReset,
+  onRetry,
+}: {
   onReset: () => void;
-  onRetry?: () => void;
-}
-
-export function SessionLoadError({ message, onReset, onRetry }: SessionLoadErrorProps) {
+  onRetry: () => void;
+}) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white px-6 text-center">
-      <div className="max-w-sm border border-zinc-200 bg-white p-6">
-        <p className="font-sans text-xl font-bold text-zinc-900">Session could not load</p>
-        <p className="mt-2 font-mono text-xs leading-6 text-zinc-500">{message}</p>
-
-        <div className="mt-5 flex flex-col gap-2">
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="inline-flex h-10 w-full items-center justify-center bg-zinc-900 px-5 font-mono text-sm font-medium text-white transition-colors hover:bg-zinc-800"
-            >
-              Retry Connection
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onReset}
-            className={`inline-flex h-10 w-full items-center justify-center px-5 font-mono text-sm font-medium transition-colors ${
-              onRetry
-                ? "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-                : "bg-zinc-900 text-white hover:bg-zinc-800"
-            }`}
-          >
-            Return to sign in
-          </button>
-        </div>
-      </div>
-    </div>
+    <FullPageMessage
+      illustration="oops"
+      title="Your account didn't load"
+      actions={
+        <>
+          <Button type="button" onClick={() => onRetry()} className="h-11 px-6 font-mono">
+            Try again
+          </Button>
+          <Button type="button" variant="outline" onClick={onReset} className="h-11 px-6 font-mono">
+            Sign in again
+          </Button>
+        </>
+      }
+    >
+      Something went wrong on our side. You're still signed in, so give it a moment and try again.
+    </FullPageMessage>
   );
 }

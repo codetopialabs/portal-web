@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,12 +18,14 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { getDashboardMenuGroups } from "@/data/navigation";
+import { appHome, findActiveHref, findCurrentApp } from "@/data/apps";
+import { getMemberMenu } from "@/data/navigation";
+import { useApps } from "@/hooks/useApps";
 import { useMyLedTeams } from "@/hooks/useCommunityTeams";
 import { useFeature } from "@/hooks/useFeatures";
-import { usePermission } from "@/hooks/usePermission";
 import { useMyInvites } from "@/hooks/useTeams";
 import { cn } from "@/lib/utils";
+import type { NavGroup } from "@/types/navigation";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
@@ -42,24 +44,29 @@ export function DashboardSidebar() {
   }
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
-  const canAccessAdmin = usePermission("admin.panel.access");
-
   const teamsV2 = useFeature("teamsV2");
   const { teams: ledTeams } = useMyLedTeams();
-  const canViewTeamHealth = usePermission("community_teams.health");
-  const menuGroups = getDashboardMenuGroups(canAccessAdmin, {
-    teamsV2,
-    isTeamLead: ledTeams.length > 0,
-    canViewTeamHealth,
-  });
+  const apps = useApps();
+  const currentApp = pathname === "/apps" ? null : findCurrentApp(pathname, apps);
+  const menuGroups: NavGroup[] = currentApp
+    ? [
+        ...currentApp.groups,
+        {
+          label: "Switch app",
+          items: apps
+            .filter((app) => app !== currentApp)
+            .map((app) => ({
+              icon: app.icon,
+              label: app.name,
+              href: appHome(app),
+              activePrefix: appHome(app),
+            })),
+        },
+      ].filter((group) => group.items.length > 0)
+    : getMemberMenu({ teamsV2, isTeamLead: ledTeams.length > 0, hasApps: apps.length > 0 });
+  const activeHref = findActiveHref(pathname, menuGroups);
   const { data: myInvites } = useMyInvites();
   const pendingInviteCount = myInvites?.filter((i) => i.status === "pending").length ?? 0;
-
-  function isActive(activePrefix: string, href: string) {
-    if (activePrefix === "/") return pathname === "/";
-    if (href === "/admin" && pathname !== "/admin") return false;
-    return pathname.startsWith(activePrefix);
-  }
 
   function itemClass(active: boolean) {
     return cn(
@@ -96,6 +103,21 @@ export function DashboardSidebar() {
 
       {/* Nav */}
       <SidebarContent className="px-3 py-6 no-scrollbar bg-black">
+        {currentApp && (
+          <div className="mb-8">
+            <Link
+              href="/apps"
+              title="All apps"
+              className="flex items-center gap-2 px-2 font-mono text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              {!isCollapsed && "All apps"}
+            </Link>
+            {!isCollapsed && (
+              <p className="mt-3 px-2 font-sans text-xl font-bold text-white">{currentApp.name}</p>
+            )}
+          </div>
+        )}
         {menuGroups.map((group) => {
           const isGroupCollapsed = collapsedGroups.has(group.label);
           return (
@@ -119,33 +141,18 @@ export function DashboardSidebar() {
                 <SidebarGroupContent>
                   <SidebarMenu className="gap-0">
                     {group.items.map((item) => {
-                      const active = isActive(item.activePrefix, item.href);
+                      const active = item.href === activeHref;
                       return (
                         <SidebarMenuItem key={item.label}>
                           <SidebarMenuButton
                             asChild
-                            tooltip={item.comingSoon ? `${item.label} (Coming Soon)` : item.label}
+                            tooltip={item.label}
                             isActive={active}
-                            className={
-                              item.comingSoon
-                                ? "h-9 rounded-none text-zinc-600 hover:text-zinc-400 hover:bg-transparent"
-                                : itemClass(active)
-                            }
+                            className={itemClass(active)}
                           >
                             <Link href={item.href} className="flex items-center gap-3 px-3">
-                              <item.icon
-                                className={
-                                  item.comingSoon
-                                    ? "w-4 h-4 shrink-0 text-zinc-700"
-                                    : iconClass(active)
-                                }
-                              />
+                              <item.icon className={iconClass(active)} />
                               <span className="font-mono text-sm font-medium">{item.label}</span>
-                              {item.comingSoon && (
-                                <span className="ml-auto font-mono text-[8px] uppercase tracking-wider text-zinc-600 border border-zinc-800 px-1 py-0.5">
-                                  Soon
-                                </span>
-                              )}
                               {item.href === "/teams" && pendingInviteCount > 0 && (
                                 <span className="ml-auto flex h-4 min-w-4 items-center justify-center bg-white text-black font-mono text-[9px] font-bold px-1">
                                   {pendingInviteCount > 9 ? "9+" : pendingInviteCount}

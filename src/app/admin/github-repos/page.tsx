@@ -73,10 +73,10 @@ function TokenCard({ canManage }: { canManage: boolean }) {
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="danger"
                   disabled={isClearing}
                   onClick={handleClear}
-                  className="h-9 rounded-none font-mono text-xs font-bold text-error-600 hover:bg-error-50"
+                  className="h-9 rounded-none font-mono text-xs font-bold"
                 >
                   <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                   Remove

@@ -5,6 +5,7 @@ import type {
   BadgeAward,
   BadgeAwardHolder,
   BadgeCriteriaCatalog,
+  BadgeHolder,
   BadgeInput,
   BadgePreviewResult,
   MemberLookupResult,
@@ -78,16 +79,23 @@ export const BadgesService = {
     const res = await axiosInstance.get<ApiResponse<BadgeAward[]>>(`${BASE}/me/`);
     return res.data.data;
   },
+  /** Other members who have it. */
+  async holders(slug: string): Promise<BadgeHolder[]> {
+    const res = await axiosInstance.get<ApiResponse<BadgeHolder[]>>(`${BASE}/${slug}/holders/`);
+    return res.data.data;
+  },
   async member(username: string): Promise<BadgeAward[]> {
     const res = await axiosInstance.get<ApiResponse<BadgeAward[]>>(`${BASE}/members/${username}/`);
     return res.data.data;
   },
   async pending(): Promise<BadgeAward[]> {
-    const res = await axiosInstance.get<ApiResponse<BadgeAward[]>>(`${BASE}/me/pending/`);
+    const res = await axiosInstance.get<ApiResponse<BadgeAward[]>>(`${BASE}/me/pending/`, {
+      silentError: true,
+    });
     return res.data.data;
   },
   async markSeen(awardIds: string[]): Promise<void> {
-    await axiosInstance.post(`${BASE}/me/pending/`, { awardIds });
+    await axiosInstance.post(`${BASE}/me/pending/`, { awardIds }, { silentError: true });
   },
   async feature(awardIds: string[]): Promise<BadgeAward[]> {
     const res = await axiosInstance.put<ApiResponse<BadgeAward[]>>(`${BASE}/me/featured/`, {

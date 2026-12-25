@@ -4,20 +4,13 @@ import { Layers, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useDepartments } from "@/hooks/useDepartments";
 import { useAdminUpdateTeam } from "@/hooks/useTeams";
 import type { Team } from "@/services/teams.service";
 
-const NONE = "__none__";
 const WHAT_COUNTS_MAX = 200;
 const SNOWFLAKE_REGEX = /^\d{15,32}$/;
 
@@ -30,14 +23,14 @@ export function TeamDirectorySettings({ team }: { team: Team }) {
   const { data: departments, isLoading: departmentsLoading } = useDepartments();
   const { mutate: updateTeam, isPending } = useAdminUpdateTeam(team.slug);
 
-  const [departmentId, setDepartmentId] = useState<string>(team.department?.id ?? NONE);
+  const [departmentId, setDepartmentId] = useState<string>(team.department?.id ?? "");
   const [whatCounts, setWhatCounts] = useState(team.whatCounts ?? "");
   const [handbookUrl, setHandbookUrl] = useState(team.handbookUrl ?? "");
   const [discordRoleId, setDiscordRoleId] = useState(team.discordRoleId ?? "");
   const [errors, setErrors] = useState<{ handbookUrl?: string; discordRoleId?: string }>({});
 
   useEffect(() => {
-    setDepartmentId(team.department?.id ?? NONE);
+    setDepartmentId(team.department?.id ?? "");
     setWhatCounts(team.whatCounts ?? "");
     setHandbookUrl(team.handbookUrl ?? "");
     setDiscordRoleId(team.discordRoleId ?? "");
@@ -58,7 +51,7 @@ export function TeamDirectorySettings({ team }: { team: Team }) {
     e.preventDefault();
     if (!validate()) return;
     updateTeam({
-      department: departmentId === NONE ? null : departmentId,
+      department: departmentId || null,
       whatCounts: whatCounts.trim(),
       handbookUrl: handbookUrl.trim(),
       discordRoleId: discordRoleId.trim(),
@@ -81,28 +74,15 @@ export function TeamDirectorySettings({ team }: { team: Team }) {
           <Label htmlFor="team-department" className="font-mono text-xs font-medium text-zinc-500">
             Department
           </Label>
-          <Select value={departmentId} onValueChange={setDepartmentId}>
-            <SelectTrigger
-              id="team-department"
-              className="h-10 w-full rounded-none border-zinc-200 bg-white font-mono text-sm"
-            >
-              <SelectValue placeholder="No department" />
-            </SelectTrigger>
-            <SelectContent className="rounded-none font-mono text-sm">
-              <SelectItem value={NONE}>No department</SelectItem>
-              {departmentsLoading ? (
-                <SelectItem value="loading" disabled>
-                  Loading...
-                </SelectItem>
-              ) : (
-                (departments ?? []).map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.name}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
+          <Combobox
+            id="team-department"
+            clearable
+            value={departmentId}
+            onValueChange={setDepartmentId}
+            loading={departmentsLoading}
+            placeholder="No department"
+            options={(departments ?? []).map((d) => ({ value: d.id, label: d.name }))}
+          />
           <p className="font-mono text-[10px] text-zinc-400">
             Groups the team on the public page and grants the department's Discord role on join.{" "}
             <Link href="/admin/departments" className="underline hover:text-zinc-700">

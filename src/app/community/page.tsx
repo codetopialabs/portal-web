@@ -1,101 +1,50 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
-import { ComingSoonPanel } from "@/components/community/coming-soon-panel";
-import {
-  type CommunityTab,
-  CommunityTabs,
-  getCommunityTab,
-} from "@/components/community/community-tabs";
+import { JustJoined } from "@/components/community/JustJoined";
 import { MemberDirectory } from "@/components/community/member-directory";
+import { UpcomingEvents } from "@/components/community/UpcomingEvents";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { CardRow } from "@/components/home/Card";
+import { LoadError } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers } from "@/hooks/useCommunityMembers";
 
-const COMING_SOON_COPY: Record<
-  Exclude<CommunityTab, "members">,
-  {
-    title: string;
-    description: string;
-  }
-> = {
-  events: {
-    title: "Events Coming Soon",
-    description:
-      "Meetups, announcements, showcases, and community moments will live here once the events feature is connected.",
-  },
-  projects: {
-    title: "Projects Coming Soon",
-    description:
-      "Community-led project listings will appear here once real projects are available.",
-  },
-};
-
 function CommunityContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<CommunityTab>(() =>
-    getCommunityTab(searchParams.get("tab"))
-  );
-  const {
-    data: members = [],
-    isLoading,
-    error,
-  } = useCommunityMembers(undefined, { onboardedOnly: true, excludeFlagged: true });
-
-  function handleTabChange(tab: CommunityTab) {
-    setActiveTab(tab);
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", tab);
-
-    if (tab !== "members") {
-      params.delete("role");
-    }
-
-    router.replace(`?${params.toString()}`, { scroll: false });
-  }
-
-  function handleRoleFilterChange(role: string) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (role === "all") {
-      params.delete("role");
-    } else {
-      params.set("role", role);
-      params.set("tab", "members");
-    }
-
-    router.replace(`?${params.toString()}`, { scroll: false });
-  }
-
-  const memberLoadError = error ? ((error as Error)?.message ?? "Unable to load members.") : null;
+  // Events and members load apart, so one still shows when the other fails.
+  const members = useCommunityMembers(undefined, {
+    onboardedOnly: true,
+    excludeFlagged: true,
+  });
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-7xl space-y-8 pb-20">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-mono text-xs font-medium text-zinc-400">Discover</p>
-            <h1 className="mt-2 font-sans text-4xl font-bold tracking-tight text-zinc-950">
-              Community
-            </h1>
-          </div>
-        </div>
-
-        <CommunityTabs activeTab={activeTab} onTabChange={handleTabChange} />
-
-        {activeTab === "members" ? (
-          <MemberDirectory
-            members={members}
-            isLoading={isLoading}
-            error={memberLoadError}
-            initialRoleFilter={searchParams.get("role") || "all"}
-            onRoleFilterChange={handleRoleFilterChange}
-          />
+      <div className="mx-auto w-full max-w-6xl space-y-4 pb-16">
+        <header className="pb-3">
+          <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-950">Community</h1>
+          <p className="mt-1.5 font-mono text-base text-zinc-500">
+            Meet the people here, and see what is coming up.
+          </p>
+        </header>
+        <CardRow>
+          <UpcomingEvents />
+          {members.data ? (
+            members.data.length > 0 && <JustJoined members={members.data} />
+          ) : members.error ? null : (
+            <Skeleton className="h-64 w-full lg:w-auto lg:flex-1" />
+          )}
+        </CardRow>
+        {members.data ? (
+          <MemberDirectory members={members.data} />
+        ) : members.error ? (
+          <LoadError what="The members" onRetry={members.refetch} isRetrying={members.isFetching} />
         ) : (
-          <ComingSoonPanel {...COMING_SOON_COPY[activeTab]} type={activeTab} />
+          <div className="grid gap-4 pt-8 md:grid-cols-2" aria-busy="true">
+            {["a", "b", "c", "d"].map((key) => (
+              <Skeleton key={key} className="h-40 w-full" />
+            ))}
+          </div>
         )}
       </div>
     </DashboardShell>

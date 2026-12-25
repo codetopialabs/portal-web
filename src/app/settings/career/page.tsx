@@ -1,39 +1,13 @@
-﻿"use client";
+"use client";
 
-import {
-  Ban,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Clock3,
-  Loader2,
-  Pencil,
-  Plus,
-  Trash2,
-  XCircle,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Ban, CheckCircle2, Clock3, Loader2, Pencil, Plus, Trash2, XCircle } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Combobox } from "@/components/ui/combobox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import {
-  useDeleteCareerProgression,
-  useEligibleRoles,
-  useMyCareerProgressions,
-  useSubmitCareerProgression,
-  useUpdateCareerProgression,
-} from "@/hooks/useCareerProgressions";
-import { useMyTeams } from "@/hooks/useTeams";
+import { EmptyState } from "@/components/ui/empty-state";
+import { useDeleteCareerProgression, useMyCareerProgressions } from "@/hooks/useCareerProgressions";
 import type { CareerProgression, CareerProgressionStatus } from "@/types/career-progressions.types";
-
-// ── Styles ────────────────────────────────────────────────────────────────────
-
-const inputStyles =
-  "h-11 rounded-none border-zinc-200 bg-white px-3 font-mono text-sm placeholder:text-zinc-400 focus-visible:ring-0 focus-visible:border-zinc-900";
-const labelStyles = "font-mono text-sm font-medium text-zinc-600";
 
 // ── Status meta ───────────────────────────────────────────────────────────────
 
@@ -64,23 +38,6 @@ const STATUS_META: Record<
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function articleFor(word: string): "a" | "an" {
-  return /^[aeiou]/i.test(word) ? "an" : "a";
-}
-
-function getDescriptionPlaceholder(
-  roleName: string,
-  teamName: string | undefined,
-  isCurrent: boolean
-): string {
-  if (!roleName) return "Describe your role and what you did.";
-  const tense = isCurrent ? "do" : "did";
-  const subject = `${articleFor(roleName)} ${roleName}`;
-  return teamName
-    ? `What ${tense} you do as ${subject} in ${teamName}?`
-    : `What ${tense} you do as ${subject}?`;
-}
 
 function formatDateRange(startDate: string, endDate: string | null): string {
   const fmt = (d: string) =>
@@ -115,354 +72,10 @@ function StatusPill({ status }: { status: CareerProgressionStatus }) {
   );
 }
 
-// ── Form values ───────────────────────────────────────────────────────────────
-
-interface FormValues {
-  title: string;
-  teamId: string;
-  startDate: string;
-  endDate: string;
-  isCurrent: boolean;
-  description: string;
-}
-
-// ── Sheet form (add + edit) ───────────────────────────────────────────────────
-
-function ProgressionSheet({
-  open,
-  editing,
-  onClose,
-}: {
-  open: boolean;
-  editing: CareerProgression | null;
-  onClose: () => void;
-}) {
-  const submitMutation = useSubmitCareerProgression();
-  const updateMutation = useUpdateCareerProgression();
-  const isPending = submitMutation.isPending || updateMutation.isPending;
-
-  const { data: progressionRoles = [] } = useEligibleRoles();
-
-  const { data: myTeams = [] } = useMyTeams();
-  const ledTeams = useMemo(
-    () => myTeams.filter((t) => t.role === "lead" || t.role === "owner"),
-    [myTeams]
-  );
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    setValue,
-    setError,
-    formState: { errors },
-  } = useForm<FormValues>({
-    defaultValues: {
-      title: "",
-      teamId: "",
-      startDate: "",
-      endDate: "",
-      isCurrent: false,
-      description: "",
-    },
-  });
-
-  // Populate form when editing
-  useEffect(() => {
-    if (editing) {
-      reset({
-        title: editing.title,
-        teamId: editing.team ?? "",
-        startDate: editing.startDate,
-        endDate: editing.endDate ?? "",
-        isCurrent: !editing.endDate,
-        description: editing.description ?? "",
-      });
-    } else {
-      reset({
-        title: "",
-        teamId: "",
-        startDate: "",
-        endDate: "",
-        isCurrent: false,
-        description: "",
-      });
-    }
-  }, [editing, reset]);
-
-  const isCurrent = watch("isCurrent");
-  const selectedTitle = watch("title");
-  const selectedRole = progressionRoles.find((r) => r.displayName === selectedTitle);
-  const teamRequirement = selectedRole?.teamRequirement ?? "none";
-  const showTeamField = teamRequirement !== "none";
-  const teamIsRequired = teamRequirement === "required";
-  const eligibleTeams = selectedRole?.teamRoleRequirement === "lead_or_owner" ? ledTeams : myTeams;
-  const selectedTeamName = eligibleTeams.find((t) => t.id === watch("teamId"))?.name;
-  const descriptionPlaceholder = getDescriptionPlaceholder(
-    selectedTitle,
-    showTeamField ? selectedTeamName : undefined,
-    isCurrent
-  );
-
-  function handleIsCurrentChange(checked: boolean) {
-    setValue("isCurrent", checked);
-    if (checked) setValue("endDate", "");
-  }
-
-  function handleTitleChange(value: string) {
-    setValue("title", value);
-    // Switching away from a team-requiring role (or to one) invalidates
-    // whatever was previously picked in the team select.
-    setValue("teamId", "");
-  }
-
-  async function onSubmit(data: FormValues) {
-    if (!data.title) {
-      setError("title", { message: "Please select a role." });
-      return;
-    }
-    if (teamIsRequired && !data.teamId) {
-      setError("teamId", { message: "Please select a team." });
-      return;
-    }
-
-    const payload = {
-      title: data.title.trim(),
-      // Not gated on showTeamField: teamId is already cleared by
-      // handleTitleChange whenever the role changes, so it only ever holds a
-      // stale value when the role can't be resolved from the fetched list at
-      // all (e.g. editing an entry whose role was since disabled) — in that
-      // case we want to preserve it, not silently null it out.
-      teamId: data.teamId || null,
-      startDate: data.startDate,
-      endDate: data.isCurrent ? null : data.endDate.trim() || null,
-      description: data.description.trim(),
-    };
-    try {
-      if (editing) {
-        await updateMutation.mutateAsync({ id: editing.id, data: payload });
-        toast.success("Entry updated, back in review queue.");
-      } else {
-        await submitMutation.mutateAsync(payload);
-        toast.success("Career progression submitted for review.");
-      }
-      onClose();
-    } catch {
-      // Axios interceptor already surfaces the error toast.
-    }
-  }
-
-  return (
-    <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="w-full overflow-y-auto rounded-none border-l border-zinc-200 bg-white sm:max-w-md p-6">
-        <SheetHeader className="mb-6 p-0">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-zinc-950 text-white">
-              <BriefcaseBusiness className="h-4 w-4" />
-            </div>
-            <SheetTitle className="font-sans text-lg font-bold text-zinc-950">
-              {editing ? "Edit Entry" : "Add Entry"}
-            </SheetTitle>
-          </div>
-          <p className="font-mono text-xs text-zinc-400">
-            This tracks your growth within the Codetopia community, the roles you've held here.
-          </p>
-          {editing && (
-            <p className="font-mono text-xs text-amber-600">
-              Editing will reset this entry to pending review.
-            </p>
-          )}
-          {!editing && (
-            <p className="font-mono text-xs text-zinc-400">
-              Submitted entries appear publicly after review.
-            </p>
-          )}
-        </SheetHeader>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          {/* Title */}
-          <div className="space-y-2">
-            <Label htmlFor="title" className={labelStyles}>
-              Role <span className="text-red-400">*</span>
-            </Label>
-            <Combobox
-              id="title"
-              value={selectedTitle || undefined}
-              onValueChange={handleTitleChange}
-              options={progressionRoles.map((role) => ({
-                value: role.displayName,
-                label: role.displayName,
-              }))}
-              placeholder="Select a role..."
-              searchPlaceholder="Search roles..."
-              emptyText="No matching role."
-            />
-            {progressionRoles.length === 0 && (
-              <p className="font-mono text-xs text-zinc-400">
-                No roles are available yet — ask an admin to add one in Roles.
-              </p>
-            )}
-            {errors.title && (
-              <p className="font-mono text-xs text-red-500">{errors.title.message}</p>
-            )}
-          </div>
-
-          {/* Team — only for roles that accept/require one */}
-          {showTeamField && (
-            <div className="space-y-2">
-              <Label htmlFor="teamId" className={labelStyles}>
-                Team
-                {teamIsRequired ? (
-                  <span className="text-red-400">*</span>
-                ) : (
-                  <span className="ml-1 normal-case text-zinc-400">(optional)</span>
-                )}
-              </Label>
-              <Combobox
-                id="teamId"
-                value={watch("teamId") || undefined}
-                onValueChange={(v) => setValue("teamId", v)}
-                options={eligibleTeams.map((team) => ({
-                  value: team.id,
-                  label: `${team.name} (${
-                    team.role === "owner" ? "Owner" : team.role === "lead" ? "Lead" : "Member"
-                  })`,
-                }))}
-                placeholder="Select a team..."
-                searchPlaceholder="Search teams..."
-                emptyText="No matching team."
-              />
-              {teamIsRequired && eligibleTeams.length === 0 && (
-                <p className="font-mono text-xs text-amber-600">
-                  You aren't a Lead or Owner of any team yet, so this role can't be submitted.
-                </p>
-              )}
-              {errors.teamId && (
-                <p className="font-mono text-xs text-red-500">{errors.teamId.message}</p>
-              )}
-            </div>
-          )}
-
-          {/* Date range */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="startDate" className={labelStyles}>
-                Start <span className="text-red-400">*</span>
-              </Label>
-              <Input
-                id="startDate"
-                type="date"
-                className={inputStyles}
-                {...register("startDate", { required: "Start date is required." })}
-              />
-              {errors.startDate && (
-                <p className="font-mono text-xs text-red-500">{errors.startDate.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="endDate" className={labelStyles}>
-                End
-                <span className="ml-1 normal-case text-zinc-400">(optional)</span>
-              </Label>
-              <Input
-                id="endDate"
-                type="date"
-                disabled={isCurrent}
-                className={`${inputStyles} disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-300`}
-                {...register("endDate", {
-                  validate: (val) => {
-                    if (isCurrent || !val) return true;
-                    const start = watch("startDate");
-                    if (start && val < start) return "Must be after start.";
-                    return true;
-                  },
-                })}
-              />
-              {errors.endDate && (
-                <p className="font-mono text-xs text-red-500">{errors.endDate.message}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Current position toggle */}
-          <label
-            htmlFor="isCurrent"
-            className="flex cursor-pointer items-center gap-2.5 border border-zinc-200 px-3 py-2.5"
-          >
-            <input
-              id="isCurrent"
-              type="checkbox"
-              checked={isCurrent}
-              onChange={(e) => handleIsCurrentChange(e.target.checked)}
-              className="h-4 w-4 shrink-0 rounded-none border-zinc-300 text-zinc-950 focus:ring-0"
-            />
-            <span className="font-mono text-xs font-bold text-zinc-700">
-              I'm currently at this position
-            </span>
-          </label>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="description" className={labelStyles}>
-                Description <span className="text-red-400">*</span>
-              </Label>
-              <span className="font-mono text-[10px] text-zinc-400">
-                {watch("description")?.length ?? 0} / 500
-              </span>
-            </div>
-            <textarea
-              id="description"
-              placeholder={descriptionPlaceholder}
-              maxLength={500}
-              className="min-h-28 w-full resize-none rounded-none border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
-              {...register("description", {
-                maxLength: 500,
-                validate: (val) =>
-                  val.trim().length > 0 || "Please describe what you did in this role.",
-              })}
-            />
-            {errors.description && (
-              <p className="font-mono text-xs text-red-500">{errors.description.message}</p>
-            )}
-          </div>
-
-          <Button
-            type="submit"
-            disabled={
-              isPending ||
-              progressionRoles.length === 0 ||
-              (teamIsRequired && eligibleTeams.length === 0)
-            }
-            className="h-11 w-full rounded-none bg-zinc-950 font-mono text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {editing ? "Saving" : "Submitting"}
-              </>
-            ) : editing ? (
-              "Save Changes"
-            ) : (
-              "Submit for Review"
-            )}
-          </Button>
-        </form>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 // ── Card ──────────────────────────────────────────────────────────────────────
 
-function ProgressionCard({
-  item,
-  onEdit,
-}: {
-  item: CareerProgression;
-  onEdit: (item: CareerProgression) => void;
-}) {
+function ProgressionCard({ item }: { item: CareerProgression }) {
+  const editHref = `/settings/career/${item.id}/edit`;
   const deleteMutation = useDeleteCareerProgression();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -496,14 +109,13 @@ function ProgressionCard({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <StatusPill status={item.status} />
-          <button
-            type="button"
-            onClick={() => onEdit(item)}
-            title="Edit entry"
+          <Link
+            href={editHref}
+            aria-label="Edit entry"
             className="flex h-7 w-7 items-center justify-center border border-zinc-200 text-zinc-400 hover:border-zinc-900 hover:text-zinc-900"
           >
             <Pencil className="h-3.5 w-3.5" />
-          </button>
+          </Link>
           <button
             type="button"
             onClick={handleDelete}
@@ -541,14 +153,13 @@ function ProgressionCard({
               <p className="font-mono text-xs leading-5 text-zinc-600">{item.reviewNote}</p>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onEdit(item)}
+          <Link
+            href={editHref}
             className="inline-flex h-9 items-center gap-2 border border-zinc-900 bg-zinc-950 px-4 font-mono text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
           >
             <Pencil className="h-3 w-3" />
-            Edit &amp; Resubmit
-          </button>
+            Edit and resubmit
+          </Link>
         </div>
       ) : item.reviewNote ? (
         <p className="mt-4 border-l-2 border-zinc-900 pl-3 font-mono text-xs leading-5 text-zinc-500">
@@ -563,68 +174,45 @@ function ProgressionCard({
 
 export default function SettingsCareerPage() {
   const { data: progressions = [], isLoading } = useMyCareerProgressions();
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<CareerProgression | null>(null);
-
-  function openAdd() {
-    setEditingItem(null);
-    setSheetOpen(true);
-  }
-
-  function openEdit(item: CareerProgression) {
-    setEditingItem(item);
-    setSheetOpen(true);
-  }
-
-  function closeSheet() {
-    setSheetOpen(false);
-    setEditingItem(null);
-  }
 
   return (
-    <>
-      <ProgressionSheet open={sheetOpen} editing={editingItem} onClose={closeSheet} />
-
-      <div className="space-y-6">
-        {/* ── Header ── */}
-        <div className="flex items-end justify-between border-b border-zinc-200 pb-5">
-          <div>
-            <h2 className="font-sans text-xl font-bold text-zinc-950">Career Progression</h2>
-            <p className="mt-1 font-mono text-xs text-zinc-400">
-              Approved entries appear on your public profile.
-            </p>
-          </div>
-          <Button
-            type="button"
-            onClick={openAdd}
-            className="h-10 rounded-none bg-zinc-950 font-mono text-sm font-medium text-white hover:bg-zinc-800"
-          >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            Add Entry
-          </Button>
+    <div className="space-y-6">
+      {/* ── Header ── */}
+      <div className="flex items-end justify-between border-b border-zinc-200 pb-5">
+        <div>
+          <h2 className="font-sans text-xl font-bold text-zinc-950">Career Progression</h2>
+          <p className="mt-1 font-mono text-xs text-zinc-400">
+            Approved entries appear on your public profile.
+          </p>
         </div>
-
-        {/* ── List ── */}
-        {isLoading ? (
-          <div className="border border-zinc-200 bg-white p-8 font-mono text-sm text-zinc-400">
-            Loading progression history...
-          </div>
-        ) : progressions.length === 0 ? (
-          <div className="border border-dashed border-zinc-300 bg-white p-12 text-center">
-            <BriefcaseBusiness className="mx-auto mb-3 h-8 w-8 text-zinc-300" />
-            <p className="font-sans text-base font-bold text-zinc-900">No entries yet</p>
-            <p className="mt-2 font-mono text-xs text-zinc-400">
-              Add your first role using the button above.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
-            {progressions.map((item) => (
-              <ProgressionCard key={item.id} item={item} onEdit={openEdit} />
-            ))}
-          </div>
-        )}
+        <Button
+          asChild
+          className="h-10 rounded-none bg-zinc-950 font-mono text-sm font-medium text-white hover:bg-zinc-800"
+        >
+          <Link href="/settings/career/new">
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Add entry
+          </Link>
+        </Button>
       </div>
-    </>
+
+      {/* ── List ── */}
+      {isLoading ? (
+        <div className="border border-zinc-200 bg-white p-8 font-mono text-sm text-zinc-400">
+          Loading progression history...
+        </div>
+      ) : progressions.length === 0 ? (
+        <EmptyState illustration="growing" title="No entries yet">
+          Add the roles you've held in the community. They show on your public profile once they're
+          approved.
+        </EmptyState>
+      ) : (
+        <div className="divide-y divide-zinc-100 border border-zinc-200 bg-white">
+          {progressions.map((item) => (
+            <ProgressionCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

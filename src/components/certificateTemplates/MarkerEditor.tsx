@@ -2,6 +2,8 @@
 
 import { Crosshair } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ColorPicker } from "@/components/ui/color-picker";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -64,17 +66,13 @@ export function MarkerStylePanel({
         <Label className="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">
           Font
         </Label>
-        <select
+        <Combobox<TemplateMarker["fontFamily"]>
+          size="sm"
+          aria-label="Font"
           value={marker.fontFamily}
-          onChange={(e) => changeFont(e.target.value as TemplateMarker["fontFamily"])}
-          className="h-9 w-full border border-zinc-200 bg-white px-3 font-mono text-xs text-zinc-700 outline-none focus:border-zinc-950"
-        >
-          {ALLOWED_TEMPLATE_FONTS.map((font) => (
-            <option key={font} value={font}>
-              {font}
-            </option>
-          ))}
-        </select>
+          onValueChange={changeFont}
+          options={ALLOWED_TEMPLATE_FONTS.map((font) => ({ value: font, label: font }))}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -137,11 +135,10 @@ export function MarkerStylePanel({
           Color
         </Label>
         <div className="flex h-9 items-center gap-2">
-          <input
-            type="color"
+          <ColorPicker
+            className="h-9 w-9"
             value={marker.color}
-            onChange={(e) => onChange({ ...marker, color: e.target.value })}
-            className="h-9 w-9 shrink-0 cursor-pointer border border-zinc-200 bg-white p-0.5"
+            onChange={(color) => onChange({ ...marker, color })}
           />
           <Input
             value={hexInput}

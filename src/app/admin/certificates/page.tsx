@@ -1,22 +1,13 @@
 "use client";
 
-import {
-  Ban,
-  CheckCircle2,
-  FileEdit,
-  Loader2,
-  Pencil,
-  Plus,
-  ScrollText,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { Ban, CheckCircle2, Loader2, Pencil, Plus, ScrollText, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -182,8 +173,8 @@ function CertificateCard({ item }: { item: Certificate }) {
             >
               <Button
                 type="button"
-                variant="outline"
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600"
+                variant="danger"
+                className="h-7 rounded-none font-mono text-xs font-medium"
               >
                 <Trash2 className="h-3 w-3" />
                 Delete
@@ -208,10 +199,10 @@ function CertificateCard({ item }: { item: Certificate }) {
           {canRevoke && item.status === "active" && (
             <Button
               type="button"
-              variant="outline"
+              variant="danger"
               disabled={revoke.isPending || (revoking && !reason.trim())}
               onClick={() => (revoking ? handleRevoke() : setRevoking(true))}
-              className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+              className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
             >
               {revoke.isPending ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -228,7 +219,7 @@ function CertificateCard({ item }: { item: Certificate }) {
               disabled={publish.isPending || !item.artworkUrl}
               onClick={handlePublish}
               title={item.artworkUrl ? undefined : "Upload artwork before publishing"}
-              className="h-7 rounded-none bg-zinc-950 font-mono text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
+              className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
             >
               {publish.isPending ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -249,7 +240,13 @@ function AdminCertificatesContent() {
   const [search, setSearch] = useState("");
   const canCreate = usePermission("certificates.create");
   const params = useMemo(() => ({ status, search: search.trim() || undefined }), [status, search]);
-  const { data: certificates = [], isLoading } = useAdminCertificates(params);
+  const {
+    data: certificates = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useAdminCertificates(params);
 
   return (
     <div className="mx-auto w-full max-w-5xl pb-10">
@@ -324,16 +321,12 @@ function AdminCertificatesContent() {
             <Skeleton key={i} className="h-40 w-full rounded-none" />
           ))}
         </div>
+      ) : isError && certificates.length === 0 ? (
+        <LoadError what="The certificates" onRetry={refetch} isRetrying={isFetching} />
       ) : certificates.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 bg-white py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-zinc-200">
-            <FileEdit className="h-5 w-5 text-zinc-300" />
-          </div>
-          <p className="font-sans text-sm font-bold text-zinc-900">Nothing here</p>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            No certificates match this filter.
-          </p>
-        </div>
+        <EmptyState illustration="empty-box" title="Nothing here">
+          No certificates match this filter.
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {certificates.map((item) => (
