@@ -3,7 +3,6 @@ import {
   BookOpen,
   Briefcase,
   ImageIcon,
-  Library,
   Link2,
   MapPin,
   Pencil,
@@ -13,7 +12,7 @@ import {
   UserRoundCheck,
   Users,
 } from "lucide-react";
-import type { DashboardAction, DashboardModule, StrengthItem } from "@/types/dashboard";
+import type { DashboardAction, StrengthItem } from "@/types/dashboard";
 
 export const DASHBOARD_ITEM_ICONS: Record<StrengthItem["key"], React.ElementType> = {
   avatar: UserRoundCheck,
@@ -25,27 +24,6 @@ export const DASHBOARD_ITEM_ICONS: Record<StrengthItem["key"], React.ElementType
   social: Link2,
   goal: Target,
 };
-
-export const DASHBOARD_MODULES: DashboardModule[] = [
-  {
-    title: "Mentorship",
-    subtitle: "Guidance and goals",
-    status: "Season setup",
-    description: "Track mentor matching, session notes, goals, and shared resources.",
-    icon: Users,
-    href: "/mentorship",
-    accent: "border-sky-200 bg-sky-50 text-sky-700",
-  },
-  {
-    title: "Resources",
-    subtitle: "Library and references",
-    status: "Curating",
-    description: "Keep guides, videos, templates, and program-linked materials together.",
-    icon: Library,
-    href: "/resources",
-    accent: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  },
-];
 
 export const DASHBOARD_NEXT_ACTIONS: DashboardAction[] = [
   {

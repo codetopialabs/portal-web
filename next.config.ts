@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // Pages that were only placeholders. Temporary, so an address can be used
+    // again if the feature is built.
+    return ["/mentorship", "/resources"].map((source) => ({
+      source,
+      destination: "/",
+      permanent: false,
+    }));
+  },
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns: [

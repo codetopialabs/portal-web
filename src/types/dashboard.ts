@@ -9,16 +9,6 @@ export interface StrengthItem {
   hint: string;
 }
 
-export interface DashboardModule {
-  title: string;
-  subtitle: string;
-  status: string;
-  description: string;
-  icon: ElementType;
-  href: string;
-  accent: string;
-}
-
 export interface DashboardAction {
   id?: string;
   title: string;

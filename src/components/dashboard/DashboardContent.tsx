@@ -18,7 +18,7 @@ import { DashboardBadges } from "@/components/badges/DashboardBadges";
 import { ContributionGraph } from "@/components/contributions/ContributionGraph";
 import { ProfileCompletionCarousel } from "@/components/dashboard/ProfileCompletionCarousel";
 import { SensitiveText } from "@/components/ui/sensitive-text";
-import { DASHBOARD_MODULES, DASHBOARD_NEXT_ACTIONS } from "@/data/dashboard";
+import { DASHBOARD_NEXT_ACTIONS } from "@/data/dashboard";
 import { useWalkthrough } from "@/hooks/useWalkthrough";
 import { getAvatarUrl, getCoverUrl } from "@/lib/utils";
 import { SessionService } from "@/services/auth.service";
@@ -47,7 +47,7 @@ export function DashboardContent() {
     const steps: DriveStep[] = [
       {
         popover: {
-          title: "Welcome to your Dashboard",
+          title: "Welcome to the portal",
           description:
             "This is your central hub for Codetopia Community. Let's take a quick look around.",
         },
@@ -283,138 +283,83 @@ export function DashboardContent() {
 
       <ContributionGraph username={profile.username} joinedAt={profile.joinedAt ?? undefined} />
 
-      <section className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-        <div className="border border-zinc-200 bg-white p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section id="dashboard-security-widget" className="border border-zinc-200 bg-white p-6">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-sans text-xl font-black text-zinc-950">Portal Modules</h2>
-              <p className="mt-1 font-mono text-xs font-medium text-zinc-500">Core workspaces</p>
+              <h2 className="font-sans text-xl font-black text-zinc-950">Security</h2>
+              <p className="mt-1 font-mono text-xs font-medium text-zinc-500">Latest session</p>
+            </div>
+            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+          </div>
+
+          {sessionsLoading ? (
+            <p className="mt-6 text-sm text-zinc-500">Fetching session details...</p>
+          ) : lastSession ? (
+            <div className="mt-6 space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-4 border-b border-zinc-100 pb-3">
+                <span className="text-zinc-500">Device</span>
+                <span className="truncate font-medium text-zinc-950">{lastSession.deviceName}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-b border-zinc-100 pb-3">
+                <span className="text-zinc-500">IP address</span>
+                <SensitiveText
+                  value={lastSession.ipAddress}
+                  kind="ip"
+                  className="font-medium text-zinc-950"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-zinc-500">Created</span>
+                <span className="text-right font-medium text-zinc-950">
+                  {formatDateTime(lastSession.createdAt)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-6 text-sm text-zinc-500">No sessions found.</p>
+          )}
+        </section>
+
+        <section className="border border-zinc-200 bg-white p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="font-sans text-xl font-black text-zinc-950">Skills</h2>
+              <p className="mt-1 font-mono text-xs font-medium text-zinc-500">
+                Public profile tags
+              </p>
             </div>
             <Link
-              href="/community"
-              className="inline-flex h-9 items-center gap-2 border border-zinc-200 px-3 font-mono text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950"
+              href="/settings/profile"
+              className="text-zinc-400 transition-colors hover:text-zinc-950"
+              title="Edit skills"
             >
-              Explore
-              <ArrowRight className="h-3.5 w-3.5" />
+              <Pencil className="h-4 w-4" />
             </Link>
           </div>
-
-          <div className="mt-6 flex flex-col gap-3">
-            {DASHBOARD_MODULES.map((module) => (
-              <Link
-                key={module.title}
-                href={module.href}
-                className="group flex items-start gap-5 border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-900"
-              >
-                <div className={`shrink-0 border p-3 ${module.accent}`}>
-                  <module.icon className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="font-mono text-xs font-medium text-zinc-500">
-                        {module.subtitle}
-                      </p>
-                      <h3 className="mt-2 font-sans text-lg font-bold text-zinc-950">
-                        {module.title}
-                      </h3>
-                    </div>
-                    <span className="inline-flex w-fit shrink-0 border border-zinc-200 px-2.5 py-1 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-zinc-600">
-                      {module.status}
-                    </span>
-                  </div>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-600">
-                    {module.description}
-                  </p>
-                </div>
-
-                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-300 transition-transform group-hover:translate-x-1 group-hover:text-zinc-950" />
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <section id="dashboard-security-widget" className="border border-zinc-200 bg-white p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="font-sans text-xl font-black text-zinc-950">Security</h2>
-                <p className="mt-1 font-mono text-xs font-medium text-zinc-500">Latest session</p>
-              </div>
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
-            </div>
-
-            {sessionsLoading ? (
-              <p className="mt-6 text-sm text-zinc-500">Fetching session details...</p>
-            ) : lastSession ? (
-              <div className="mt-6 space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-4 border-b border-zinc-100 pb-3">
-                  <span className="text-zinc-500">Device</span>
-                  <span className="truncate font-medium text-zinc-950">
-                    {lastSession.deviceName}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-b border-zinc-100 pb-3">
-                  <span className="text-zinc-500">IP address</span>
-                  <SensitiveText
-                    value={lastSession.ipAddress}
-                    kind="ip"
-                    className="font-medium text-zinc-950"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-zinc-500">Created</span>
-                  <span className="text-right font-medium text-zinc-950">
-                    {formatDateTime(lastSession.createdAt)}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-6 text-sm text-zinc-500">No sessions found.</p>
-            )}
-          </section>
-
-          <section className="border border-zinc-200 bg-white p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="font-sans text-xl font-black text-zinc-950">Skills</h2>
-                <p className="mt-1 font-mono text-xs font-medium text-zinc-500">
-                  Public profile tags
-                </p>
-              </div>
-              <Link
-                href="/settings/profile"
-                className="text-zinc-400 transition-colors hover:text-zinc-950"
-                title="Edit skills"
-              >
-                <Pencil className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {visibleSkills.length > 0 ? (
-                visibleSkills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="border border-zinc-200 bg-zinc-50 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-800"
-                  >
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <p className="text-sm leading-6 text-zinc-500">
-                  Add skills to help other members understand what you work with.
-                </p>
-              )}
-              {skills.length > visibleSkills.length ? (
-                <span className="border border-zinc-200 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-500">
-                  +{skills.length - visibleSkills.length} more
+          <div className="mt-5 flex flex-wrap gap-2">
+            {visibleSkills.length > 0 ? (
+              visibleSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="border border-zinc-200 bg-zinc-50 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-800"
+                >
+                  {skill}
                 </span>
-              ) : null}
-            </div>
-          </section>
-        </div>
-      </section>
+              ))
+            ) : (
+              <p className="text-sm leading-6 text-zinc-500">
+                Add skills to help other members understand what you work with.
+              </p>
+            )}
+            {skills.length > visibleSkills.length ? (
+              <span className="border border-zinc-200 px-3 py-1.5 font-mono text-xs font-semibold text-zinc-500">
+                +{skills.length - visibleSkills.length} more
+              </span>
+            ) : null}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
