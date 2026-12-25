@@ -28,9 +28,7 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-[420px] space-y-6">
         {mutation.isSuccess ? (
           <>
-            <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-              Check your email
-            </h1>
+            <h1 className="font-sans text-2xl font-bold text-white">Check your email</h1>
             <p className="text-sm text-zinc-400">{mutation.data.detail}</p>
             <Link
               href="/login"
@@ -42,9 +40,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             <div className="space-y-1">
-              <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-                Forgot password
-              </h1>
+              <h1 className="font-sans text-2xl font-bold text-white">Forgot password</h1>
               <p className="text-sm text-zinc-400">Enter your email and we'll send a reset link.</p>
             </div>
 

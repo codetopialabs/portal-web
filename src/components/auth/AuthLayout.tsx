@@ -27,7 +27,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         className="relative mt-8 h-8 w-auto object-contain lg:mt-10"
         priority
       />
-      <div className="relative flex w-full flex-1 items-start justify-center pt-20 lg:items-center lg:pt-12 [&_h1+p]:text-center [&_h1]:text-balance [&_h1]:text-center [&_h1]:text-5xl [&_h1]:tracking-tighter">
+      <div className="relative flex w-full flex-1 items-start justify-center pt-20 lg:items-center lg:pt-12">
         {children}
       </div>
     </main>

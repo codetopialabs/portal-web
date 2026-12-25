@@ -65,9 +65,7 @@ function VerifyEmailContent() {
         {state === "success" && (
           <>
             <div className="space-y-1">
-              <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-                Email verified
-              </h1>
+              <h1 className="font-sans text-2xl font-bold text-white">Email verified</h1>
               <p className="text-sm text-zinc-400">{message}</p>
               <p className="text-xs text-zinc-500">Redirecting to sign in…</p>
             </div>
@@ -83,9 +81,7 @@ function VerifyEmailContent() {
         {state === "error" && (
           <>
             <div className="space-y-1">
-              <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-                Verification failed
-              </h1>
+              <h1 className="font-sans text-2xl font-bold text-white">Verification failed</h1>
               <p className="text-sm text-zinc-400">{message}</p>
             </div>
             <Link

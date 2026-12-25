@@ -42,7 +42,7 @@ function ResetPasswordContent() {
     return (
       <AuthLayout>
         <div className="w-full max-w-[420px] space-y-4">
-          <h1 className="font-sans text-4xl font-bold tracking-tight text-white">Invalid link</h1>
+          <h1 className="font-sans text-2xl font-bold text-white">Invalid link</h1>
           <p className="text-sm text-zinc-400">
             This password reset link is invalid or has expired.
           </p>
@@ -62,9 +62,7 @@ function ResetPasswordContent() {
       <div className="w-full max-w-[420px] space-y-6">
         {mutation.isSuccess ? (
           <>
-            <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-              Password reset
-            </h1>
+            <h1 className="font-sans text-2xl font-bold text-white">Password reset</h1>
             <p className="text-sm text-zinc-400">{mutation.data.detail}</p>
             <p className="text-xs text-zinc-500">Redirecting to sign in…</p>
             <Link
@@ -77,9 +75,7 @@ function ResetPasswordContent() {
         ) : (
           <>
             <div className="space-y-1">
-              <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
-                Reset password
-              </h1>
+              <h1 className="font-sans text-2xl font-bold text-white">Reset password</h1>
               <p className="text-sm text-zinc-400">Enter your new password below.</p>
             </div>
 
