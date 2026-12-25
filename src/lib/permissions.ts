@@ -25,7 +25,6 @@ export const DESTRUCTIVE_PERMISSIONS = new Set<string>([
  */
 export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/": "authenticated",
-  "/admin": "admin.panel.access",
   "/admin/roles": "roles.view",
   "/admin/roles/new": "roles.create",
   "/admin/roles/[slug]": "roles.view",

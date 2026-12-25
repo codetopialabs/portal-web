@@ -226,9 +226,9 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
           {template && canDelete && (
             <Button
               type="button"
-              variant="outline"
+              variant="danger"
               size="sm"
-              className="h-9 rounded-none font-mono text-xs font-bold text-red-600 border-red-200 hover:bg-red-50 hover:border-red-400"
+              className="h-9 rounded-none font-mono text-xs font-bold"
               onClick={() => setConfirmDelete(true)}
               disabled={deleteTemplate.isPending}
             >
@@ -258,9 +258,10 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
             </p>
             <div className="mt-3 flex gap-2">
               <Button
+                variant="destructive"
                 type="button"
                 size="sm"
-                className="h-8 rounded-none font-mono text-xs font-bold bg-red-600 hover:bg-red-700"
+                className="h-8 rounded-none font-mono text-xs font-bold"
                 onClick={handleDelete}
                 disabled={deleteTemplate.isPending}
               >

@@ -16,8 +16,18 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        // The final, confirming click of something that can't be undone.
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-error-600 text-white hover:bg-error-700 focus-visible:border-error-600 focus-visible:ring-error-600/30",
+        // Opens the way to it, such as "Revoke" in a list.
+        danger:
+          "border-error-300 bg-white text-error-700 hover:border-error-600 hover:bg-error-600 hover:text-white focus-visible:border-error-600 focus-visible:ring-error-600/30",
+        // Sends something back or needs care, but can be put right.
+        warning:
+          "border-warning-400 bg-warning-50 text-warning-700 hover:border-warning-500 hover:bg-warning-100 focus-visible:border-warning-500 focus-visible:ring-warning-500/30",
+        // Approves or publishes someone's work.
+        success:
+          "bg-success-700 text-white hover:bg-success-600 focus-visible:border-success-700 focus-visible:ring-success-600/30",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

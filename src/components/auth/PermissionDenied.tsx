@@ -15,22 +15,19 @@ export function PermissionDenied({ permission }: { permission?: string }) {
 
   const content = (
     <EmptyState
-      art="lock"
+      illustration="wrong-way"
       title="You can't open this page"
       headingLevel="h1"
       actions={
         <>
-          <Button
-            asChild
-            className="h-11 rounded-none bg-white px-6 font-mono text-sm font-medium text-black hover:bg-zinc-200"
-          >
+          <Button asChild className="h-11 rounded-none px-6 font-mono text-sm font-medium">
             <Link href="/">Go to Home</Link>
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => router.back()}
-            className="h-11 rounded-none border-zinc-700 bg-black px-6 font-mono text-sm font-medium text-white hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+            className="h-11 rounded-none px-6 font-mono text-sm font-medium"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Go back
@@ -44,7 +41,7 @@ export function PermissionDenied({ permission }: { permission?: string }) {
       </p>
       {permission && (
         <p className="mt-4 text-sm">
-          Access needed: <span className="font-medium text-white">{permission}</span>
+          Access needed: <span className="font-medium text-zinc-950">{permission}</span>
         </p>
       )}
     </EmptyState>

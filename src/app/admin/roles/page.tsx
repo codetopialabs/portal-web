@@ -60,7 +60,7 @@ function DeleteRoleButton({ slug, name }: { slug: string; name: string }) {
   return (
     <Button
       type="button"
-      variant={confirming ? "destructive" : "outline"}
+      variant={confirming ? "destructive" : "danger"}
       size="sm"
       onClick={handleDelete}
       disabled={isPending}

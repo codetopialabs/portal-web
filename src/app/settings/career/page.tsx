@@ -202,7 +202,7 @@ export default function SettingsCareerPage() {
           Loading progression history...
         </div>
       ) : progressions.length === 0 ? (
-        <EmptyState art="steps" title="No entries yet">
+        <EmptyState illustration="growing" title="No entries yet">
           Add the roles you've held in the community. They show on your public profile once they're
           approved.
         </EmptyState>

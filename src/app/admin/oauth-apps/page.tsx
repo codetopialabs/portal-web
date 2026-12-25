@@ -172,10 +172,10 @@ function OAuthAppsContent() {
                   {canDelete && (
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="danger"
                       size="sm"
                       onClick={() => setDeleteTarget(app)}
-                      className="h-8 rounded-none border-error-200 px-3 font-mono text-xs font-bold text-error-700 hover:bg-error-50"
+                      className="h-8 rounded-none px-3 font-mono text-xs font-bold"
                     >
                       Delete
                     </Button>

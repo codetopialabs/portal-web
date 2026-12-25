@@ -130,11 +130,11 @@ function DepartmentRow({
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="danger"
             size="sm"
             disabled={hasTeams}
             title={hasTeams ? "Move its teams first" : undefined}
-            className="h-8 rounded-none font-mono text-xs text-error-600 hover:text-error-700"
+            className="h-8 rounded-none font-mono text-xs"
           >
             <Trash2 className="mr-1.5 h-3 w-3" />
             Delete

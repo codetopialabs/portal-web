@@ -211,14 +211,14 @@ function StatusPill({
   if (isFlagged) {
     if (underReview) {
       return (
-        <span className="inline-flex items-center gap-1.5 border border-amber-500 bg-amber-500 px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+        <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[11px] font-bold text-warning-700">
           <Clock className="h-3 w-3" />
           Under review
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 border border-red-600 bg-red-600 px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+      <span className="inline-flex items-center gap-1.5 border border-error-200 bg-error-50 px-2.5 py-1 font-mono text-[11px] font-bold text-error-700">
         <AlertTriangle className="h-3 w-3" />
         Flagged
       </span>
@@ -228,7 +228,7 @@ function StatusPill({
     <span
       className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-bold ${
         active
-          ? "border-emerald-600 bg-emerald-600 text-white"
+          ? "border-success-200 bg-success-50 text-success-700"
           : "border-zinc-800 bg-zinc-800 text-white"
       }`}
     >
@@ -1315,7 +1315,7 @@ function MemberDetailContent({ username }: { username: string }) {
             </Button>
             <Button
               type="button"
-              variant={modalCopy.tone === "green" ? "default" : "destructive"}
+              variant={modalCopy.tone === "green" ? "success" : "destructive"}
               onClick={handleConfirmedDangerAction}
               disabled={!canConfirmDangerAction}
               className="h-10 rounded-none font-mono text-xs font-bold"

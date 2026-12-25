@@ -44,17 +44,18 @@ function ReviewActions({ slug, id }: { slug: string; id: string }) {
       />
       <div className="flex gap-2">
         <Button
+          variant="success"
           type="button"
           onClick={() => decide("approve")}
           disabled={review.isPending}
-          className="h-9 flex-1 rounded-none bg-grey-900 font-mono text-xs hover:bg-grey-800"
+          className="h-9 flex-1 rounded-none font-mono text-xs"
         >
           <Check className="mr-1.5 h-3.5 w-3.5" />
           Approve
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="danger"
           onClick={() => decide("decline")}
           disabled={review.isPending}
           className="h-9 flex-1 rounded-none font-mono text-xs"

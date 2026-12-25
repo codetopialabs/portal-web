@@ -103,8 +103,8 @@ function TemplateCard({ item }: { item: CertificateTemplate }) {
           >
             <Button
               type="button"
-              variant="outline"
-              className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600"
+              variant="danger"
+              className="h-7 rounded-none font-mono text-xs font-medium"
             >
               <Trash2 className="h-3 w-3" />
               {willArchive ? "Archive" : "Delete"}

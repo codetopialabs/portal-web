@@ -13,7 +13,7 @@ function AppList() {
 
   if (apps.length === 0) {
     return (
-      <EmptyState art="apps" title="No apps yet">
+      <EmptyState illustration="waiting" title="No apps yet">
         Apps are for people who help run the community. When you get a role that needs one, it
         appears here.
       </EmptyState>
@@ -25,7 +25,12 @@ function AppList() {
       {apps.map((app) => (
         <li key={app.name} className="grid gap-4 py-7 md:grid-cols-[1fr_1.2fr] md:gap-12">
           <div className="flex items-start gap-4">
-            <app.icon className="mt-1 h-5 w-5 shrink-0 text-zinc-950" />
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-white"
+              style={{ backgroundColor: app.color }}
+            >
+              <app.icon className="h-5 w-5" />
+            </span>
             <div>
               <h2 className="font-sans text-xl font-bold">
                 <Link
@@ -41,7 +46,7 @@ function AppList() {
               </p>
             </div>
           </div>
-          <ul className="flex flex-wrap content-start gap-x-6 gap-y-3 pl-9 md:pl-0 md:pt-1">
+          <ul className="flex flex-wrap content-start gap-x-6 gap-y-3 pl-14 md:pl-0 md:pt-1">
             {app.groups
               .flatMap((group) => group.items)
               .map((item) => (

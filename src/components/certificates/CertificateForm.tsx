@@ -492,7 +492,7 @@ function ArtworkResultsSummary({
                 variant="outline"
                 size="sm"
                 onClick={() => onRetry(r.certificate)}
-                className="h-7 shrink-0 rounded-none border-red-200 font-mono text-[10px] font-bold text-red-600 hover:bg-red-50"
+                className="h-7 shrink-0 rounded-none font-mono text-[10px] font-bold"
               >
                 <XCircle className="h-3 w-3" />
                 Retry

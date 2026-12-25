@@ -157,7 +157,7 @@ function BadgesContent() {
             Your badges could not be loaded. Please refresh and try again.
           </p>
         ) : earned.length === 0 ? (
-          <EmptyState art="medal" title="Your first badge is on its way">
+          <EmptyState illustration="growing" title="Your first badge is on its way">
             Keep contributing, learning and showing up. When you reach a milestone, the badge for it
             appears here.
           </EmptyState>

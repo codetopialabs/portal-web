@@ -330,10 +330,10 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
                       isLoading={removePending}
                     >
                       <Button
-                        variant="outline"
+                        variant="danger"
                         size="sm"
                         disabled={removePending}
-                        className="h-8 font-mono text-xs font-medium rounded-none text-red-600 hover:bg-red-50 hover:text-red-700"
+                        className="h-8 font-mono text-xs font-medium rounded-none"
                       >
                         <LogOut className="mr-1.5 h-3.5 w-3.5" />
                         Leave Team
@@ -381,10 +381,11 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
+                    variant="success"
                     size="sm"
                     disabled={reviewPending}
                     onClick={() => reviewJoinRequest({ requestId: request.id, action: "approve" })}
-                    className="h-8 font-mono text-xs font-medium rounded-none bg-grey-900 text-white hover:bg-grey-800"
+                    className="h-8 font-mono text-xs font-medium rounded-none"
                   >
                     <Check className="mr-1.5 h-3.5 w-3.5" />
                     Approve
@@ -451,10 +452,10 @@ export function TeamMembersTab({ teamSlug, isLead, isOwner, currentUserId }: Tea
                     isLoading={revokePending}
                   >
                     <Button
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
                       disabled={revokePending}
-                      className="h-8 font-mono text-xs font-medium bg-red-600 text-white border-red-600 hover:bg-red-700"
+                      className="h-8 font-mono text-xs font-medium"
                     >
                       Revoke
                     </Button>

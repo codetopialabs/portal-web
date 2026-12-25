@@ -414,9 +414,9 @@ function DeleteAccountModal() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <Button
-        variant="outline"
+        variant="danger"
         onClick={() => setOpen(true)}
-        className="h-9 rounded-none border-red-300 text-red-600 font-mono text-xs px-5 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all shrink-0"
+        className="h-9 rounded-none font-mono text-xs px-5 shrink-0"
       >
         Delete Account
       </Button>
@@ -463,9 +463,10 @@ function DeleteAccountModal() {
             Cancel
           </Button>
           <Button
+            variant="destructive"
             onClick={handleDelete}
             disabled={isDeleting || !password}
-            className="rounded-none bg-red-600 hover:bg-red-700 text-white"
+            className="rounded-none"
           >
             {isDeleting ? "Deleting…" : "Delete My Account"}
           </Button>

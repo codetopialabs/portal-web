@@ -281,10 +281,10 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {item.status === "approved" && (
               <Button
                 type="button"
-                variant="outline"
+                variant="danger"
                 disabled={review.isPending || (activeAction === "revoke" && !note.trim())}
                 onClick={() => handleActionClick("revoke")}
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+                className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
               >
                 {review.isPending && activeAction === "revoke" ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -299,10 +299,10 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {item.status === "pending" && (
               <Button
                 type="button"
-                variant="outline"
+                variant="warning"
                 disabled={review.isPending}
                 onClick={() => handleActionClick("reject")}
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-600 hover:border-amber-300 hover:text-amber-700 disabled:opacity-40"
+                className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
               >
                 {review.isPending && activeAction === "reject" ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -316,10 +316,11 @@ function ReviewCard({ item }: { item: CareerProgression }) {
             {/* Approve (pending) — always visible, no textarea needed */}
             {item.status === "pending" && (
               <Button
+                variant="success"
                 type="button"
                 disabled={review.isPending}
                 onClick={() => submit("approve")}
-                className="h-7 rounded-none bg-zinc-950 font-mono text-xs font-medium text-white hover:bg-zinc-800"
+                className="h-7 rounded-none font-mono text-xs font-medium"
               >
                 {review.isPending && !activeAction ? (
                   <Loader2 className="h-3 w-3 animate-spin" />

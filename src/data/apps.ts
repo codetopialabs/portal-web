@@ -6,6 +6,7 @@ import {
   GitFork,
   HeartPulse,
   HelpCircle,
+  History,
   Key,
   Layers,
   LayoutDashboard,
@@ -20,12 +21,18 @@ import {
   UsersRound,
 } from "lucide-react";
 import { getRoutePermission, resolvePermission } from "@/lib/permissions";
+import type { InsightsByApp } from "@/types/insights.types";
 import type { NavGroup, NavItem } from "@/types/navigation";
 
+export type AppSlug = keyof InsightsByApp;
+
 export interface PortalApp {
+  slug: AppSlug;
   name: string;
   description: string;
   icon: NavItem["icon"];
+  /** Marks the app's icon and charts. Dark enough for white text on top. */
+  color: string;
   groups: NavGroup[];
 }
 
@@ -50,19 +57,22 @@ function section(
 /** Who can see a section is decided by its page, in ROUTE_PERMISSIONS. */
 const APPS: AppDefinition[] = [
   {
+    slug: "members",
     name: "Members",
     description: "Who is in the community, and what they are allowed to do.",
     icon: Users,
+    color: "#1f6fd1",
     groups: [
-      { label: "Start", items: [section(LayoutDashboard, "Overview", "/admin")] },
       { label: "People", items: [section(Users, "All members", "/admin/members")] },
       { label: "Access", items: [section(ShieldCheck, "Roles", "/admin/roles")] },
     ],
   },
   {
+    slug: "teams",
     name: "Teams",
     description: "The teams, how they are doing, and the projects we track.",
     icon: UsersRound,
+    color: "#0b7f62",
     groups: [
       {
         label: "Teams",
@@ -77,9 +87,11 @@ const APPS: AppDefinition[] = [
     ],
   },
   {
+    slug: "growth",
     name: "Growth",
     description: "Reflections, progress, and recognition for good work.",
     icon: Sprout,
+    color: "#6a4ce2",
     groups: [
       {
         label: "Development",
@@ -106,15 +118,19 @@ const APPS: AppDefinition[] = [
     ],
   },
   {
+    slug: "messages",
     name: "Messages",
     description: "Emails to members.",
     icon: Mail,
+    color: "#c2500c",
     groups: [{ label: "Members", items: [section(Mail, "Emails", "/admin/emails")] }],
   },
   {
+    slug: "developer",
     name: "Developer",
     description: "How other systems connect to the portal.",
     icon: Code2,
+    color: "#b8326c",
     groups: [
       {
         label: "Access",
@@ -133,7 +149,10 @@ function canOpen(href: string, permissions: string[]): boolean {
   return permission !== null && resolvePermission(permission, permissions);
 }
 
-/** The apps a member can use, with only the sections they can open. */
+export const appHome = (app: Pick<PortalApp, "slug">) => `/apps/${app.slug}`;
+
+/** The apps a member can use, with only the sections they can open. Everyone who
+ * can open a section also gets the overview, which shows only those sections. */
 export function getApps(permissions: string[], teamsV2: boolean): PortalApp[] {
   return APPS.map((app) => ({
     ...app,
@@ -147,10 +166,22 @@ export function getApps(permissions: string[], teamsV2: boolean): PortalApp[] {
         ),
       }))
       .filter((group) => group.items.length > 0),
-  })).filter((app) => app.groups.length > 0);
+  }))
+    .filter((app) => app.groups.length > 0)
+    .map((app) => ({
+      ...app,
+      groups: [
+        {
+          label: "Start",
+          items: [
+            section(LayoutDashboard, "Overview", appHome(app)),
+            section(History, "History", `${appHome(app)}/history`),
+          ],
+        },
+        ...app.groups,
+      ],
+    }));
 }
-
-export const appHome = (app: PortalApp) => app.groups[0].items[0].href;
 
 /** The menu link for the current page. The longest match wins, so
  * /admin/reflections/questions does not also mark Reflections. */
@@ -160,9 +191,8 @@ export function findActiveHref(pathname: string, groups: NavGroup[]): string | n
     for (const item of items) {
       const matches =
         pathname === item.activePrefix ||
-        // These two would match every page below them.
-        (!["/", "/admin"].includes(item.activePrefix) &&
-          pathname.startsWith(`${item.activePrefix}/`));
+        // Home would match every page.
+        (item.activePrefix !== "/" && pathname.startsWith(`${item.activePrefix}/`));
       if (matches && item.activePrefix.length > (best?.activePrefix.length ?? -1)) best = item;
     }
   }

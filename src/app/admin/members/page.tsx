@@ -40,14 +40,24 @@ import { cn, getAvatarUrl } from "@/lib/utils";
 import { useEmailAudience } from "@/store/email-audience.store";
 import type { AdminMember } from "@/types/users.types";
 
-type StatusFilter = "all" | "active" | "suspended" | "flagged" | "unverified" | "dormant";
+type StatusFilter =
+  | "all"
+  | "active"
+  | "new"
+  | "suspended"
+  | "flagged"
+  | "unverified"
+  | "not_set_up"
+  | "dormant";
 
 const STATUS_TABS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "active", label: "Active" },
+  { key: "new", label: "New" },
   { key: "suspended", label: "Suspended" },
   { key: "flagged", label: "Flagged" },
   { key: "unverified", label: "Unverified" },
+  { key: "not_set_up", label: "Not set up" },
   { key: "dormant", label: "Dormant" },
 ];
 
@@ -61,6 +71,14 @@ function isDormant(member: AdminMember): boolean {
   if (!reference) return false;
   return Date.now() - new Date(reference).getTime() > DORMANT_THRESHOLD_MS;
 }
+
+const NEW_MEMBER_MS = 30 * 24 * 60 * 60 * 1000;
+
+// The same groups the Members and Messages overviews count.
+const isNew = (member: AdminMember) =>
+  member.isActive && Date.now() - new Date(member.createdAt).getTime() <= NEW_MEMBER_MS;
+const isNotSetUp = (member: AdminMember) =>
+  member.isActive && member.isEmailVerified && !member.isOnboarded;
 
 function formatDate(value: string | null | undefined, fallback = "—") {
   if (!value) return fallback;
@@ -91,14 +109,14 @@ function StatusPill({ member }: { member: AdminMember }) {
     const underReview = member.activeFlag?.profileUpdatedAfterFlag;
     if (underReview) {
       return (
-        <span className="inline-flex items-center gap-1.5 border border-amber-500 bg-amber-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+        <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
           <Clock className="h-3 w-3" />
           Under review
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 border border-red-600 bg-red-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+      <span className="inline-flex items-center gap-1.5 border border-error-200 bg-error-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-error-700">
         <AlertTriangle className="h-3 w-3" />
         Flagged
       </span>
@@ -114,14 +132,14 @@ function StatusPill({ member }: { member: AdminMember }) {
   }
   if (!member.isEmailVerified) {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-amber-500 bg-amber-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+      <span className="inline-flex items-center gap-1.5 border border-warning-300 bg-warning-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-warning-700">
         <Clock className="h-3 w-3" />
         Unverified
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 border border-emerald-600 bg-emerald-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+    <span className="inline-flex items-center gap-1.5 border border-success-200 bg-success-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-success-700">
       <CheckCircle2 className="h-3 w-3" />
       Active
     </span>
@@ -139,14 +157,7 @@ function MembersTableSkeleton() {
   );
 }
 
-const VALID_STATUS_FILTERS: readonly string[] = [
-  "all",
-  "active",
-  "suspended",
-  "flagged",
-  "unverified",
-  "dormant",
-];
+const VALID_STATUS_FILTERS: readonly string[] = STATUS_TABS.map((tab) => tab.key);
 
 function MembersPageContent() {
   const searchParams = useSearchParams();
@@ -182,6 +193,8 @@ function MembersPageContent() {
     else if (statusFilter === "unverified")
       result = result.filter((m) => m.isActive && !m.isEmailVerified);
     else if (statusFilter === "dormant") result = result.filter(isDormant);
+    else if (statusFilter === "new") result = result.filter(isNew);
+    else if (statusFilter === "not_set_up") result = result.filter(isNotSetUp);
     else if (statusFilter === "active")
       result = result.filter((m) => m.isActive && m.isEmailVerified);
     return applyFilterQuery(result, filterQuery);
@@ -200,6 +213,8 @@ function MembersPageContent() {
     if (tab === "suspended") return members.filter((m) => !m.isActive).length;
     if (tab === "unverified") return members.filter((m) => m.isActive && !m.isEmailVerified).length;
     if (tab === "dormant") return members.filter(isDormant).length;
+    if (tab === "new") return members.filter(isNew).length;
+    if (tab === "not_set_up") return members.filter(isNotSetUp).length;
     if (tab === "active") return members.filter((m) => m.isActive && m.isEmailVerified).length;
     return 0;
   };
@@ -225,7 +240,7 @@ function MembersPageContent() {
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-5 flex border-b border-grey-200">
+      <div className="mb-5 flex overflow-x-auto border-b border-grey-200">
         {STATUS_TABS.map((tab) => {
           const isActive = statusFilter === tab.key;
           const count = countFor(tab.key);
@@ -238,7 +253,7 @@ function MembersPageContent() {
                 setPage(1);
               }}
               className={cn(
-                "relative flex items-center gap-1.5 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors",
+                "relative flex shrink-0 items-center gap-1.5 px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors",
                 isActive
                   ? "text-text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-zinc-900"
                   : "text-text-muted hover:text-text-secondary"

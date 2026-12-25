@@ -491,10 +491,10 @@ function ReviewPageContent({ id }: { id: string }) {
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="warning"
                     onClick={() => act("request_changes")}
                     disabled={isPending || annotatedCount === 0}
-                    className="h-11 w-full rounded-none border-error-200 font-mono text-xs font-bold text-error-700 hover:bg-error-50 gap-2 disabled:opacity-40"
+                    className="h-11 w-full rounded-none font-mono text-xs font-bold gap-2 disabled:opacity-40"
                   >
                     <MessageSquareWarning className="h-4 w-4" />
                     Request changes

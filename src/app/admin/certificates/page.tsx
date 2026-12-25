@@ -182,8 +182,8 @@ function CertificateCard({ item }: { item: Certificate }) {
             >
               <Button
                 type="button"
-                variant="outline"
-                className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600"
+                variant="danger"
+                className="h-7 rounded-none font-mono text-xs font-medium"
               >
                 <Trash2 className="h-3 w-3" />
                 Delete
@@ -208,10 +208,10 @@ function CertificateCard({ item }: { item: Certificate }) {
           {canRevoke && item.status === "active" && (
             <Button
               type="button"
-              variant="outline"
+              variant="danger"
               disabled={revoke.isPending || (revoking && !reason.trim())}
               onClick={() => (revoking ? handleRevoke() : setRevoking(true))}
-              className="h-7 rounded-none border-zinc-200 font-mono text-xs font-medium text-zinc-500 hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+              className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
             >
               {revoke.isPending ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -224,11 +224,12 @@ function CertificateCard({ item }: { item: Certificate }) {
 
           {canPublish && item.status === "pending" && (
             <Button
+              variant="success"
               type="button"
               disabled={publish.isPending || !item.artworkUrl}
               onClick={handlePublish}
               title={item.artworkUrl ? undefined : "Upload artwork before publishing"}
-              className="h-7 rounded-none bg-zinc-950 font-mono text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
+              className="h-7 rounded-none font-mono text-xs font-medium disabled:opacity-40"
             >
               {publish.isPending ? (
                 <Loader2 className="h-3 w-3 animate-spin" />

@@ -2,13 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    // Pages that were only placeholders. Temporary, so an address can be used
-    // again if the feature is built.
-    return ["/mentorship", "/resources"].map((source) => ({
-      source,
-      destination: "/",
-      permanent: false,
-    }));
+    return [
+      // Pages that were only placeholders. Temporary, so an address can be used
+      // again if the feature is built.
+      { source: "/mentorship", destination: "/", permanent: false },
+      { source: "/resources", destination: "/", permanent: false },
+      // The old admin overview, which each app's own overview replaced.
+      { source: "/admin", destination: "/apps", permanent: false },
+    ];
   },
   images: {
     dangerouslyAllowSVG: true,

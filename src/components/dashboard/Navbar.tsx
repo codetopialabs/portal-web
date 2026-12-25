@@ -27,8 +27,8 @@ import { useUserStore } from "@/store/user.store";
    System Banner — shared color schema for all sub-navbar notifications.
 
    Variants:
-     warning  → amber solid   — action required, deadline approaching
-     alert    → red solid     — account flagged, destructive issue
+     warning  → soft amber    — action required, deadline approaching
+     alert    → soft red      — account flagged, destructive issue
      info     → zinc solid    — neutral announcement, FYI
 
    All banners follow the same layout and font rules as AccountFlaggedBanner
@@ -37,18 +37,18 @@ import { useUserStore } from "@/store/user.store";
 
 const BANNER_STYLES = {
   warning: {
-    wrap: "border-b border-amber-600 bg-amber-500",
-    icon: "text-white",
-    text: "text-white",
-    label: "font-bold text-white",
-    cta: "border border-white bg-white text-amber-700 hover:bg-amber-50",
+    wrap: "border-b border-warning-300 bg-warning-50",
+    icon: "text-warning-600",
+    text: "text-zinc-700",
+    label: "font-bold text-zinc-950",
+    cta: "border border-warning-700 bg-warning-700 text-white hover:bg-warning-600",
   },
   alert: {
-    wrap: "border-b border-red-700 bg-red-600",
-    icon: "text-white",
-    text: "text-red-100",
-    label: "font-bold text-white",
-    cta: "border border-white bg-white text-red-700 hover:bg-red-50",
+    wrap: "border-b border-error-300 bg-error-50",
+    icon: "text-error-600",
+    text: "text-zinc-700",
+    label: "font-bold text-zinc-950",
+    cta: "border border-error-600 bg-error-600 text-white hover:bg-error-700",
   },
   info: {
     wrap: "border-b border-zinc-600 bg-zinc-800",
@@ -99,7 +99,7 @@ function SystemBanner({
         {moreCount !== undefined && moreCount > 0 && (
           <Link
             href="/notifications"
-            className="hidden shrink-0 items-center gap-1 px-3 py-1 font-mono text-xs font-bold text-white/90 transition-colors hover:text-white sm:inline-flex border border-white/20 hover:bg-white/10"
+            className={`hidden shrink-0 items-center gap-1 px-1 py-1 font-mono text-xs font-bold underline-offset-4 hover:underline sm:inline-flex ${s.text}`}
           >
             +{moreCount} more
           </Link>

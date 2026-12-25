@@ -133,7 +133,10 @@ function BadgeAdminContent() {
           ))}
         </ul>
       ) : (
-        <EmptyState art={search ? "search" : "medal"} title={search ? "No match" : "No badges yet"}>
+        <EmptyState
+          illustration={search ? "empty-box" : "growing"}
+          title={search ? "No match" : "No badges yet"}
+        >
           {search ? "Try a different search." : "Create the first badge for the community."}
         </EmptyState>
       )}
