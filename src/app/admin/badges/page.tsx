@@ -6,25 +6,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminBadges } from "@/hooks/useBadges";
 import { usePermission } from "@/hooks/usePermission";
 import type { Badge } from "@/types/badges.types";
 
-const STATUS_STYLES: Record<Badge["status"], { label: string; classes: string }> = {
-  active: {
-    label: "Active",
-    classes: "border-emerald-300 bg-emerald-50 text-emerald-700",
-  },
-  draft: {
-    label: "Draft",
-    classes: "border-amber-300 bg-amber-50 text-amber-700",
-  },
-  archived: {
-    label: "Archived",
-    classes: "border-zinc-200 bg-zinc-50 text-zinc-500",
-  },
+const STATUS_LABELS: Record<Badge["status"], string> = {
+  active: "Active",
+  draft: "Draft",
+  archived: "Archived",
 };
 
 function BadgeAdminContent() {
@@ -54,12 +46,8 @@ function BadgeAdminContent() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-zinc-200 pb-6">
         <div>
-          <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
-            Recognition system
-          </p>
-          <h1 className="mt-1 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
-            Badges
-          </h1>
+          <p className="font-mono text-xs font-medium text-zinc-400">Recognition system</p>
+          <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight text-zinc-950">Badges</h1>
           <p className="mt-2 max-w-xl font-mono text-xs leading-6 text-zinc-500">
             Design achievements, build precise award rules, and recognise member progress
             automatically.
@@ -108,68 +96,46 @@ function BadgeAdminContent() {
 
       {/* List */}
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-40 w-full rounded-none" />
+            <Skeleton key={i} className="h-24 w-full rounded-none" />
           ))}
         </div>
       ) : filtered.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((badge) => {
-            const s = STATUS_STYLES[badge.status];
-            return (
+        <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
+          {filtered.map((badge) => (
+            <li key={badge.id}>
               <Link
-                key={badge.id}
                 href={`/admin/badges/${badge.slug}/edit`}
-                className="group border border-zinc-200 bg-white p-5 transition-all hover:border-zinc-950"
+                className="group flex items-center gap-5 py-5 sm:gap-7"
               >
-                <div className="flex items-start gap-4">
-                  {/* Artwork */}
-                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center bg-zinc-50 border border-zinc-100">
-                    {badge.imageUrl ? (
-                      <Image src={badge.imageUrl} alt="" fill className="object-contain p-2" />
-                    ) : (
-                      <Award className="h-8 w-8 text-zinc-200" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <span
-                      className={`inline-block border px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest ${s.classes}`}
-                    >
-                      {s.label}
-                    </span>
-                    <h2 className="mt-2 truncate font-sans text-base font-black text-zinc-950">
-                      {badge.name}
-                    </h2>
-                    <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-5 text-zinc-400">
-                      {badge.description}
-                    </p>
-                  </div>
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center border border-zinc-200 bg-white transition-colors group-hover:border-zinc-950">
+                  {badge.imageUrl ? (
+                    <Image src={badge.imageUrl} alt="" fill className="object-contain p-2" />
+                  ) : (
+                    <Award className="h-6 w-6 text-zinc-400" />
+                  )}
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-4">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-zinc-400">
-                    <Award className="h-3 w-3" /> {badge.awardCount} awarded
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-300">
-                    Rule v{badge.criteriaVersion}
-                  </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-sans text-lg font-bold text-zinc-950 group-hover:underline group-hover:underline-offset-4">
+                    {badge.name}
+                  </h2>
+                  <p className="mt-1 line-clamp-2 max-w-xl font-mono text-sm leading-6 text-zinc-500">
+                    {badge.description}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right font-mono text-sm text-zinc-500">
+                  <p className="font-medium text-zinc-950">{STATUS_LABELS[badge.status]}</p>
+                  <p className="mt-1">{badge.awardCount} awarded</p>
                 </div>
               </Link>
-            );
-          })}
-        </div>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <div className="border border-dashed border-zinc-200 py-24 text-center">
-          <Award className="mx-auto h-8 w-8 text-zinc-200" />
-          <h2 className="mt-4 font-sans text-base font-black uppercase tracking-widest text-zinc-950">
-            No badges found
-          </h2>
-          <p className="mt-1 font-mono text-xs text-zinc-400">
-            {search
-              ? "Try a different search term."
-              : "Create the first achievement for your community."}
-          </p>
-        </div>
+        <EmptyState illustration="growing" title={search ? "No match" : "No badges yet"}>
+          {search ? "Try a different search." : "Create the first badge for the community."}
+        </EmptyState>
       )}
     </div>
   );

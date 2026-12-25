@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ChevronLeft, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import {
   type DiscordRoleValues,
   discordRoleErrors,
 } from "@/components/admin/DiscordRoleFields";
-import { PermissionSelectSheet } from "@/components/admin/PermissionSelectSheet";
+import { PermissionPicker } from "@/components/admin/PermissionPicker";
 import { ScopeChips } from "@/components/admin/ScopeChips";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,6 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
     role.requiresContribution ?? false
   );
   const [permissions, setPermissions] = useState<string[]>(role.permissions ?? []);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [discord, setDiscord] = useState<DiscordRoleValues>({
     discordRoleId: role.discordRoleId ?? "",
     color: role.color ?? "",
@@ -355,15 +354,7 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
           ) : (
             <ScopeChips scopes={compressed} max={40} />
           )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPickerOpen(true)}
-            className="h-10 rounded-none font-mono text-xs font-bold"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Edit permissions
-          </Button>
+          <PermissionPicker selected={permissions} onChange={setPermissions} />
         </div>
       </section>
 
@@ -389,15 +380,6 @@ function RoleEditFields({ slug, role }: { slug: string; role: RoleDetail }) {
           Discard
         </Link>
       </div>
-
-      <PermissionSelectSheet
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        selected={permissions}
-        onChange={setPermissions}
-        title="Role permissions"
-        description="Choose the scopes this role grants. Destructive permissions must be selected explicitly."
-      />
     </form>
   );
 }

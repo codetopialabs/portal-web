@@ -87,10 +87,10 @@ export function LoginForm({
 
   return (
     <div className="w-full max-w-[420px]">
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-sans font-bold text-white">Sign In</h2>
-          <p className="font-mono text-sm text-zinc-400">Continue to Codetopia Community</p>
+      <div className="space-y-8">
+        <div className="space-y-2">
+          <h1 className="font-sans text-4xl font-bold tracking-tight text-white">Welcome back</h1>
+          <p className="font-mono text-sm text-zinc-400">Sign in to Codetopia Community.</p>
         </div>
 
         {sessionExpired && (

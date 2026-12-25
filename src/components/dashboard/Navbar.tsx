@@ -126,6 +126,9 @@ const routeLabels: Record<string, string> = {
   recognitions: "Wall of Impact",
 };
 
+/** Record numbers and UUIDs, which have no page of their own. */
+const isRecordId = (seg: string) => /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27})$/i.test(seg);
+
 function resolveLabel(seg: string): string {
   return routeLabels[seg] ?? seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -143,12 +146,13 @@ function Breadcrumbs() {
     );
   }
 
-  const crumbs = segments.map((seg, idx) => {
+  const crumbs = segments.flatMap((seg, idx) => {
+    if (isRecordId(seg)) return [];
     const path = `/${segments.slice(0, idx + 1).join("/")}`;
     const href = path === "/admin" ? "/apps" : path;
     const label = resolveLabel(seg);
     const isLast = idx === segments.length - 1;
-    return { href, label, isLast };
+    return [{ href, label, isLast }];
   });
 
   return (

@@ -102,20 +102,20 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: "Companies that help us",
-    text: "These companies handle data for us, and some are outside your country. We do not sell your data.",
+    text: "These companies handle data for us, and some are outside your country. They may only use it to do that work. We do not sell your data. Email us if you want to know more about them.",
     points: [
-      "Vercel, Amazon Web Services and Neon: running the portal and storing its data.",
-      "Resend: sending emails.",
-      "Cloudinary: storing pictures.",
-      "Google and GitHub: signing in, if you choose them.",
-      "Discord: the community server, if you connect it.",
+      "Hosting and storage, to run the portal and keep its data and pictures.",
+      "Email delivery, to send you messages about your account and the community.",
+      "Visit statistics, only if you allow them.",
+      "The sign-in service you choose, if you don't use a password.",
+      "Discord, if you connect your account.",
     ],
   },
   {
     title: "Cookies and storage",
     points: [
       "Essentials keep you signed in and remember your settings. They are always on.",
-      "Visit statistics from Vercel load only if you allow them.",
+      "Visit statistics load only if you allow them.",
       "You can change your mind at any time with Cookie settings, at the bottom of this page or in Settings, under Privacy.",
     ],
   },

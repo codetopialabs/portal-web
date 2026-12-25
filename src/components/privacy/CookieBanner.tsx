@@ -62,9 +62,7 @@ function Banner({ analytics, reopened }: { analytics: boolean; reopened: boolean
                   />
                   <span>
                     <span className="block font-semibold">Visit statistics</span>
-                    <span className="text-zinc-400">
-                      Which pages are opened, counted by Vercel. No names.
-                    </span>
+                    <span className="text-zinc-400">Which pages are opened. No names.</span>
                   </span>
                 </label>
               </li>

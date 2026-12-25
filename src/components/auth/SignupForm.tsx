@@ -53,7 +53,9 @@ export function SignupForm() {
             <Mail className="w-6 h-6 text-emerald-400" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-2xl font-sans font-bold text-white">Check your email</h2>
+            <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
+              Check your email
+            </h1>
             <p className="font-mono text-sm text-zinc-400">{mutation.data.detail}</p>
           </div>
           <Link
@@ -69,10 +71,12 @@ export function SignupForm() {
 
   return (
     <div className="w-full max-w-[420px]">
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-sans font-bold text-white">Create Account</h2>
-          <p className="font-mono text-sm text-zinc-400">Join Codetopia Community</p>
+      <div className="space-y-8">
+        <div className="space-y-2">
+          <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
+            Join the community
+          </h1>
+          <p className="font-mono text-sm text-zinc-400">Create your account.</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

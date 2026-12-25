@@ -1,27 +1,24 @@
 "use client";
 
-import { ClipboardCheck, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { ContributionCard } from "@/components/community-teams/ContributionCard";
-import { SubmitContributionDialog } from "@/components/community-teams/SubmitContributionDialog";
 import { DashboardShell } from "@/components/dashboard/Shell";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyContributions, useWithdrawContribution } from "@/hooks/useCommunityTeams";
 import { useFeature } from "@/hooks/useFeatures";
-import { useUserStore } from "@/store/user.store";
 
 // Teams v2: a member's own contributions, and where they submit new ones.
 
 function ContributionsContent() {
   const teamsV2 = useFeature("teamsV2");
-  const primaryTeam = useUserStore((s) => s.profile?.primaryTeam?.slug);
   const { data: contributions, isLoading } = useMyContributions();
   const { mutate: withdraw, isPending: withdrawing } = useWithdrawContribution();
-  const [open, setOpen] = useState(false);
 
   const approved = contributions?.filter((c) => c.status === "approved").length ?? 0;
 
@@ -41,26 +38,21 @@ function ContributionsContent() {
           </div>
           {teamsV2 && (
             <Button
-              type="button"
-              onClick={() => setOpen(true)}
+              asChild
               className="h-10 rounded-none bg-grey-900 px-6 font-mono text-sm font-medium hover:bg-grey-800"
             >
-              <Plus className="mr-1.5 h-3.5 w-3.5" />
-              Submit a contribution
+              <Link href="/contributions/new">
+                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                Submit a contribution
+              </Link>
             </Button>
           )}
         </div>
 
         {!teamsV2 && (
-          <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-            <ClipboardCheck className="mx-auto h-6 w-6 text-grey-300" />
-            <p className="mt-3 font-sans text-base font-black text-text-primary">
-              Not available yet
-            </p>
-            <p className="mt-1 font-mono text-xs text-text-tertiary">
-              The new team structure has not been switched on.
-            </p>
-          </div>
+          <EmptyState illustration="waiting" title="Not available yet">
+            The new team structure has not been switched on.
+          </EmptyState>
         )}
 
         {teamsV2 && isLoading && (
@@ -72,15 +64,9 @@ function ContributionsContent() {
         )}
 
         {teamsV2 && contributions && contributions.length === 0 && (
-          <div className="border border-dashed border-grey-300 bg-white p-14 text-center">
-            <ClipboardCheck className="mx-auto h-6 w-6 text-grey-300" />
-            <p className="mt-3 font-sans text-base font-black text-text-primary">
-              Nothing submitted yet
-            </p>
-            <p className="mt-1 font-mono text-xs text-text-tertiary">
-              Hosted a session, designed a flyer, wrote a guide, fixed a bug? Submit it with a link.
-            </p>
-          </div>
+          <EmptyState illustration="empty-box" title="Nothing submitted yet">
+            Hosted a session, designed a flyer, wrote a guide, fixed a bug? Submit it with a link.
+          </EmptyState>
         )}
 
         {teamsV2 && contributions && contributions.length > 0 && (
@@ -117,8 +103,6 @@ function ContributionsContent() {
             </div>
           </>
         )}
-
-        <SubmitContributionDialog open={open} onOpenChange={setOpen} defaultTeam={primaryTeam} />
       </div>
     </DashboardShell>
   );

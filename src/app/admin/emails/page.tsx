@@ -23,12 +23,8 @@ function EmailHistoryContent() {
     <div className="pb-20 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-zinc-200 pb-6">
         <div>
-          <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
-            Communications
-          </p>
-          <h1 className="mt-1 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
-            Emails
-          </h1>
+          <p className="font-mono text-xs font-medium text-zinc-400">Communications</p>
+          <h1 className="mt-1 font-sans text-4xl font-bold tracking-tight text-zinc-950">Emails</h1>
           <p className="mt-2 max-w-xl font-mono text-xs leading-6 text-zinc-500">
             History of every email sent from the portal. Compose a new one from the{" "}
             <Link href="/admin/members" className="underline hover:text-zinc-950">

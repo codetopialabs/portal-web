@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ChevronLeft, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import {
   type DiscordRoleValues,
   discordRoleErrors,
 } from "@/components/admin/DiscordRoleFields";
-import { PermissionSelectSheet } from "@/components/admin/PermissionSelectSheet";
+import { PermissionPicker } from "@/components/admin/PermissionPicker";
 import { ScopeChips } from "@/components/admin/ScopeChips";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,6 @@ function NewRoleForm() {
   const [teamRoleRequirement, setTeamRoleRequirement] = useState<"any" | "lead_or_owner">("any");
   const [requiresContribution, setRequiresContribution] = useState(false);
   const [permissions, setPermissions] = useState<string[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [discord, setDiscord] = useState<DiscordRoleValues>({
     discordRoleId: "",
     color: "",
@@ -325,20 +324,12 @@ function NewRoleForm() {
         <div className="space-y-4 p-5">
           {permissions.length === 0 ? (
             <p className="font-mono text-sm text-text-tertiary">
-              No permissions yet. Add the scopes this role should grant.
+              No permissions yet. Tick the ones this role should give.
             </p>
           ) : (
             <ScopeChips scopes={compressed} max={40} />
           )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPickerOpen(true)}
-            className="h-10 rounded-none font-mono text-xs font-bold"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            {permissions.length === 0 ? "Select permissions" : "Edit permissions"}
-          </Button>
+          <PermissionPicker selected={permissions} onChange={setPermissions} />
         </div>
       </section>
 
@@ -364,15 +355,6 @@ function NewRoleForm() {
           Cancel
         </Link>
       </div>
-
-      <PermissionSelectSheet
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        selected={permissions}
-        onChange={setPermissions}
-        title="Role permissions"
-        description="Choose the scopes this role grants. Destructive permissions must be selected explicitly."
-      />
     </form>
   );
 }

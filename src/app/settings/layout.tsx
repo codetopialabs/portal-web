@@ -34,7 +34,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             className="flex overflow-x-auto overflow-y-hidden border-b border-zinc-200"
           >
             {tabs.map((tab) => {
-              const isActive = pathname === tab.href;
+              const isActive = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
               return (
                 <Link
                   key={tab.href}

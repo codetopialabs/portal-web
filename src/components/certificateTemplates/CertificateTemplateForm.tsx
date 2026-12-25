@@ -212,7 +212,7 @@ export function CertificateTemplateForm({ template }: { template?: CertificateTe
             <ArrowLeft className="h-3 w-3" />
             Certificate Templates
           </Link>
-          <h1 className="mt-3 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
+          <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-zinc-950">
             {template ? "Edit template" : "New template"}
           </h1>
           {template && (

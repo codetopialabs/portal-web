@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Award, Crown, Trophy, Users } from "lucide-react";
+import { ArrowRight, Award } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,10 +14,10 @@ function Confetti() {
     const delay = Math.random() * 0.5;
     const duration = 2 + Math.random() * 1.5;
     const rotation = Math.random() * 720 - 360;
-    const hue = [45, 38, 50, 0, 200, 280, 120][i % 7];
+    const color = ["#FFFFFF", "#D4D4D8", "#71717A"][i % 3];
     const size = 4 + Math.random() * 5;
     const drift = (Math.random() - 0.5) * 60;
-    return { id: i, left, delay, duration, rotation, hue, size, drift };
+    return { id: i, left, delay, duration, rotation, color, size, drift };
   });
 
   return (
@@ -35,7 +35,7 @@ function Confetti() {
               "--drift": `${p.drift}px`,
               width: `${p.size}px`,
               height: `${p.size * (Math.random() > 0.5 ? 2.5 : 1)}px`,
-              backgroundColor: `hsl(${p.hue}, 85%, 60%)`,
+              backgroundColor: p.color,
               borderRadius: Math.random() > 0.5 ? "50%" : "1px",
             } as React.CSSProperties
           }
@@ -46,10 +46,9 @@ function Confetti() {
 }
 
 function holderLabel(count: number): string {
-  if (count <= 1) return "First to earn this badge!";
-  if (count <= 5) return `Rare — only ${count} holders`;
-  if (count <= 20) return `${count} members earned this`;
-  return `Joined ${count} holders`;
+  if (count <= 1) return "You're the first to earn it.";
+  if (count <= 5) return `Only ${count} members have it.`;
+  return `${count} members have it.`;
 }
 
 export function BadgeCelebration() {
@@ -109,8 +108,6 @@ export function BadgeCelebration() {
   if (!award) return null;
 
   const count = award.badge.awardCount ?? 0;
-  const isFirst = count <= 1;
-  const isRare = count <= 5;
   const revealed = phase !== "enter";
 
   return (
@@ -123,105 +120,57 @@ export function BadgeCelebration() {
       <Confetti />
 
       <div
-        className="relative w-full max-w-xs overflow-visible"
+        className="relative w-full max-w-md"
         role="dialog"
         aria-modal="true"
         aria-label={`Badge earned: ${award.badge.name}`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.key === "Escape" && close()}
       >
-        <div className="relative overflow-hidden border border-amber-400/20 bg-zinc-950">
-          {/* Shimmer bar */}
-          <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-600 via-amber-300 to-amber-600 animate-[shimmer_2s_linear_infinite] bg-[length:200%_100%]" />
-
-          {/* Badge artwork — the hero */}
-          <div className="relative flex justify-center bg-gradient-to-b from-amber-400/[0.06] to-transparent px-6 pt-8 pb-5">
-            {/* Glow */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-32 w-32 animate-[glow-pulse_2.5s_ease-in-out_infinite] rounded-full bg-amber-400/20 blur-2xl" />
-
-            <div
-              className={`relative flex h-28 w-28 items-center justify-center rounded-full border border-amber-400/30 bg-gradient-to-b from-white/10 to-white/[0.03] shadow-[0_0_40px_rgba(251,191,36,0.12)] transition-all duration-600 ${
-                revealed ? "scale-100 opacity-100" : "scale-0 opacity-0"
-              }`}
-            >
-              {award.badge.imageUrl ? (
-                <div className="relative h-20 w-20 drop-shadow-[0_0_8px_rgba(251,191,36,0.25)]">
-                  <Image
-                    src={award.badge.imageUrl}
-                    alt={award.badge.name}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              ) : (
-                <Award className="h-12 w-12 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.25)]" />
-              )}
-            </div>
+        <div className="border border-zinc-700 bg-black p-8 text-white sm:p-10">
+          {/* Badge art is mostly black line drawings, so it sits on white. */}
+          <div
+            className={`relative flex h-40 w-40 items-center justify-center bg-white transition-all duration-500 ${
+              revealed ? "scale-100 opacity-100" : "scale-75 opacity-0"
+            }`}
+          >
+            {award.badge.imageUrl ? (
+              <Image
+                src={award.badge.imageUrl}
+                alt=""
+                fill
+                sizes="160px"
+                className="object-contain p-3"
+              />
+            ) : (
+              <Award className="h-16 w-16 text-zinc-400" />
+            )}
           </div>
-
-          {/* Content — tight, no wasted space */}
-          <div className="px-6 pb-6 text-center">
-            <p
-              className={`font-mono text-[9px] font-black uppercase tracking-[0.3em] text-amber-400 transition-all duration-400 ${
-                revealed ? "opacity-100" : "translate-y-1 opacity-0"
-              }`}
-            >
-              Achievement unlocked
-            </p>
-
-            <h2
-              className={`mt-2 font-sans text-xl font-black uppercase tracking-widest text-white transition-all duration-400 delay-100 ${
-                revealed ? "opacity-100" : "translate-y-2 opacity-0"
-              }`}
-            >
-              {award.badge.name}
-            </h2>
-
-            <p
-              className={`mt-1.5 font-mono text-[10px] leading-5 text-zinc-500 transition-all duration-400 delay-150 ${
-                revealed ? "opacity-100" : "translate-y-2 opacity-0"
-              }`}
-            >
+          <div
+            className={`transition-all delay-100 duration-500 ${
+              revealed ? "opacity-100" : "translate-y-2 opacity-0"
+            }`}
+          >
+            <p className="mt-8 font-mono text-sm text-zinc-400">You earned a badge</p>
+            <h2 className="mt-1 font-sans text-3xl font-bold tracking-tight">{award.badge.name}</h2>
+            <p className="mt-3 font-mono text-sm leading-6 text-zinc-300">
               {award.reason || award.badge.description}
             </p>
-
-            {/* Metrics row */}
-            <div
-              className={`mt-4 flex items-center justify-center gap-3 transition-all duration-400 delay-200 ${
-                revealed ? "opacity-100" : "translate-y-2 opacity-0"
-              }`}
-            >
-              <span className="inline-flex items-center gap-1 border border-zinc-800 px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-zinc-500">
-                {isFirst ? (
-                  <Crown className="h-3 w-3 text-amber-400" />
-                ) : isRare ? (
-                  <Trophy className="h-3 w-3 text-amber-400" />
-                ) : (
-                  <Users className="h-3 w-3 text-zinc-600" />
-                )}
-                {holderLabel(count)}
-              </span>
-            </div>
-
-            {/* Actions */}
-            <div
-              className={`mt-5 flex flex-col items-center gap-2 transition-all duration-400 delay-300 ${
-                revealed ? "opacity-100" : "translate-y-2 opacity-0"
-              }`}
-            >
+            <p className="mt-3 font-mono text-sm text-zinc-500">{holderLabel(count)}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/badges"
                 onClick={close}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 bg-amber-400 font-mono text-[10px] font-black uppercase tracking-widest text-zinc-950 transition-colors hover:bg-amber-300"
+                className="inline-flex h-11 items-center justify-center gap-2 bg-white px-5 font-mono text-sm font-medium text-black hover:bg-zinc-200"
               >
-                View collection <ArrowRight className="h-3 w-3" />
+                See my badges <ArrowRight className="h-4 w-4" />
               </Link>
               <button
                 type="button"
                 onClick={close}
-                className="py-1 font-mono text-[10px] text-zinc-600 transition-colors hover:text-zinc-400"
+                className="h-11 border border-zinc-700 px-5 font-mono text-sm text-zinc-300 hover:border-white hover:text-white"
               >
-                Dismiss{queue.length > 1 ? ` (${queue.length - 1} more)` : ""}
+                {queue.length > 1 ? `Next (${queue.length - 1} more)` : "Close"}
               </button>
             </div>
           </div>

@@ -401,7 +401,7 @@ function ReflectionSettingsContent() {
           <CalendarClock className="h-4 w-4 text-zinc-400" />
           <p className="font-mono text-xs font-medium text-zinc-400">Admin · Reflections</p>
         </div>
-        <h1 className="font-sans text-4xl font-black uppercase tracking-widest text-zinc-900">
+        <h1 className="font-sans text-4xl font-bold tracking-tight text-zinc-900">
           Cycle Settings
         </h1>
         <p className="mt-3 font-mono text-sm text-zinc-400">

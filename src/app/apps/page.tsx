@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { DashboardShell } from "@/components/dashboard/Shell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { appHome } from "@/data/apps";
 import { useApps } from "@/hooks/useApps";
 
@@ -12,9 +13,10 @@ function AppList() {
 
   if (apps.length === 0) {
     return (
-      <p className="font-mono text-sm text-zinc-500">
-        You don't have any apps. They are for people who help run the community.
-      </p>
+      <EmptyState illustration="waiting" title="No apps yet">
+        Apps are for people who help run the community. When you get a role that needs one, it
+        appears here.
+      </EmptyState>
     );
   }
 

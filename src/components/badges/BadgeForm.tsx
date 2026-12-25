@@ -824,7 +824,7 @@ export function BadgeForm({ badge }: { badge?: Badge }) {
             <ArrowLeft className="h-3 w-3" />
             Badges
           </Link>
-          <h1 className="mt-3 font-sans text-3xl font-black uppercase tracking-widest text-zinc-950">
+          <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-zinc-950">
             {badge ? "Edit badge" : "New badge"}
           </h1>
           {badge && (

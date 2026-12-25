@@ -34,7 +34,9 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/admin/members/[username]": "users.view",
   "/admin/members/[username]/edit": "users.edit",
   "/admin/api-keys": "api_keys.view",
+  "/admin/api-keys/new": "api_keys.create",
   "/admin/emails": "emails.view",
+  "/admin/emails/new": "emails.send",
   "/admin/oauth-apps": "oauth_apps.view",
   "/admin/oauth-apps/new": "oauth_apps.create",
   "/admin/reflections": "reflections.view_any",
@@ -44,6 +46,7 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/admin/teams": "admin.panel.access",
   "/admin/teams/[teamSlug]": "admin.panel.access",
   "/admin/departments": "admin.panel.access",
+  "/admin/departments/new": "admin.panel.access",
   "/admin/departments/[slug]": "admin.panel.access",
   "/admin/badges": "badges.view",
   "/admin/badges/new": "badges.create",
@@ -61,6 +64,7 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/reflections/submit": "reflections.submit",
   "/settings/profile": "profile.edit",
   "/settings/career": "career_progressions.submit",
+  "/settings/career/new": "career_progressions.submit",
   "/settings/security": "security.view",
   "/settings/privacy": "authenticated",
   "/community": "authenticated",
@@ -68,6 +72,7 @@ export const ROUTE_PERMISSIONS: Record<string, string | "authenticated"> = {
   "/teams": "teams.view",
   "/my-team": "authenticated", // Teams v2; the page itself checks lead/deputy
   "/contributions": "authenticated", // Teams v2
+  "/contributions/new": "authenticated", // Teams v2
   "/admin/team-health": "community_teams.health", // Teams v2
   "/teams/new": "teams.create",
   "/teams/browse": "authenticated",
@@ -91,6 +96,10 @@ export const DYNAMIC_ROUTE_PERMISSIONS: Array<{
     permission: "profile.view",
   },
   { pattern: /^\/teams\/[^/]+(\/.*)?$/, permission: "authenticated" }, // Scoped checks handled in-page or by backend
+  { pattern: /^\/settings\/career\/[^/]+\/edit$/, permission: "career_progressions.submit" },
+  { pattern: /^\/admin\/api-keys\/[^/]+\/edit$/, permission: "api_keys.edit" },
+  { pattern: /^\/admin\/members\/[^/]+\/flag$/, permission: "users.flag" },
+  { pattern: /^\/admin\/departments\/[^/]+\/edit$/, permission: "admin.panel.access" },
   { pattern: /^\/admin\/departments\/[^/]+$/, permission: "admin.panel.access" },
   { pattern: /^\/admin\/roles\/[^/]+\/edit$/, permission: "roles.edit" },
   { pattern: /^\/admin\/roles\/[^/]+$/, permission: "roles.view" },

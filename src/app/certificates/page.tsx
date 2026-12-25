@@ -139,12 +139,8 @@ function CertificatesContent() {
     <DashboardShell>
       <div className="mx-auto max-w-6xl space-y-8 pb-16">
         <header className="border-b border-zinc-200 pb-7">
-          <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
-            Your record
-          </p>
-          <h1 className="mt-5 font-sans text-3xl font-black uppercase tracking-widest sm:text-4xl">
-            Certificates
-          </h1>
+          <p className="font-mono text-xs font-medium text-zinc-400">Your record</p>
+          <h1 className="mt-5 font-sans text-4xl font-bold tracking-tight">Certificates</h1>
           <p className="mt-3 max-w-xl font-mono text-xs leading-6 text-zinc-500">
             Every certificate issued to you, ready to download.
           </p>

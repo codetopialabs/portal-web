@@ -3,8 +3,6 @@
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { ContributionQueue } from "@/components/community-teams/ContributionQueue";
 import { HealthPill } from "@/components/community-teams/pills";
@@ -27,7 +25,6 @@ function TeamDetailContent() {
   const { data: departments } = useDepartments();
   const { data: healthRows } = useTeamHealth();
   const fullAccess = usePermission("community_teams.edit_roster");
-  const [editing, setEditing] = useState(false);
 
   const department = departments?.find((d) => d.slug === slug);
   const health = healthRows?.find((row) => row.slug === slug);
@@ -76,14 +73,11 @@ function TeamDetailContent() {
               )}
             </div>
             {department && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEditing(true)}
-                className="h-10 rounded-none font-mono text-xs"
-              >
-                <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                Edit team
+              <Button asChild variant="outline" className="h-10 rounded-none font-mono text-xs">
+                <Link href={`/admin/departments/${slug}/edit`}>
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  Edit team
+                </Link>
               </Button>
             )}
           </div>
@@ -120,10 +114,6 @@ function TeamDetailContent() {
           </section>
 
           <ContributionQueue slug={team.slug} teamName={team.name} />
-
-          {department && (
-            <DepartmentDialog open={editing} onOpenChange={setEditing} department={department} />
-          )}
         </div>
       )}
     </div>

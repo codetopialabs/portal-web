@@ -13,7 +13,7 @@ import {
   UserX,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import type { FilterQuery } from "@/components/admin/MemberFilterBuilder";
 import {
@@ -23,7 +23,6 @@ import {
   MemberFilterBuilder,
 } from "@/components/admin/MemberFilterBuilder";
 import { RouteGuard } from "@/components/auth/RouteGuard";
-import { ComposeEmailDialog } from "@/components/emails/ComposeEmailDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,6 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminMembers } from "@/hooks/useAdmin";
 import { usePermission } from "@/hooks/usePermission";
 import { cn, getAvatarUrl } from "@/lib/utils";
+import { useEmailAudience } from "@/store/email-audience.store";
 import type { AdminMember } from "@/types/users.types";
 
 type StatusFilter = "all" | "active" | "suspended" | "flagged" | "unverified" | "dormant";
@@ -205,7 +205,8 @@ function MembersPageContent() {
   };
 
   const canEmail = usePermission("emails.send");
-  const [composeOpen, setComposeOpen] = useState(false);
+  const router = useRouter();
+  const setAudience = useEmailAudience((state) => state.setAudience);
 
   const audienceSummary = [
     `Status: ${STATUS_TABS.find((t) => t.key === statusFilter)?.label ?? statusFilter}`,
@@ -219,12 +220,8 @@ function MembersPageContent() {
     <div className="pb-20">
       {/* Header */}
       <div className="mb-6">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted">
-          Admin Panel
-        </p>
-        <h1 className="font-sans text-3xl font-black uppercase tracking-tight text-text-primary">
-          Members
-        </h1>
+        <p className="font-mono text-xs font-medium text-text-muted">Admin Panel</p>
+        <h1 className="font-sans text-4xl font-bold tracking-tight text-text-primary">Members</h1>
       </div>
 
       {/* Filter tabs */}
@@ -291,20 +288,19 @@ function MembersPageContent() {
             variant="outline"
             className="h-10 rounded-none font-mono text-xs font-bold"
             disabled={filteredMembers.length === 0}
-            onClick={() => setComposeOpen(true)}
+            onClick={() => {
+              setAudience(
+                filteredMembers.map((member) => member.id),
+                audienceSummary
+              );
+              router.push("/admin/emails/new");
+            }}
           >
             <Mail className="h-3.5 w-3.5" />
             Email members ({filteredMembers.length})
           </Button>
         )}
       </div>
-
-      <ComposeEmailDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        recipients={filteredMembers}
-        audienceSummary={audienceSummary}
-      />
 
       {/* Table */}
       {isLoading && <MembersTableSkeleton />}
