@@ -584,3 +584,26 @@ html {
     transform: translateX(200%) skewX(-15deg);
   }
 }
+/* The light that runs along the brackets on the sign-in pages. */
+.auth-beam {
+  stroke-dasharray: 0.3 1.4;
+  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.9));
+  stroke-dashoffset: 0.32;
+  animation: auth-beam 6s ease-in-out infinite;
+}
+
+@keyframes auth-beam {
+  0% {
+    stroke-dashoffset: 0.32;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: -1.03;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-beam {
+    display: none;
+  }
+}

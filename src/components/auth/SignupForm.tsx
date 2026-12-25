@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -49,9 +49,6 @@ export function SignupForm() {
     return (
       <div className="w-full max-w-[420px]">
         <div className="space-y-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/20">
-            <Mail className="w-6 h-6 text-emerald-400" />
-          </div>
           <div className="space-y-1">
             <h1 className="font-sans text-4xl font-bold tracking-tight text-white">
               Check your email
@@ -60,7 +57,7 @@ export function SignupForm() {
           </div>
           <Link
             href="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 font-mono text-sm font-medium text-white py-2.5 px-4 hover:bg-white/10 hover:border-white/20 transition-colors"
+            className="flex w-full items-center justify-center gap-2 h-11 border border-zinc-700 bg-zinc-900 font-mono text-sm font-medium text-white py-2.5 px-4 hover:bg-white/10 hover:border-white/20 transition-colors"
           >
             Back to sign in <ArrowRight className="w-3.5 h-3.5" />
           </Link>

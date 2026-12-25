@@ -37,13 +37,10 @@ export function SocialButtons({
 
   return (
     <>
-      <div className="relative py-1">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-zinc-700/60" />
-        </div>
-        <div className="relative flex justify-center text-xs text-zinc-500">
-          <span className="bg-black px-3">{label}</span>
-        </div>
+      <div className="flex items-center gap-3 py-1 text-xs text-zinc-400">
+        <span className="h-px flex-1 bg-zinc-700/60" />
+        {label}
+        <span className="h-px flex-1 bg-zinc-700/60" />
       </div>
 
       <div className="grid grid-flow-col auto-cols-fr gap-3">
