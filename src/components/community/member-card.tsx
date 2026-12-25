@@ -1,6 +1,5 @@
 import { MapPin } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { PiGithubLogo, PiGlobeSimple, PiLinkedinLogo, PiXLogo } from "react-icons/pi";
 import { daysSince } from "@/components/insights/format";
 import { getAvatarUrl, sanitizeHandle } from "@/lib/utils";
@@ -29,86 +28,73 @@ function linksOf(member: CommunityMember) {
   ].filter((link) => link !== "" && link != null);
 }
 
-/** Only says what the member filled in. The whole card opens their profile,
- * apart from the links in it. */
+/** A few short lines, the same ones for everybody, so a profile with little
+ * filled in doesn't leave a hole. The whole card opens the profile, apart from
+ * the links in it. */
 export function MemberCard({ member, isYou }: { member: CommunityMember; isYou: boolean }) {
-  const roles = rolesOf(member).filter((role) => role !== "Member");
   const field = member.discipline && fieldLabel(member.discipline);
-  const teams = member.teams ?? [];
-  const skills = member.skills.slice(0, SKILLS_SHOWN);
-  const more = member.skills.length - skills.length;
+  const about = [field, member.experienceLevel].filter(Boolean).join(", ");
+  const groups = [
+    ...(member.teams ?? []).map((team) => team.name),
+    ...rolesOf(member).filter((role) => role !== "Member"),
+  ].join(", ");
   const links = linksOf(member);
   const tag = isYou ? "You" : daysSince(member.joinedAt) < NEW_FOR_DAYS ? "New" : null;
 
   return (
-    <article className="group relative flex h-full flex-col border border-zinc-200 bg-white p-5 font-mono transition-colors focus-within:border-zinc-950 hover:border-zinc-950 sm:p-6">
-      <div className="flex items-start gap-4">
-        {/* biome-ignore lint/performance/noImgElement: user-provided image */}
-        <img
-          src={getAvatarUrl(member.profilePictureUrl, member.fullName)}
-          alt=""
-          loading="lazy"
-          className="h-16 w-16 shrink-0 bg-grey-100 object-cover"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-sans text-lg font-bold tracking-tight text-zinc-950 group-hover:underline group-hover:underline-offset-4">
-              <Link
-                href={`/@${member.username}`}
-                className="outline-none after:absolute after:inset-0"
-              >
-                {member.fullName}
-              </Link>
-            </h3>
-            {tag && (
-              <span className="shrink-0 border border-zinc-950 px-1.5 py-0.5 text-xs leading-none text-zinc-950">
-                {tag}
-              </span>
-            )}
-          </div>
-          <p className="truncate text-sm text-zinc-500">@{member.username}</p>
-          {member.currentRole?.trim() && (
-            <p className="mt-0.5 truncate text-sm text-zinc-800">{member.currentRole}</p>
+    <article className="group relative flex h-full items-center gap-4 border border-zinc-200 bg-white p-4 font-mono text-sm transition-colors focus-within:border-zinc-950 hover:border-zinc-950 sm:gap-5">
+      {/* biome-ignore lint/performance/noImgElement: user-provided image */}
+      <img
+        src={getAvatarUrl(member.profilePictureUrl, member.fullName)}
+        alt=""
+        loading="lazy"
+        className="h-20 w-20 shrink-0 self-start bg-grey-100 object-cover sm:h-28 sm:w-28"
+      />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex items-center gap-2">
+          <h3 className="truncate font-sans text-[17px] font-bold tracking-tight text-zinc-950 group-hover:underline group-hover:underline-offset-4">
+            <Link
+              href={`/@${member.username}`}
+              className="outline-none after:absolute after:inset-0"
+            >
+              {member.fullName}
+            </Link>
+          </h3>
+          {tag && (
+            <span className="shrink-0 border border-zinc-950 px-1.5 py-0.5 text-xs leading-none text-zinc-950">
+              {tag}
+            </span>
           )}
         </div>
-      </div>
-
-      <dl className="mt-4 space-y-1.5 text-sm empty:hidden">
-        {field && <Fact name="Specialty">{field}</Fact>}
-        {member.experienceLevel && <Fact name="Level">{member.experienceLevel}</Fact>}
-        {teams.length > 0 && (
-          <Fact name={teams.length > 1 ? "Teams" : "Team"}>
-            {teams.map((team) => team.name).join(", ")}
-          </Fact>
+        <p className="truncate text-zinc-500">
+          {member.currentRole?.trim() || `@${member.username}`}
+        </p>
+        {about && <p className="truncate text-zinc-950">{about}</p>}
+        {(groups || member.location) && (
+          <p className="flex gap-3 text-zinc-500">
+            {groups && <span className="truncate">{groups}</span>}
+            {member.location && (
+              <span className="flex max-w-[60%] shrink-0 items-center gap-1">
+                <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{member.location}</span>
+              </span>
+            )}
+          </p>
         )}
-        {roles.length > 0 && (
-          <Fact name={roles.length > 1 ? "Roles" : "Role"}>{roles.join(", ")}</Fact>
-        )}
-      </dl>
-
-      {skills.length > 0 && (
-        <ul aria-label="Skills" className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
-          {skills.map((skill) => (
-            <li key={skill} className="max-w-40 truncate bg-grey-200 px-2 py-1 text-zinc-800">
-              {skill}
-            </li>
-          ))}
-          {more > 0 && <li className="text-zinc-500">and {more} more</li>}
-        </ul>
-      )}
-
-      {(member.location || links.length > 0) && (
-        <div className="mt-auto pt-5">
-          <div className="flex min-h-8 items-center justify-between gap-4 border-t border-zinc-200 pt-3 text-sm text-zinc-500">
-            <span className="flex min-w-0 items-center gap-1.5">
-              {member.location && (
-                <>
-                  <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{member.location}</span>
-                </>
-              )}
-            </span>
-            <span className="relative -mr-2 flex shrink-0">
+        {(member.skills.length > 0 || links.length > 0) && (
+          <div className="flex items-center justify-between gap-3 pt-1.5">
+            {/* One line of skills: the ones that don't fit wrap out of sight. */}
+            <ul
+              aria-label="Skills"
+              className="flex h-6 min-w-0 flex-wrap gap-1.5 overflow-hidden text-xs"
+            >
+              {member.skills.slice(0, SKILLS_SHOWN).map((skill) => (
+                <li key={skill} className="max-w-32 truncate bg-grey-200 px-2 py-1 text-zinc-800">
+                  {skill}
+                </li>
+              ))}
+            </ul>
+            <span className="relative -my-2 -mr-2 flex shrink-0">
               {links.map(({ label, href, Icon }) => (
                 <a
                   key={label}
@@ -124,17 +110,8 @@ export function MemberCard({ member, isYou }: { member: CommunityMember; isYou: 
               ))}
             </span>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </article>
-  );
-}
-
-function Fact({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <dt className="w-20 shrink-0 text-zinc-500">{name}</dt>
-      <dd className="min-w-0 truncate text-zinc-950">{children}</dd>
-    </div>
   );
 }
