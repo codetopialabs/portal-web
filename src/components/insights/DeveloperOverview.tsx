@@ -1,8 +1,14 @@
 "use client";
 
 import type { ApiKeyState, DeveloperInsights } from "@/types/insights.types";
-import { ago, formatDay, plural } from "./format";
-import { type Fact, Facts, Flag, NeedsYou, Nothing, Row, Rows, Section, Soft, Two } from "./parts";
+import { Ring, TimeAgo, TimeAgoScale } from "./charts";
+import { ago, daysSince, formatDay, plural } from "./format";
+import { Facts, Flag, NeedsYou, Nothing, Row, Rows, Section, Soft, Two } from "./parts";
+import { SquareRow, squareNote, squareSize } from "./squares";
+import { type Tab, Tabs } from "./Tabs";
+
+type ApiKeys = NonNullable<DeveloperInsights["apiKeys"]>;
+type Sites = NonNullable<DeveloperInsights["oauthApps"]>;
 
 const PROBLEMS: Partial<Record<ApiKeyState, string>> = {
   expired: "Expired",
@@ -11,125 +17,192 @@ const PROBLEMS: Partial<Record<ApiKeyState, string>> = {
   never_used: "Never used",
 };
 
+const keysPage = { label: "Open API keys", href: "/admin/api-keys" };
+
 export function DeveloperOverview({ data: { apiKeys, oauthApps } }: { data: DeveloperInsights }) {
-  const keys = apiKeys?.keys ?? [];
+  const tabs: Tab[] = [];
+  if (apiKeys) {
+    tabs.push(
+      { key: "now", label: "Now", content: <Now apiKeys={apiKeys} /> },
+      { key: "keys", label: "API keys", content: <Keys keys={apiKeys.keys} /> }
+    );
+  }
+  if (oauthApps) {
+    tabs.push({ key: "sites", label: "Sites", content: <SitesUsingUs sites={oauthApps} /> });
+  }
+  if (tabs.length === 0) {
+    return <Nothing>There are no numbers for your part of this app yet.</Nothing>;
+  }
+  return <Tabs label="Parts of this overview" tabs={tabs} />;
+}
+
+function Now({ apiKeys }: { apiKeys: ApiKeys }) {
+  const { keys } = apiKeys;
   const count = (...states: ApiKeyState[]) =>
     keys.filter((key) => states.includes(key.state)).length;
-  const keysPage = { label: "Open API keys", href: "/admin/api-keys" };
-  const people = oauthApps?.reduce((sum, app) => sum + app.peopleLast30Days, 0) ?? 0;
-
-  const facts: Fact[] = [
-    ...(apiKeys
-      ? [
-          {
-            label: "API keys that work",
-            value: apiKeys.active,
-          },
-          { label: "used in the last 7 days", value: apiKeys.usedLast7Days },
-        ]
-      : []),
-    ...(oauthApps
-      ? [
-          { label: "sites using our sign-in", value: oauthApps.length },
-          { label: "people signed in to them in 30 days", value: people },
-        ]
-      : []),
-  ];
-
+  const fine = count("ok", "new");
   return (
     <>
-      {apiKeys && (
-        <NeedsYou
+      <NeedsYou
+        items={[
+          {
+            count: count("expired"),
+            title: ["API key has expired", "API keys have expired"],
+            note: "Whatever used it has stopped working. Replace it, or revoke it.",
+            action: keysPage,
+          },
+          {
+            count: count("expires_soon"),
+            title: ["API key expires soon", "API keys expire soon"],
+            note: "Within 14 days. Create a new one before it stops working.",
+            action: keysPage,
+          },
+          {
+            count: count("unused", "never_used"),
+            title: ["API key isn't being used", "API keys aren't being used"],
+            note: "Revoke keys nobody needs. A forgotten key is a way in.",
+            action: keysPage,
+          },
+          {
+            count: keys.filter((key) => key.canDoEverything).length,
+            title: ["API key can do everything", "API keys can do everything"],
+            note: "Give each key only the access it needs.",
+            action: keysPage,
+          },
+        ]}
+      />
+      <Section title="Are our keys in order?">
+        {keys.length === 0 ? (
+          <Nothing>No API keys yet.</Nothing>
+        ) : (
+          <Ring
+            headline={`${fine} of ${keys.length}`}
+            note="in order"
+            slices={[
+              { label: "In use, nothing to do", value: fine, look: "stroke-black bg-black" },
+              {
+                label: "Not used, or expires soon",
+                value: count("unused", "never_used", "expires_soon"),
+                look: "stroke-zinc-500 bg-zinc-500",
+              },
+              {
+                label: "Expired",
+                value: count("expired"),
+                look: "stroke-zinc-300 bg-zinc-300",
+              },
+            ]}
+          />
+        )}
+        <Facts
           items={[
-            {
-              count: count("expired"),
-              title: ["API key has expired", "API keys have expired"],
-              note: "Whatever used it has stopped working. Replace it, or revoke it.",
-              action: keysPage,
-            },
-            {
-              count: count("expires_soon"),
-              title: ["API key expires soon", "API keys expire soon"],
-              note: "Within 14 days. Create a new one before it stops working.",
-              action: keysPage,
-            },
-            {
-              count: count("unused", "never_used"),
-              title: ["API key isn't being used", "API keys aren't being used"],
-              note: "Revoke keys nobody needs. A forgotten key is a way in.",
-              action: keysPage,
-            },
-            {
-              count: keys.filter((key) => key.canDoEverything).length,
-              title: ["API key can do everything", "API keys can do everything"],
-              note: "Give each key only the access it needs.",
-              action: keysPage,
-            },
+            { label: "used in the last 7 days", value: apiKeys.usedLast7Days },
+            { label: "revoked so far", value: apiKeys.revoked },
           ]}
         />
-      )}
+      </Section>
+    </>
+  );
+}
 
-      {apiKeys && (
-        <Section title="API keys" note="The ones that need a look come first." action={keysPage}>
-          {keys.length === 0 ? (
-            <Nothing>No API keys yet.</Nothing>
-          ) : (
-            <Rows>
-              {keys.map((key) => (
-                <Row key={key.id} className="sm:grid-cols-[1.1fr_1fr_1fr_170px]">
-                  <Two title={key.name} note={`${key.prefix}…`} />
-                  <Soft>
-                    {key.canDoEverything
-                      ? "Can do everything"
-                      : plural(key.permissionCount, "permission")}
+// ─── API keys ────────────────────────────────────────────────────────────────
+
+const KEY_ROW = "sm:grid-cols-[1.1fr_1.4fr_170px]";
+
+function Keys({ keys }: { keys: ApiKeys["keys"] }) {
+  return (
+    <Section
+      title="When each key was last used"
+      note="The further right the mark, the longer nobody has used it. The ones that need a look come first."
+      action={keysPage}
+    >
+      {keys.length === 0 ? (
+        <Nothing>No API keys yet.</Nothing>
+      ) : (
+        <Rows>
+          <Row className={`hidden py-2 sm:grid ${KEY_ROW}`}>
+            <span />
+            <TimeAgoScale />
+          </Row>
+          {keys.map((key) => (
+            <Row key={key.id} className={KEY_ROW}>
+              <Two
+                title={key.name}
+                note={
+                  key.canDoEverything
+                    ? "Can do everything"
+                    : plural(key.permissionCount, "permission")
+                }
+              />
+              {key.lastUsedAt ? (
+                <div>
+                  <TimeAgo
+                    days={daysSince(key.lastUsedAt)}
+                    detail={`${key.name}: used ${ago(key.lastUsedAt).toLowerCase()}`}
+                  />
+                  <Soft className="sm:hidden">Used {ago(key.lastUsedAt).toLowerCase()}</Soft>
+                </div>
+              ) : (
+                <Soft>Not used so far</Soft>
+              )}
+              <span className="sm:text-right">
+                {PROBLEMS[key.state] ? (
+                  <Flag>{PROBLEMS[key.state]}</Flag>
+                ) : (
+                  <Soft className="text-[13px]">{key.state === "new" ? "New" : "Active"}</Soft>
+                )}
+                {key.expiresAt && (
+                  <Soft className="block text-[13px]">
+                    {key.state === "expired" ? "On" : "Until"} {formatDay(key.expiresAt)}
                   </Soft>
-                  <span className="font-mono text-[15px] text-zinc-950">
-                    {key.lastUsedAt ? `Used ${ago(key.lastUsedAt).toLowerCase()}` : "Never used"}
-                    {key.expiresAt && (
-                      <Soft className="block">
-                        {key.state === "expired" ? "Expired" : "Expires"} {formatDay(key.expiresAt)}
-                      </Soft>
-                    )}
-                  </span>
-                  <span className="sm:text-right">
-                    {PROBLEMS[key.state] ? (
-                      <Flag>{PROBLEMS[key.state]}</Flag>
-                    ) : (
-                      <Soft className="text-[13px]">Active</Soft>
-                    )}
-                  </span>
-                </Row>
-              ))}
-            </Rows>
-          )}
-        </Section>
+                )}
+              </span>
+            </Row>
+          ))}
+        </Rows>
       )}
+    </Section>
+  );
+}
 
-      {oauthApps && (
-        <Section
-          title="Sites using our sign-in"
-          action={{ label: "Open OAuth apps", href: "/admin/oauth-apps" }}
-        >
-          {oauthApps.length === 0 ? (
-            <Nothing>No other site uses Codetopia sign-in yet.</Nothing>
-          ) : (
-            <Rows>
-              {oauthApps.map((app) => (
-                <Row key={app.id} className="sm:grid-cols-[1.1fr_1fr_auto]">
-                  <Two title={app.name} note={`Added ${formatDay(app.createdAt)}`} />
-                  <Soft>{plural(app.peopleLast30Days, "person", "people")} in 30 days</Soft>
-                  <Soft className="sm:text-right">
-                    {app.lastUsedAt
-                      ? `Last sign-in ${ago(app.lastUsedAt).toLowerCase()}`
+// ─── Sites ───────────────────────────────────────────────────────────────────
+
+function SitesUsingUs({ sites }: { sites: Sites }) {
+  const size = squareSize(Math.max(1, ...sites.map((site) => site.peopleLast30Days)), 60);
+  return (
+    <Section
+      title="Sites using our sign-in"
+      note={`People who signed in to each one in the last 30 days. ${squareNote(size, "person", "people")}`}
+      action={{ label: "Open OAuth apps", href: "/admin/oauth-apps" }}
+    >
+      {sites.length === 0 ? (
+        <Nothing>No other site uses Codetopia sign-in yet.</Nothing>
+      ) : (
+        <Rows>
+          {sites.map((site) => {
+            const people = plural(site.peopleLast30Days, "person", "people");
+            return (
+              <Row key={site.id} className="sm:grid-cols-[1.1fr_1.4fr_170px]">
+                <Two title={site.name} note={`Added ${formatDay(site.createdAt)}`} />
+                <SquareRow
+                  filled={site.peopleLast30Days}
+                  empty={0}
+                  size={size}
+                  none="Nobody in 30 days"
+                  detail={`${site.name}: ${people} in 30 days`}
+                />
+                <div className="sm:text-right">
+                  <p className="font-mono text-[15px] text-zinc-950">{people}</p>
+                  <Soft className="text-[13px]">
+                    {site.lastUsedAt
+                      ? `Last one ${ago(site.lastUsedAt).toLowerCase()}`
                       : "No sign-ins yet"}
                   </Soft>
-                </Row>
-              ))}
-            </Rows>
-          )}
-        </Section>
+                </div>
+              </Row>
+            );
+          })}
+        </Rows>
       )}
-      <Facts items={facts} />
-    </>
+    </Section>
   );
 }

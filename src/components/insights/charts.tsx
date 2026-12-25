@@ -14,19 +14,44 @@ export interface Point {
   value: number;
   /** Said when pointing at it. */
   detail: string;
+  /** A second number to hold it against, drawn as a dashed line. */
+  against?: number;
 }
 
-export function LineChart({ data, caption }: { data: Point[]; caption: string }) {
-  const max = Math.max(1, ...data.map((point) => point.value));
-  const highest = data.findIndex((point) => point.value === max);
+export function LineChart({
+  data,
+  caption,
+  names,
+}: {
+  data: Point[];
+  caption: string;
+  /** What each line is, when there are two. */
+  names?: { value: string; against: string };
+}) {
+  const max = Math.max(1, ...data.flatMap((point) => [point.value, point.against ?? 0]));
+  const top = Math.max(...data.map((point) => point.value));
+  const highest = data.findIndex((point) => point.value === top);
   const x = (index: number) => ((index + 0.5) / data.length) * 100;
   // Leaves room above the line for its numbers.
   const y = (value: number) => 100 - (value / max) * 80;
   const line = data.map((point, index) => `${x(index)},${y(point.value)}`).join(" L");
+  const against = data.map((point, index) => `${x(index)},${y(point.against ?? 0)}`).join(" L");
 
   return (
     <figure className="mt-7">
       <figcaption className="sr-only">{caption}</figcaption>
+      {names && (
+        <ul className="mb-3 flex flex-wrap gap-x-7 gap-y-2 font-mono text-sm text-zinc-600">
+          <li className="flex items-center gap-2.5">
+            <i className="w-6 border-t-2 border-black" />
+            {names.value}
+          </li>
+          <li className="flex items-center gap-2.5">
+            <i className="w-6 border-t-2 border-dashed border-zinc-500" />
+            {names.against}
+          </li>
+        </ul>
+      )}
       <div className="relative h-52 border-b border-zinc-300">
         <svg
           viewBox="0 0 100 100"
@@ -44,6 +69,15 @@ export function LineChart({ data, caption }: { data: Point[]; caption: string })
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
+          {names && (
+            <path
+              d={`M${against}`}
+              className="fill-none stroke-zinc-500"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </svg>
         <ol className="absolute inset-0 flex">
           {data.map((point, index) => {
@@ -96,6 +130,8 @@ export interface Slice {
   value: number;
   /** A stroke colour and the matching background, such as "stroke-black bg-black". */
   look: string;
+  /** Shown instead of the number. */
+  text?: string;
 }
 
 /** Works best with two or three parts. */
@@ -149,7 +185,7 @@ export function Ring({
           <li key={slice.label} className="flex items-center gap-3 py-3 font-mono text-sm">
             <i className={cn("h-3 w-3 shrink-0", slice.look)} />
             <span className="text-zinc-600">{slice.label}</span>
-            <b className="ml-auto font-semibold text-zinc-950">{slice.value}</b>
+            <b className="ml-auto font-semibold text-zinc-950">{slice.text ?? slice.value}</b>
           </li>
         ))}
       </ul>
@@ -272,12 +308,21 @@ export interface Block {
 const sum = (blocks: Block[]) => blocks.reduce((all, block) => all + block.value, 0);
 
 /** Blocks sized by their share, with the biggest in black. Expects the biggest first. */
-export function BlockMap({ blocks }: { blocks: Block[] }) {
+export function BlockMap({
+  blocks,
+  one = "person",
+  many = "people",
+}: {
+  blocks: Block[];
+  one?: string;
+  many?: string;
+}) {
   return (
-    <div className="mt-5 flex h-80 sm:h-72">
+    <div className="mt-5 flex h-80">
       <Blocks
         blocks={blocks}
         total={sum(blocks)}
+        count={(value) => plural(value, one, many)}
         biggest={Math.max(...blocks.map((block) => block.value))}
       />
     </div>
@@ -289,11 +334,13 @@ function Blocks({
   blocks,
   total,
   biggest,
+  count,
   stacked = false,
 }: {
   blocks: Block[];
   total: number;
   biggest: number;
+  count: (value: number) => string;
   stacked?: boolean;
 }): React.ReactNode {
   if (blocks.length === 1) {
@@ -301,14 +348,16 @@ function Blocks({
     const share = percent(value / total);
     return (
       <Hint
-        text={`${label}: ${share}, ${plural(value, "person", "people")}`}
+        text={`${label}: ${share}, ${count(value)}`}
         className={cn(
-          "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-3 font-mono sm:p-4",
+          "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-2.5 font-mono",
           value === biggest ? "bg-black text-white" : "bg-grey-200 text-zinc-950"
         )}
       >
         <span className="text-sm leading-tight">{label}</span>
-        <b className="mt-auto font-sans text-xl font-bold sm:text-2xl">{share}</b>
+        <b className="mt-auto font-sans text-xl font-bold leading-none sm:text-2xl sm:leading-none">
+          {share}
+        </b>
       </Hint>
     );
   }
@@ -323,7 +372,7 @@ function Blocks({
           className="flex min-h-0 min-w-0"
           style={{ flexGrow: sum(part), flexBasis: 0 }}
         >
-          <Blocks blocks={part} total={total} biggest={biggest} stacked={!stacked} />
+          <Blocks blocks={part} total={total} biggest={biggest} count={count} stacked={!stacked} />
         </div>
       ))}
     </div>
@@ -333,7 +382,11 @@ function Blocks({
 // ─── Which ones lead? ────────────────────────────────────────────────────────
 
 /** A thin line to a marker, for long lists that solid bars would make heavy. */
-export function Ranking({ items }: { items: Block[] }) {
+export function Ranking({
+  items,
+}: {
+  items: { key: string; label: React.ReactNode; value: number }[];
+}) {
   const max = Math.max(1, ...items.map((item) => item.value));
   return (
     <ul className="mt-5 space-y-3.5">
@@ -372,8 +425,9 @@ const SCALE = [
 export function ScaleBar({ levels }: { levels: Block[] }) {
   const total = Math.max(1, sum(levels));
   // Spread over the levels in use, so neighbours are easy to tell apart.
+  const lightest = levels.length === 1 ? 5 : levels.length < SCALE.length ? 1 : 0;
   const shade = (index: number) =>
-    SCALE[Math.round(((index + 1) / levels.length) * (SCALE.length - 1))];
+    SCALE[Math.round(lightest + (index / Math.max(1, levels.length - 1)) * (5 - lightest))];
   return (
     <div className="mt-6">
       <div className="flex h-14 gap-0.5" aria-hidden="true">
@@ -389,10 +443,142 @@ export function ScaleBar({ levels }: { levels: Block[] }) {
           <li key={level.key} className="flex items-center gap-2.5 font-mono text-sm text-zinc-600">
             <i className={cn("h-3 w-3", shade(index))} />
             {level.label}
-            <b className="font-semibold text-zinc-950">{percent(level.value / total)}</b>
+            <b className="font-semibold text-zinc-950">{percent(level.value / total)}</b> (
+            {level.value})
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+// ─── How does the make-up change month by month? ─────────────────────────────
+
+export interface Stack {
+  label: string;
+  headline: string;
+  detail: string;
+  /** From the bottom up, in the same order as the names. */
+  values: number[];
+}
+
+/** Full-height columns, each split into its parts. */
+export function Stacks({
+  data,
+  names,
+}: {
+  data: Stack[];
+  names: { label: string; look: string }[];
+}) {
+  return (
+    <figure className="mt-7">
+      <ul className="mb-6 flex flex-wrap gap-x-7 gap-y-2 font-mono text-sm text-zinc-600">
+        {names.map(({ label, look }) => (
+          <li key={label} className="flex items-center gap-2">
+            <i className={cn("h-3 w-3", look)} />
+            {label}
+          </li>
+        ))}
+      </ul>
+      <ol className="flex gap-2 sm:gap-5">
+        {data.map((stack) => (
+          <li key={stack.label} className="min-w-0 max-w-32 flex-1">
+            <Hint text={stack.detail} className="block w-full">
+              <b className="block text-center font-mono text-sm font-semibold text-zinc-950">
+                {stack.headline}
+              </b>
+              <span className="mt-2 flex h-52 flex-col-reverse gap-0.5">
+                {stack.values.map(
+                  (value, index) =>
+                    value > 0 && (
+                      <span
+                        key={names[index].label}
+                        className={names[index].look}
+                        style={{ flexGrow: value, flexBasis: 0 }}
+                      />
+                    )
+                )}
+              </span>
+              <span className="mt-2 block text-center font-mono text-xs text-zinc-500">
+                {stack.label}
+              </span>
+            </Hint>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+// ─── Is it enough? ───────────────────────────────────────────────────────────
+
+export interface Goal {
+  key: string;
+  label: string;
+  value: number;
+  needed: number;
+}
+
+/** A bar for what there is, and an upright mark for what is needed. */
+export function Goals({ items }: { items: Goal[] }) {
+  const max = Math.max(1, ...items.flatMap((item) => [item.value, item.needed]));
+  return (
+    <ul className="mt-6 space-y-4">
+      {items.map(({ key, label, value, needed }) => (
+        <li
+          key={key}
+          className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1.5 font-mono text-sm sm:grid-cols-[12rem_1fr_9rem]"
+        >
+          <span className="text-zinc-950">{label}</span>
+          <span className="relative order-last col-span-2 h-5 bg-grey-200 sm:order-none sm:col-span-1">
+            <span
+              className="absolute inset-y-1 left-0 bg-black"
+              style={{ width: `${(value / max) * 100}%` }}
+            />
+            {needed > 0 && (
+              <span
+                className="absolute -inset-y-1 w-[3px] -translate-x-full bg-zinc-500"
+                style={{ left: `${(needed / max) * 100}%` }}
+              />
+            )}
+          </span>
+          <span
+            className={cn(
+              "text-right",
+              value < needed ? "font-medium text-[#92400e]" : "text-zinc-500"
+            )}
+          >
+            {value < needed ? `! ${value} of ${needed} needed` : `${value}, needs ${needed}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ─── How long ago? ───────────────────────────────────────────────────────────
+
+const LONGEST = 90;
+
+/** A mark on a line from today, on the left, to 90 days ago or more. */
+export function TimeAgo({ days, detail }: { days: number; detail: string }) {
+  return (
+    <Hint text={detail} className="relative block h-5 w-full">
+      <span className="absolute inset-x-0 top-1/2 h-px bg-zinc-300" />
+      <span
+        className="absolute top-1/2 h-3 w-3 -translate-y-1/2 bg-black"
+        style={{ left: `calc((100% - 12px) * ${Math.min(1, days / LONGEST)})` }}
+      />
+    </Hint>
+  );
+}
+
+export function TimeAgoScale() {
+  return (
+    <span className="flex justify-between font-mono text-xs text-zinc-500">
+      <span>Today</span>
+      <span>45 days ago</span>
+      <span>90 or more</span>
+    </span>
   );
 }

@@ -115,14 +115,17 @@ export function SquareRow({
   empty,
   size,
   detail,
+  none = "Nothing yet this month",
 }: {
   filled: number;
   empty: number;
   size: number;
   detail: string;
+  /** Said when there is nothing to draw. */
+  none?: string;
 }) {
   if (filled + empty === 0) {
-    return <span className="font-mono text-sm text-zinc-500">Nothing yet this month</span>;
+    return <span className="font-mono text-sm text-zinc-500">{none}</span>;
   }
   return (
     <Hint text={detail} className="flex flex-wrap gap-1">
