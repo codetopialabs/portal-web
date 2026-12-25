@@ -16,19 +16,18 @@ export type Celebration =
 export function useCelebrations() {
   const token = useAuthStore((state) => state.session?.accessToken);
   const [shown, setShown] = useState<string[]>([]);
-  const shared = { enabled: Boolean(token), retry: false } as const;
+  // Asked when the portal opens and when the member comes back to its tab,
+  // never on a timer.
+  const shared = { enabled: Boolean(token), retry: false, refetchOnWindowFocus: true } as const;
 
   const badges = useQuery({
     queryKey: ["celebrations", "badges", token],
     queryFn: BadgesService.pending,
-    refetchInterval: 30_000,
     ...shared,
   });
-  // Someone publishes these by hand, so there is no need to ask as often.
   const certificates = useQuery({
     queryKey: ["celebrations", "certificates", token],
     queryFn: CertificatesService.pending,
-    refetchInterval: 5 * 60_000,
     ...shared,
   });
 
