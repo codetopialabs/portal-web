@@ -1,9 +1,6 @@
 import Image from "next/image";
 import type React from "react";
-import { LeftBracket, RightBracket } from "@/components/brand/Brackets";
-
-const BRACKET =
-  "absolute top-24 h-52 text-zinc-900 sm:h-64 lg:fixed lg:top-1/2 lg:h-[min(68vh,620px)] lg:-translate-y-1/2 lg:text-zinc-800";
+import { BracketField } from "@/components/brand/BracketField";
 
 /** The frame around signing in, signing up and resetting a password. */
 export function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -13,12 +10,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_45%,#1c1c20,transparent)]"
       />
-      <LeftBracket
-        className={`${BRACKET} -left-16 sm:left-2 lg:left-auto lg:right-[calc(50%+260px)]`}
-      />
-      <RightBracket
-        className={`${BRACKET} -right-14 sm:right-2 lg:right-auto lg:left-[calc(50%+260px)]`}
-      />
+      <BracketField className="pointer-events-none absolute inset-x-0 top-0 h-dvh w-full lg:fixed" />
       <Image
         src="/logos/codetopia-community.png"
         alt="Codetopia Community"

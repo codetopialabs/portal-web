@@ -7,6 +7,12 @@ const BOTTOM_ARM = "M12 418 H75 C150 418 217 476 217 551 V621 C217 686 265 736 3
 const SLASH = "M30 586 L180 277";
 const TOP_EDGE = "M97 66 L441 410";
 const BOTTOM_EDGE = "M86 823 L441 410";
+const ANGLE = "M97 66 L441 410 L86 823";
+
+export const LEFT_BRACKET_PATHS = [TOP_ARM, BOTTOM_ARM];
+export const LEFT_BRACKET_SIZE = { width: 460, height: 836 };
+export const RIGHT_BRACKET_PATHS = [SLASH, ANGLE];
+export const RIGHT_BRACKET_SIZE = { width: 480, height: 890 };
 
 /** Light running along a line. The wide, faint copy is its glow: a blur filter
  * would have to be redrawn on every frame. */
@@ -48,7 +54,7 @@ export function RightBracket({ className }: { className?: string }) {
       className={cn("pointer-events-none w-auto fill-none stroke-current", className)}
     >
       <path d={SLASH} />
-      <path d="M97 66 L441 410 L86 823" />
+      <path d={ANGLE} />
       <Beam d={SLASH} late />
       <Beam d={TOP_EDGE} late />
       <Beam d={BOTTOM_EDGE} late />
