@@ -20,9 +20,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           // Without this the default is 0 ms â€” every window focus and component
           // mount triggers a network request even when nothing has changed.
           staleTime: 30_000,
-          // Do not refetch on window focus by default. Queries that genuinely
-          // need live updates (useMe, useAdminOverview) already use
-          // refetchInterval and do not need the extra focus-triggered round-trip.
+          // Do not refetch on window focus by default. Queries that must stay
+          // up to date (useMe, team activity, celebrations) turn it on
+          // themselves. Nothing refetches on a timer.
           refetchOnWindowFocus: false,
           // Keep unused cache entries for 5 minutes (React Query default).
           gcTime: 5 * 60 * 1000,
