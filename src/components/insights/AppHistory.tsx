@@ -1,7 +1,8 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { type Month, MonthPicker } from "@/components/ui/month-picker";
@@ -205,17 +206,7 @@ export function AppHistory({ app }: { app: PortalApp }) {
         />
       ))}
 
-      <Section title="Month by month" note="The numbers behind the charts, newest first.">
-        <Table history={data} />
-        <Button
-          variant="outline"
-          onClick={() => downloadTable(app, data)}
-          className="mt-4 h-10 gap-2 px-5 font-mono"
-        >
-          <Download className="h-4 w-4" />
-          Download as a spreadsheet
-        </Button>
-      </Section>
+      <ExactNumbers app={app} history={data} />
     </div>
   );
 }
@@ -288,41 +279,77 @@ function Split({ name, rows, months }: { name: string; rows: HistorySeries[]; mo
   );
 }
 
+/** The table behind the charts. Closed at first, because the charts say it better. */
+function ExactNumbers({ app, history }: { app: PortalApp; history: History }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <section aria-label="Exact numbers" className="border-t border-zinc-200 pt-6">
+      <div className="flex flex-wrap gap-3">
+        <Button
+          variant="outline"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+          className="h-11 gap-2 px-5 font-mono"
+        >
+          {isOpen ? "Hide exact numbers" : "Show exact numbers"}
+          <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => downloadTable(app, history)}
+          className="h-11 gap-2 px-5 font-mono"
+        >
+          <Download className="h-4 w-4" />
+          Download as a spreadsheet
+        </Button>
+      </div>
+      {isOpen && <Table history={history} />}
+    </section>
+  );
+}
+
 function Table({ history: { months, series } }: { history: History }) {
+  const rows = months
+    .map((month, index) => ({ month, index }))
+    .filter(({ index }) => series.some((row) => row.values[index]))
+    .reverse();
+  const empty = months.length - rows.length;
+  if (rows.length === 0) return <Nothing>Nothing was counted in these months.</Nothing>;
   const cell = "whitespace-nowrap border-b border-zinc-200 px-4 py-3 text-right";
   return (
-    <section className="mt-4 overflow-x-auto border-t border-zinc-200" aria-label="Month by month">
-      <table className="w-full border-collapse font-mono text-sm">
-        <thead>
-          <tr>
-            <th
-              scope="col"
-              className={cn(
-                cell,
-                "sticky left-0 bg-white pl-0 text-left font-medium text-zinc-500"
-              )}
-            >
-              Month
-            </th>
-            {series.map((row) => (
+    <>
+      <section
+        className="mt-6 overflow-x-auto border-t border-zinc-200"
+        aria-label="Month by month"
+      >
+        <table className="w-full border-collapse font-mono text-sm">
+          <thead>
+            <tr>
               <th
-                key={row.key}
                 scope="col"
                 className={cn(
                   cell,
-                  "min-w-28 max-w-40 whitespace-normal align-bottom font-medium text-zinc-500"
+                  "sticky left-0 bg-white pl-0 text-left font-medium text-zinc-500"
                 )}
               >
-                {row.name}
+                Month
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {months
-            .map((month, index) => ({ month, index }))
-            .reverse()
-            .map(({ month, index }) => (
+              {series.map((row) => (
+                <th
+                  key={row.key}
+                  scope="col"
+                  className={cn(
+                    cell,
+                    "min-w-28 max-w-40 whitespace-normal align-bottom font-medium text-zinc-500"
+                  )}
+                >
+                  {row.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ month, index }) => (
               <tr key={month}>
                 <th
                   scope="row"
@@ -340,8 +367,15 @@ function Table({ history: { months, series } }: { history: History }) {
                 ))}
               </tr>
             ))}
-        </tbody>
-      </table>
-    </section>
+          </tbody>
+        </table>
+      </section>
+      {empty > 0 && (
+        <p className="mt-3 font-mono text-sm text-zinc-500">
+          {empty === 1 ? "1 month with nothing is" : `${empty} months with nothing are`} left out.
+          The spreadsheet has every month.
+        </p>
+      )}
+    </>
   );
 }
